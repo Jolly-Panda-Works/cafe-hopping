@@ -7,7 +7,11 @@
     "mobileDir": "apps/mobile",
     "projectDir": "apps/mobile/android",
     "webScript": "build:web",
-    "distDir": "apps/client/dist"
+    "distDir": "apps/client/dist",
+    "editions": {
+      "persian": { "locale": "fa", "appId": "com.jollypanda.cafe_hopping" },
+      "english": { "locale": "en", "appId": "com.jollypanda.cafe_hopping.en" }
+    }
   },
   "nativeProject": "committed"
 }

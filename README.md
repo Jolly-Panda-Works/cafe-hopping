@@ -5,13 +5,20 @@ A portrait color-sort game. The playable vertical slice ships the first Tehran c
 ## Project layout
 
 - `apps/client` — React game. Next.js serves the web project, including the existing Color Sort API and stage editor. Vite builds the playable Café Hopping client for Android without a server.
-- `apps/mobile` — Capacitor Android project with application ID `com.jollypanda.cafe_hopping`.
+- `apps/mobile` — Capacitor Android project with a Persian and an English build flavor.
 - `scripts/release-version.mjs` — release version and Android versionCode calculation.
 - `main` — integration and signed releases. `Iranian-store` — work for Iranian storefronts.
 
 ## Android download
 
-[Download the latest signed APK](https://github.com/Jolly-Panda-Works/cafe-hopping/releases/latest).
+[Download the signed APKs](https://github.com/Jolly-Panda-Works/cafe-hopping/releases/latest).
+
+| Edition | APK suffix | Application ID |
+|---|---|---|
+| کافه‌گردی (Persian) | `-Android-fa.apk` | `com.jollypanda.cafe_hopping` |
+| Café Hopping (English) | `-Android-en.apk` | `com.jollypanda.cafe_hopping.en` |
+
+Both apps can be installed together. The Persian edition keeps the original application ID and signing certificate so it can update the first published APK.
 
 ## Run locally
 
@@ -27,7 +34,7 @@ npm run typecheck
 
 ## Main releases
 
-Every push to `main` queues one Android release. The first release is `v0.1.0`. After that, a conventional commit with `!` or a `BREAKING CHANGE:` footer increments the major version, a `feat:` commit increments the minor version, and other commits increment the patch version. The Git tag, GitHub Release, APK versionName, and monotonically increasing Android versionCode refer to the same build. The release includes the signed APK and its SHA-256 checksum.
+Every push to `main` queues one Android release. The first release is `v0.1.0`. After that, a conventional commit with `!` or a `BREAKING CHANGE:` footer increments the major version, a `feat:` commit increments the minor version, and other commits increment the patch version. The Git tag, GitHub Release, APK versionName, and monotonically increasing Android versionCode refer to the same build. The release includes both signed APKs and their SHA-256 checksums.
 
 The workflow can also be started manually from the Actions tab on `main` if an initial push event was missed.
 

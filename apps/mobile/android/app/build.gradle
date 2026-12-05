@@ -21,6 +21,16 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    flavorDimensions += 'language'
+    productFlavors {
+        persian {
+            dimension 'language'
+        }
+        english {
+            dimension 'language'
+            applicationIdSuffix '.en'
+        }
+    }
     signingConfigs {
         release {
             if (releaseKeystore.isPresent() && releasePassword.isPresent()) {
@@ -41,7 +51,7 @@ android {
     }
 }
 
-tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+tasks.matching { it.name ==~ /pre(?:Persian|English)ReleaseBuild/ }.configureEach {
     doFirst {
         if (!releaseKeystore.isPresent() || !releasePassword.isPresent()) {
             throw new GradleException('Release builds require CAFE_KEYSTORE and CAFE_KEY_PASSWORD.')

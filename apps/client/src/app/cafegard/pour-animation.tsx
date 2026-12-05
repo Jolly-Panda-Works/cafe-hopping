@@ -7,10 +7,6 @@ import {
   getTubeArt, glassLiquidColor, glassLiquidSurface, paintSingleGlass,
 } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
-export const colorNames: Record<Color, string> = {
-  apple: "قرمز", pear: "زرد", grapes: "بنفش", lime: "سبز", orange: "نارنجی", blue: "آبی",
-};
-
 export function Glass({
   layers, added = 0, removed = 0, moving = false,
 }: { layers: Color[]; added?: number; removed?: number; moving?: boolean }) {

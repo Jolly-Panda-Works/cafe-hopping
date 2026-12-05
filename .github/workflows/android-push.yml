@@ -41,7 +41,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run android:sync
-      - name: Build signed APK
+      - name: Build both signed APKs
         working-directory: apps/mobile/android
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -57,8 +57,8 @@ jobs:
           trap 'rm -f "$CAFE_KEYSTORE"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$CAFE_KEYSTORE"
           unset ANDROID_KEYSTORE_BASE64
-          bash ./gradlew :app:assembleRelease --no-daemon
-      - name: Verify the package, version and signer
+          bash ./gradlew :app:assemblePersianRelease :app:assembleEnglishRelease --no-daemon
+      - name: Verify each package, version, signer and language
         env:
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
@@ -66,13 +66,18 @@ jobs:
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/36.0.0"
-          apk=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          "$tools/apksigner" verify --print-certs "$apk" |
-            grep -Fx "Signer #1 certificate SHA-256 digest: $SIGNER_SHA256"
-          "$tools/aapt" dump badging "$apk" |
-            grep -F "package: name='com.jollypanda.cafe_hopping' versionCode='$VERSION_CODE' versionName='$VERSION'"
           mkdir -p out
-          cp "$apk" "out/CafeHopping-$VERSION-Android.apk"
+          for edition in persian english; do
+            apk="apps/mobile/android/app/build/outputs/apk/$edition/release/app-$edition-release.apk"
+            package_id=$(node -p "require('./game.config.json').android.editions.$edition.appId")
+            locale=$(node -p "require('./game.config.json').android.editions.$edition.locale")
+            "$tools/apksigner" verify --print-certs "$apk" |
+              grep -Fx "Signer #1 certificate SHA-256 digest: $SIGNER_SHA256"
+            "$tools/aapt" dump badging "$apk" |
+              grep -F "package: name='$package_id' versionCode='$VERSION_CODE' versionName='$VERSION'"
+            test "$(unzip -p "$apk" assets/public/cafe-edition.json | node -p "JSON.parse(require('node:fs').readFileSync(0)).language")" = "$locale"
+            cp "$apk" "out/CafeHopping-$VERSION-Android-$locale.apk"
+          done
           (cd out && sha256sum ./*.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
