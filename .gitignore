@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.color-sort-data/
+.env*
+next-env.d.ts
+*.tsbuildinfo
+dist/
+out/
+.signing/
+*.jks
+*.keystore
+*.p12

@@ -1,0 +1,334 @@
+
+.color-sort-game {
+  position: relative;
+  width: min(100%, max(26rem, calc((100svh - 8.5rem) * 16 / 9)));
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  align-self: center;
+  flex: none;
+  container-type: size;
+  color-scheme: dark;
+  color: #fff3cc;
+  font-weight: 700;
+}
+@scope (.color-sort-game) {
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+.water-game {
+  --kitchen-height: 106cqh;
+  --kitchen-width: calc(var(--kitchen-height) * 1672 / 941);
+  --unit: min(1cqw, 1.7778cqh);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  background-color: #ac6836;
+  overflow: clip;
+}
+
+.water-game::before {
+  position: absolute;
+  inset: 0;
+  background: url("/assets/home/color-sort/sharbat-kitchen.jpg") center bottom / auto var(--kitchen-height) no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+@media (min-aspect-ratio: 49 / 20) {
+  .water-game { background: #ac6836 url("/assets/home/color-sort/sharbat-kitchen.jpg") center bottom / 100% var(--kitchen-height) no-repeat; }
+  .water-game::before {
+    --edge: max(0px, calc((100% - var(--kitchen-width)) / 2));
+    mask-image: linear-gradient(90deg, transparent var(--edge), #000 calc(var(--edge) + 4vw),
+      #000 calc(100% - var(--edge) - 4vw), transparent calc(100% - var(--edge)));
+  }
+}
+
+
+.water-header {
+  position: absolute;
+  z-index: 3;
+  inset: 2% 2.5% auto;
+  display: grid;
+  min-height: calc(8.3 * var(--unit));
+  grid-template-columns: 1fr minmax(0, 26%) 1fr;
+  align-items: center;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.water-header button {
+  grid-column: 3;
+  grid-row: 1;
+  display: grid;
+  min-height: clamp(24px, 3.2 * var(--unit), 45px);
+  place-items: center;
+  padding: 2px max(7px, 1.1 * var(--unit));
+  border: 1px solid #f4ba4e;
+  border-radius: 9px;
+  background: linear-gradient(#8e2059, #49082e);
+  box-shadow: inset 0 1px #ffda7c68, 0 2px 5px #34221875;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(9px, 1.25 * var(--unit), 17px);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.water-table, .water-board {
+  position: absolute;
+  inset: 0;
+}
+
+.water-table { z-index: 1; }
+.water-board { direction: ltr; }
+
+.water-foreground {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 50%;
+  width: var(--kitchen-width);
+  height: var(--kitchen-height);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.water-foreground::before, .water-foreground::after {
+  position: absolute;
+  inset: 0;
+  background: url("/assets/home/color-sort/sharbat-kitchen.jpg") center / 100% 100% no-repeat;
+  content: "";
+}
+
+/* Trace the fruit, plates, and loose seeds in the same coordinates as the kitchen art. */
+.water-foreground::before {
+  clip-path: polygon(0 72.9%, .45% 72.8%, .05% 72%, 1.15% 72.8%, 2.45% 71.5%,
+    2.55% 72.8%, 4.45% 72.4%, 3.78% 73.7%, 4.08% 75.4%, 5.18% 76.6%,
+    6.26% 78.9%, 6.91% 81.9%, 6.76% 82.4%, 8.19% 82.8%, 9.02% 83.8%,
+    9.48% 85.5%, 10.77% 85.9%, 11.74% 87.6%, 12.22% 89.2%, 12.43% 90.36%,
+    13.33% 90.26%, 14.19% 90.64%, 14.31% 91.78%, 13.82% 92.4%, 12.61% 92.33%,
+    12.33% 93.45%, 11.11% 94.23%, 10.46% 92.75%, 8.05% 94.4%, 4.24% 95.05%, 0 94.96%);
+}
+
+.water-foreground::after {
+  clip-path: polygon(79.73% 93.12%, 80.37% 91.18%, 81.73% 89.61%, 81.42% 88.53%,
+    82.47% 88.17%, 81.82% 85.97%, 82.58% 85%, 82.65% 84.39%, 83.63% 84.82%,
+    85.04% 85.92%, 86.03% 87.43%, 86.58% 85.42%, 87.22% 83.13%, 88.1% 81.64%,
+    89.53% 80.08%, 91.5% 78.67%, 91.62% 77%, 92.53% 75.6%, 93.55% 74.4%,
+    94.7% 73.77%, 96.56% 73.3%, 97.08% 73.05%, 97.81% 73.33%, 98.04% 73.94%,
+    97.48% 74.23%, 97.42% 75.08%, 98.47% 75.14%, 99.41% 75.78%, 100% 76.3%,
+    100% 94.49%, 98.15% 95.23%, 95.68% 95.55%, 92.46% 95.15%, 89.81% 94.11%,
+    88.09% 93.17%, 87.63% 94.41%, 86.32% 95.57%, 85.24% 94.63%, 84.27% 94.84%,
+    83.56% 94.14%, 81.53% 93.92%);
+}
+
+@media (min-aspect-ratio: 49 / 20) {
+  .water-foreground {
+    mask-image: linear-gradient(90deg, transparent, #000 4vw, #000 calc(100% - 4vw), transparent);
+  }
+}
+
+.water-stage-arrival {
+  position: absolute;
+  z-index: 3;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: .3em 1.1em;
+  border: 1px solid #f4ba4e;
+  border-radius: 999px;
+  background: linear-gradient(#8e2059, #49082e);
+  box-shadow: inset 0 1px #ffda7c68, 0 2px 6px #34221875;
+  font-size: clamp(13px, 1.65 * var(--unit), 24px);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.water-row {
+  --glass-width: calc(9.1 * var(--unit));
+  --glass-height: calc(17 * var(--unit));
+  position: absolute;
+  left: 50%;
+  /* The kitchen art is bottom-aligned, so both shelves follow its rendered height. */
+  bottom: calc(.432 * var(--kitchen-height));
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  gap: calc(4.1 * var(--unit));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.water-row + .water-row {
+  --glass-width: calc(9.9 * var(--unit));
+  --glass-height: calc(18.1 * var(--unit));
+  bottom: calc(.082 * var(--kitchen-height));
+  gap: calc(5.8 * var(--unit));
+}
+
+#water-canvas {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tube {
+  position: relative;
+  z-index: 2;
+  width: var(--glass-width);
+  height: var(--glass-height);
+  padding: 0;
+  border: 0;
+  border-radius: 16%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+}
+
+.tube.is-removed { visibility: hidden; }
+
+.tube[aria-pressed="true"]::before {
+  position: absolute;
+  inset: -12% 0 0;
+  content: "";
+}
+
+.tube:focus-visible:not([aria-pressed="true"]), .water-header :focus-visible {
+  outline: 2px solid #fff2c2;
+  outline-offset: 3px;
+}
+
+.water-announcement {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.water-result {
+  position: fixed;
+  isolation: isolate;
+  width: min(86vw, 350px);
+  max-height: calc(100svh - 28px);
+  margin: auto;
+  padding: 27px 29px 30px;
+  border: 0;
+  border-radius: 22px;
+  background: #4a0b38;
+  color: #fff3cc;
+  box-shadow: 0 16px 48px #27062082;
+  text-align: center;
+}
+
+.water-result::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 31px solid transparent;
+  border-image: url("/assets/home/color-sort/board-frame.png") 195 fill stretch;
+  content: "";
+  pointer-events: none;
+}
+
+.water-result::backdrop {
+  background: #190e24ad;
+  backdrop-filter: blur(2px);
+}
+
+.water-result-stage {
+  margin: 0 0 10px;
+  color: #ffda84;
+  font-size: 13px;
+}
+
+.water-result-emblem {
+  display: grid;
+  width: 61px;
+  aspect-ratio: 1;
+  place-items: center;
+  margin: 0 auto 12px;
+  border: 2px solid #ffc96a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #48d5ca, #076866 64%, #06424b);
+  box-shadow: inset 0 0 0 2px #fff3b13d, 0 4px 11px #1f032e88;
+  color: #fff7c0;
+  font: 800 36px/1 system-ui, sans-serif;
+  text-shadow: 0 2px 3px #603c18;
+}
+
+.water-result[data-outcome="loss"] .water-result-emblem {
+  background: radial-gradient(circle at 32% 24%, #b45657, #781c40 65%, #530f35);
+}
+
+.water-result h2 {
+  margin: 0;
+  color: #ffedb5;
+  font-size: clamp(20px, 5vw, 26px);
+  line-height: 1.55;
+}
+
+.water-result-detail {
+  margin: 4px 0 17px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.water-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.water-result-actions button {
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid #ebb654;
+  border-radius: 10px;
+  background: linear-gradient(#8e2059, #550b35);
+  color: #fff5d5;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#water-result-action {
+  background: linear-gradient(#ffe49e, #f8b743);
+  color: #49172d;
+}
+
+.water-result-actions button:focus-visible {
+  outline: 2px solid #fff3bb;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .water-result[open] {
+    animation: water-result-enter 210ms ease-out both;
+  }
+  .water-result.is-leaving { animation: water-result-leave 110ms ease-in both; }
+  .water-result.is-leaving::backdrop { animation: water-result-leave 110ms ease-in both; }
+}
+
+@keyframes water-result-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes water-result-leave {
+  to { opacity: 0; scale: .96; }
+}
+
+  .glass-layout { display: contents; }
+  [data-slot="button"] { min-width: 44px; min-height: 44px; }
+}

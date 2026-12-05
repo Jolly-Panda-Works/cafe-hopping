@@ -1,0 +1,31 @@
+@font-face {
+  font-family: "SH Blabeloo";
+  src: url("/fonts/SH-Blabeloo.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/*
+ * Lahzeh font
+ * The team's font binary is not in the repo yet; for now use a locally installed copy, then Tahoma / system-ui.
+ * To enable the bundled file, put the WOFF2 files in public/fonts/lahzeh/ and add the url line to each weight's src
+ * (match font-weight to the real file). See README.md › font section.
+ */
+@font-face {
+  font-family: "Lahzeh";
+  src: local("Lahzeh"), local("Lahzeh-Regular"), local("Lahzeh Regular");
+  /* src: url("/fonts/lahzeh/Lahzeh-Regular.woff2") format("woff2"), local("Lahzeh"); */
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lahzeh";
+  src: local("Lahzeh Bold"), local("Lahzeh-Bold");
+  /* src: url("/fonts/lahzeh/Lahzeh-Bold.woff2") format("woff2"), local("Lahzeh Bold"); */
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

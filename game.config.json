@@ -1,0 +1,13 @@
+{
+  "name": "Café Hopping",
+  "slug": "cafe_hopping",
+  "appId": "com.jollypanda.cafe_hopping",
+  "orientation": "portrait",
+  "android": {
+    "mobileDir": "apps/mobile",
+    "projectDir": "apps/mobile/android",
+    "webScript": "build:web",
+    "distDir": "apps/client/dist"
+  },
+  "nativeProject": "committed"
+}

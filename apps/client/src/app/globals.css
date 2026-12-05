@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Tokens: calm background, a single accent color, clear focus. */
+:root {
+  --background: #f5f1ea;
+  --foreground: #1f2a2e;
+  --card: #fffdf9;
+  --card-foreground: #1f2a2e;
+  --muted: #ebe5da;
+  --muted-foreground: #5d676a;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --border: #ddd5c7;
+  --ring: #c2410c;
+  --destructive: #b42318;
+  --radius: 0.75rem;
+  --gutter: 1rem;
+  --font-app: "Lahzeh", Tahoma, system-ui, sans-serif;
+}
+
+html:lang(fa) {
+  --font-app: "SH Blabeloo", "Lahzeh", Tahoma, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --font-sans: var(--font-app);
+}
+
+/* Notch-safe horizontal padding on both sides (direction-independent). */
+@utility px-gutter {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+@layer base {
+  html {
+    font-family: var(--font-app);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    overflow-x: hidden;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.app-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  padding-block-start: env(safe-area-inset-top);
+  padding-block-end: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+}
+
+.orientation-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+  background: var(--background);
+  text-align: center;
+}
+
+.orientation-guard[hidden] {
+  display: none;
+}
+
+/* Show the rotate hint on portrait phones even before hydration. */
+@media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 600px) {
+  .orientation-guard[hidden] {
+    display: flex;
+  }
+}
+
+@media (max-height: 420px) {
+  :root {
+    --gutter: 0.75rem;
+  }
+}

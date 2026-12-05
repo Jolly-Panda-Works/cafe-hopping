@@ -1,0 +1,15 @@
+{
+  "name": "cafe-hopping",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/client", "apps/mobile"],
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "npm run dev -w @cafe-hopping/client",
+    "dev:web": "npm run dev:web -w @cafe-hopping/client",
+    "build": "npm run build -w @cafe-hopping/client",
+    "build:web": "npm run build:web -w @cafe-hopping/client",
+    "typecheck": "npm run typecheck -w @cafe-hopping/client",
+    "android:sync": "npm run build:web && npm run android:sync -w @cafe-hopping/mobile"
+  }
+}
