@@ -41,7 +41,7 @@ export function Panel({ tone = "wood", className = "", children }:
 }
 
 export function Title({ children }: { children: ReactNode }) {
-  return <h1 className="cafe-title">{children}</h1>;
+  return <h1 className="cafe-title"><span>{children}</span></h1>;
 }
 
 export function Modal({ title, tone, dismiss, children }: {
