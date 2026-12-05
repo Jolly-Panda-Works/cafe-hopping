@@ -6,7 +6,6 @@
   background: radial-gradient(ellipse at 50% 35%, #195459, #071b23 65%);
   color: #fff3d4;
 }
-
 .cafe-shell {
   position: relative;
   isolation: isolate;
@@ -14,381 +13,319 @@
   height: 100%;
   min-height: 0;
   overflow: clip;
-  background: #0c4349;
+  background: #0c3036;
   container-type: size;
   box-shadow: 0 0 4rem #0008;
 }
-
-@media (orientation: portrait) {
-  .cafe-shell { width: min(100%, 34rem); }
+@media (orientation: portrait) { .cafe-shell { width: min(100%, 34rem); } }
+.cafe-shell button:focus-visible, .cafe-dialog button:focus-visible {
+  outline: 3px solid #ecfbb2;
+  outline-offset: 3px;
 }
-
-.cafe-intro, .cafe-lobby, .cafe-play {
-  position: absolute;
-  inset: 0;
-}
-
-.cafe-intro {
-  display: grid;
-  grid-auto-rows: max-content;
-  place-content: center;
-  justify-items: center;
-  width: 100%;
-  height: 100%;
-  gap: 1rem;
+.cafe-entry, .cafe-play { position: absolute; inset: 0; }
+.cafe-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  overflow: auto;
+  padding: clamp(.55rem, 2cqh, 1rem) clamp(.6rem, 3cqw, 1.25rem);
+  gap: .45rem;
+  background-position: center;
+  background-size: cover;
   text-align: center;
-  background: radial-gradient(ellipse at 50% 42%, #226f75, #092a34 73%);
+  animation: cafe-appear .35s ease both;
 }
+.cafe-title {
+  width: min(90%, 18rem);
+  min-height: 3.65rem;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  padding: .68rem 16% .72rem;
+  background: url("/assets/cafegard/ui/teal.webp") center / 100% 100% no-repeat;
+  color: #ffe3a2;
+  text-shadow: 0 .11em #60300a, 0 0 .17em #3d2108;
+  font-size: clamp(1.7rem, 9.5cqw, 3.1rem);
+  font-weight: normal;
+  line-height: 1.08;
+  filter: drop-shadow(0 .22rem .2rem #051114aa);
+}
+.decor-button {
+  --art: url("/assets/cafegard/ui/gold.webp");
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .28rem;
+  min-height: 48px;
+  min-width: 48px;
+  padding: .45rem 1.05rem .5rem;
+  border: 0;
+  background: var(--art) center / 100% 100% no-repeat;
+  color: #3a1904;
+  font-size: 1.13rem;
+  font-weight: normal;
+  line-height: 1.16;
+  text-align: center;
+  cursor: pointer;
+  filter: drop-shadow(0 .2rem .16rem #050e15a0);
+  transition: filter .12s, transform .12s;
+}
+.decor-teal { --art: url("/assets/cafegard/ui/teal.webp"); color: #fff0bf; text-shadow: 0 .09rem #082e35; }
+.decor-red { --art: url("/assets/cafegard/ui/red.webp"); color: #fff0bf; text-shadow: 0 .08rem #501628; }
+.decor-button:hover:not(:disabled) { filter: drop-shadow(0 .17rem .18rem #0c1716aa) brightness(1.13); }
+.decor-gold:hover:not(:disabled), .decor-gold[aria-pressed="true"] { --art: url("/assets/cafegard/ui/bright.webp"); }
+.decor-gold:active:not(:disabled) { --art: url("/assets/cafegard/ui/pressed.webp"); }
+.decor-button:active:not(:disabled) { transform: translateY(2px); }
+.decor-button:disabled { --art: url("/assets/cafegard/ui/gray.webp"); color: #f3ead4; cursor: default; }
+.decor-button[aria-current="page"] { filter: drop-shadow(0 0 .35rem #ffce65); }
+.cafe-icon { width: 1.22em; height: 1.22em; flex: none; }
+.decor-button.icon-control { padding: .4rem; width: 50px; min-height: 50px; font-size: 1.35rem; }
+[dir="rtl"] .cafe-icon:has(path[d="m14 5-7 7 7 7"]),
+[dir="rtl"] .cafe-icon:has(path[d="m9 5 7 7-7 7"]) { transform: scaleX(-1); }
 
-.cafe-intro p { margin: 0; color: #ffe4a8; font-size: 1.15rem; }
-.cafe-splash { cursor: pointer; }
-.cafe-splash .cafe-logo { animation: cafe-splash-in .6s cubic-bezier(.16, 1, .3, 1) both; }
-
-.cafe-logo {
+.decor-panel {
+  background: var(--panel) center / 100% 100% no-repeat;
+  width: 100%;
   display: grid;
   justify-items: center;
-  gap: .34rem;
-  filter: drop-shadow(0 .3rem .6rem #001b21ad);
+  gap: .4rem;
+  padding: 2rem 12% 1.25rem;
+  color: #fff1c8;
+  text-align: center;
+  filter: drop-shadow(0 .5rem .3rem #14120ea0);
 }
+.panel-wood { --panel: url("/assets/cafegard/ui/wood.webp"); }
+.panel-paper { --panel: url("/assets/cafegard/ui/paper.webp"); color: #0e4537; }
+.panel-velvet { --panel: url("/assets/cafegard/ui/velvet.webp"); }
+.decor-panel h2 { margin: 0; font-size: clamp(1.1rem, 5.7vw, 1.8rem); line-height: 1.2; font-weight: normal; }
+.decor-panel p { margin: 0; font-size: 1rem; line-height: 1.3; }
+.decor-panel > .decor-button { min-width: min(100%, 11rem); }
 
-.cafe-logo img, .cafe-victory-card img {
-  width: clamp(4.5rem, 27cqw, 8.4rem);
+.cafe-loading { justify-content: center; gap: .85rem; background: radial-gradient(ellipse at 50% 40%, #246b6d, #061f27 73%); }
+.cafe-loading-icon, .cafe-medallion {
+  width: clamp(5.4rem, 33cqw, 8rem);
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border: 2px solid #ffc96a;
+  border: 3px solid #ffc96a;
   border-radius: 26%;
+  box-shadow: 0 .2rem 0 #805424, 0 .45rem .8rem #04191d9e;
 }
-
-.cafe-logo h1 {
-  margin: 0;
-  color: #fff0bd;
-  font-size: clamp(2.4rem, 13cqw, 4.8rem);
-  font-weight: normal;
-  line-height: 1.2;
-  text-shadow: 0 .1em .08em #07292d, 0 0 1.2rem #f8c46b50;
+.cafe-loading p { margin: 0; }
+.cafe-loading progress {
+  appearance: none;
+  width: min(66%, 16rem);
+  height: .85rem;
+  border: 2px solid #ffca64;
+  border-radius: 999px;
+  background: #3a2318;
+  color: #efb545;
+  overflow: hidden;
 }
-
-.cafe-loader { display: flex; gap: .45rem; height: .7rem; }
-.cafe-loader span {
-  width: .65rem;
-  height: .65rem;
-  border-radius: 50%;
-  background: #ffd070;
-  animation: cafe-dot .75s ease-in-out infinite alternate;
-}
-.cafe-loader span:nth-child(2) { animation-delay: .14s; background: #f66a85; }
-.cafe-loader span:nth-child(3) { animation-delay: .28s; background: #44d9d4; }
+.cafe-loading progress::-webkit-progress-bar { background: #3a2318; }
+.cafe-loading progress::-webkit-progress-value { background: linear-gradient(#ffeeb2, #f8b326); transition: width .18s ease; }
+.cafe-loading progress::-moz-progress-bar { background: linear-gradient(#ffeeb2, #f8b326); }
+.cafe-splash { background-image: url("/assets/cafegard/splash.png"); }
+.cafe-splash-action { width: min(92%, 23rem); margin-block-end: 1.3cqh; padding: 1.65rem 10% 1.35rem; }
+.cafe-splash-action .decor-button { min-height: max(54px, 8cqh); width: 100%; font-size: clamp(1.35rem, 7cqw, 2.4rem); }
 
 .cafe-lobby {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  gap: .65rem;
-  padding: clamp(.65rem, 3cqh, 1.5rem) 1rem clamp(.8rem, 4cqh, 2rem);
-  background-color: #10373c;
-  background-image: linear-gradient(180deg, #041b2abc, transparent 34%, transparent 58%, #10191be6 100%), url("/assets/cafegard/tehran.png");
-  background-position: center;
-  background-size: cover;
-  animation: cafe-appear .4s ease both;
+  background-image: linear-gradient(180deg, #041b2a77, transparent 24%, transparent 54%, #10191be6 100%), url("/assets/cafegard/lobby.png");
 }
+.cafe-menu-bottom { width: min(100%, 24rem); display: grid; justify-items: stretch; gap: .36rem; }
+.cafe-menu-bottom > .decor-button { width: min(100%, 18rem); justify-self: center; }
+.cafe-city-card { padding: 1.3rem 12% 1rem; }
+.cafe-city-card img { width: 100%; height: clamp(3rem, 8.5cqh, 5.3rem); object-fit: cover; object-position: center 38%; border: 1px solid #ffc25d; border-radius: .75rem; }
+.cafe-city-card h2 { background: #f9db97; color: #143e37; border: 1px solid #e6a544; border-radius: .6rem; padding: .13rem .7rem; width: 100%; }
+.cafe-city-card .decor-button { width: 100%; }
+.cafe-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .38rem; width: min(100%, 24rem); margin-inline: auto; }
+.cafe-nav .decor-button { flex-direction: column; min-height: 58px; font-size: clamp(.73rem, 3.6cqw, .97rem); padding: .4rem .24rem; gap: .08rem; }
 
-.cafe-lobby .cafe-logo {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  padding-inline: .5rem;
+.cafe-route { background-image: linear-gradient(180deg, #09283175, transparent 22%, transparent 74%, #07242ce8), url("/assets/cafegard/ui/travel.webp"); }
+.cafe-route-nodes {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 56.2799cqh);
+  height: max(100%, 177.6833cqw);
+  translate: -50% -50%;
+  pointer-events: none;
 }
-.cafe-lobby .cafe-logo img { width: clamp(2.4rem, 11cqw, 3.8rem); }
-.cafe-lobby .cafe-logo h1 { font-size: clamp(1.7rem, 9cqw, 3.3rem); }
-
-.cafe-lobby-card, .cafe-victory-card {
-  width: min(100%, 23rem);
+.cafe-route > .cafe-title, .cafe-route > .cafe-menu-bottom { position: relative; z-index: 1; }
+.cafe-route-node {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  min-width: 48px;
+  min-height: 48px;
   display: grid;
   justify-items: center;
-  gap: .45rem;
-  padding: clamp(.75rem, 3cqh, 1.5rem);
-  border: 1px solid #dcb2649c;
-  border-radius: 1.25rem;
-  background: linear-gradient(155deg, #163d42f7, #09292ef7);
-  box-shadow: 0 .45rem 1.5rem #09151a99;
-  text-align: center;
-}
-
-.cafe-lobby-card h2, .cafe-victory-card h2 {
-  margin: 0;
-  font-size: clamp(1.55rem, 7cqw, 2.4rem);
-  font-weight: normal;
-  line-height: 1.2;
-}
-.cafe-lobby-card p, .cafe-victory-card p { margin: 0 0 .4rem; color: #f5dfb3; }
-.cafe-city { color: #f7c874; font-size: 1.1rem; }
-
-.cafe-primary {
-  width: min(100%, 18rem);
-  min-height: 2.9rem;
-  padding: .5rem 1rem;
-  border: 1px solid #ffebac;
-  border-radius: .9rem;
-  background: linear-gradient(#ffe69a, #edae45);
-  box-shadow: 0 .22rem 0 #976026, 0 .4rem .8rem #031a2188;
-  color: #342014;
-  font-size: 1.2rem;
+  align-content: center;
+  gap: .1rem;
+  color: #51280f;
   cursor: pointer;
-  transition: transform .16s ease, filter .16s ease;
+  pointer-events: auto;
 }
-.cafe-primary:hover { filter: brightness(1.08); }
-.cafe-primary:active { transform: translateY(3px); }
+.cafe-route-node b {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  border: 2px solid #ad7128;
+  background: radial-gradient(circle at 50% 30%, #ffedba, #e6ac50);
+  box-shadow: 0 2px 3px #20150f9e;
+  font-size: 1.12rem;
+  font-weight: normal;
+}
+.cafe-route-node span { padding: .15rem .42rem; background: #fff0bd; border: 1px solid #a36924; border-radius: .5rem; white-space: nowrap; font-size: .79rem; }
+.cafe-route-node:disabled b { background: #756754; color: #fff3d9; border-color: #968164; }
+.cafe-route-node:disabled { cursor: default; }
+.cafe-route-node[aria-current="step"] b { background: #ffd057; box-shadow: 0 0 .7rem .18rem #ffbe40; }
 
-.cafe-play {
-  background: #47291f url("/assets/cafegard/tehran.png") center / cover no-repeat;
+.cafe-levels { justify-content: flex-start; background-image: linear-gradient(#0b242981, #081f24a0), url("/assets/cafegard/lobby.png"); }
+.cafe-levels header { display: flex; align-items: center; flex: none; width: 100%; gap: .4rem; }
+.cafe-levels header .cafe-title { margin-inline: auto; }
+.cafe-level-panel { margin-block: auto .38rem; width: min(100%, 24rem); padding: 2.1rem 10% 1.25rem; }
+.cafe-stage-grid { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+.stage-button { min-height: clamp(48px, 8.2cqh, 4.25rem); padding: 0 .22rem; }
+.stage-button > span { display: grid; justify-items: center; gap: .08rem; }
+.stage-button strong { font-weight: normal; font-size: 1.3rem; }
+.stage-button small { font-size: .82rem; line-height: 1; }
+.cafe-pagination { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: .2rem; }
+.cafe-pagination > span { font-size: .8rem; }
+.cafe-level-panel > .decor-button { width: 100%; }
+
+.cafe-play { background: #47291f url("/assets/cafegard/ui/counter.webp") center / cover no-repeat; }
+.cafe-city-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 53%;
+  object-fit: cover;
+  object-position: center 70%;
+  mask-image: linear-gradient(#000 96%, transparent);
+  pointer-events: none;
 }
 .cafe-play::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#10292ec4, transparent 18%, transparent 47%, #311a1938 56%, #27140de6);
+  z-index: 1;
+  background: linear-gradient(#10292ec4, transparent 18%, transparent 46%, #311a1938 56%, #27140de6);
   pointer-events: none;
 }
-
-.cafe-hud {
+.cafe-face-plane {
   position: absolute;
-  z-index: 3;
-  inset: clamp(.55rem, 2.5cqh, 1rem) .65rem auto;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: .4rem;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: max(100%, 56.2799cqh);
+  height: max(100%, 177.6833cqw);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mask-image:
+    radial-gradient(ellipse 8.8% 4.7% at 50.4% 16.2%, #000 71%, transparent 98%),
+    radial-gradient(ellipse 6.7% 3.9% at 58.9% 18.2%, #000 72%, transparent 98%),
+    radial-gradient(ellipse 8.2% 3.4% at 51.2% 23.4%, #000 73%, transparent 98%);
 }
+.cafe-face-plane img { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity .13s ease-out; }
+.cafe-face-plane img[data-expression="correct"] { left: -2.065%; top: -.06%; width: 106.596%; height: 96.586%; }
+.cafe-face-plane img[data-expression="incorrect"] { height: 99.88%; }
+.cafe-face-plane img[data-expression="win"] { width: 106.27%; height: 98.472%; }
+.cafe-face-plane img.is-visible { opacity: 1; }
+.cafe-hud { position: absolute; z-index: 3; inset: .6rem .65rem auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .3rem; }
 .cafe-hud > :first-child { justify-self: start; }
 .cafe-hud > :last-child { justify-self: end; }
 .cafe-stage {
-  display: grid;
-  justify-items: center;
-  min-width: 5.2rem;
-  padding: .22rem .7rem;
-  border: 1px solid #edc46f;
-  border-radius: .75rem;
-  line-height: 1.2;
-  background: #072b32f2;
+  display: grid; justify-items: center; padding: .45rem 1.4rem; min-width: 7rem; line-height: 1.15;
+  background: url("/assets/cafegard/ui/teal.webp") center / 100% 100% no-repeat;
 }
-.cafe-stage strong { font-size: 1.15rem; font-weight: normal; }
-.cafe-stage span { color: #f2c985; font-size: .85rem; }
-.cafe-pill {
-  min-height: 2.5rem;
-  padding: .28rem .65rem;
-  border: 1px solid #cba462a1;
-  border-radius: .75rem;
-  color: #fff1ca;
-  background: #092e36ed;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.cafe-pill:disabled { opacity: .6; cursor: default; }
-.cafe-shell button:focus-visible { outline: 3px solid #5ae9e1; outline-offset: 3px; }
-
+.cafe-stage strong { font-size: 1.19rem; font-weight: normal; }
+.cafe-stage span { color: #ffe0a2; font-size: .82rem; }
 .cafe-board {
-  --glass-width: min(19cqw, 11.6cqh, 5.2rem);
-  --glass-height: min(26cqw, 16cqh, 6.9rem);
-  position: absolute;
-  z-index: 1;
-  inset: 49% 5% 13%;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  place-items: center;
-  gap: .35rem 0;
-  direction: inherit;
-  animation: cafe-board-entry .42s cubic-bezier(.16, 1, .3, 1) both;
+  --glass-height: min(27cqw, 14cqh, 7.4rem);
+  --glass-width: min(calc(var(--glass-height) * .55), calc(77cqw / var(--columns)));
+  position: absolute; z-index: 2; inset: 51% 5% 16%;
+  display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .35rem;
+  animation: cafe-board-entry .4s ease both;
 }
+.cafe-board-row { display: flex; justify-content: center; min-height: 0; }
 .cafe-cup {
-  grid-column: span 2;
-  display: grid;
-  place-items: center;
-  position: relative;
-  width: 100%;
-  min-height: 44px;
-  height: 100%;
-  border: 0;
-  border-radius: .85rem;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  position: relative; display: grid; place-items: center;
+  width: calc(100% / var(--columns)); min-height: 48px; height: 100%; border: 0;
+  border-radius: .8rem; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.cafe-cup:nth-child(4) { grid-column: 2 / span 2; }
 .cafe-cup:disabled { cursor: default; }
+.cafe-glass { display: block; width: var(--glass-width, 100%); height: var(--glass-height, 100%); filter: drop-shadow(0 .22rem .2rem #160d0a8c); transition: filter .18s, transform .18s; }
+.cafe-cup.is-selected .cafe-glass { transform: translateY(-.35rem); filter: drop-shadow(0 0 .3rem #ffdb68) drop-shadow(0 .2rem .3rem #241606); }
+.cafe-cup.is-destination .cafe-glass { filter: drop-shadow(0 0 .37rem #ffdb68); }
 .cafe-cup.is-in-flight .cafe-glass { visibility: hidden; }
+.cafe-complete-mark { position: absolute; inset: 0 2px auto auto; width: 1.18rem; height: 1.18rem; display: grid; place-items: center; background: #187864; color: #ffedaa; border: 1px solid #e1be73; border-radius: 50%; font-size: .78rem; }
+.cafe-invalid { position: absolute; inset: 3% 6%; border: 2px solid #ff7b5d; border-radius: .75rem; animation: cafe-invalid .33s ease both; pointer-events: none; }
+.cafe-actions { position: absolute; z-index: 3; inset: auto .58rem .55rem; display: grid; justify-items: center; gap: .27rem; }
+.cafe-actions p { width: max-content; max-width: 100%; margin: 0; padding: .16rem .6rem; border-radius: .62rem; background: #28170dd9; font-size: clamp(.78rem, 3.8cqw, 1.01rem); text-align: center; line-height: 1.3; }
+.cafe-actions > div { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: .55rem; }
+.cafe-actions button { min-height: 48px; padding-inline: .5rem; font-size: clamp(.86rem, 4.3cqw, 1.17rem); }
+.cafe-pour { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.cafe-flying-glass { position: absolute; z-index: 1; }
+.cafe-stream { position: absolute; z-index: 2; opacity: 0; width: max(.24rem, .9cqw); translate: -50% 0; transform-origin: top; border-radius: 70% 40% 40% 40%; background: linear-gradient(90deg, #fffc, var(--liquid) 42%, var(--liquid)); box-shadow: 0 0 .55rem var(--liquid); }
 
-.cafe-glass {
-  position: relative;
-  display: block;
-  width: var(--glass-width, 100%);
-  height: var(--glass-height, 100%);
-  overflow: hidden;
-  border: 2px solid #fff9e0db;
-  border-bottom-width: 6px;
-  border-radius: 19% 19% 22% 22% / 10% 10% 15% 15%;
-  background: linear-gradient(105deg, #e5fcff38, #9fb3bb0e 38%, #11293614 66%, #f6f7ce40);
-  box-shadow: 0 .25rem .4rem #160d0a8c, inset 0 0 .2rem #f5ffeb8c;
-  transition: transform .18s ease, box-shadow .18s ease;
+.cafe-store { background-image: linear-gradient(180deg, #04232845, #071a23b8), url("/assets/cafegard/lobby.png"); }
+.cafe-shop-card { width: min(100%, 23rem); margin-block: auto .45rem; padding: 2.4rem 11% 1.8rem; max-height: 72cqh; overflow: auto; }
+.cafe-tray { width: min(100%, 18rem); height: auto; object-fit: contain; }
+.cafe-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 1.2rem), 23rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  margin-block-start: max(1rem, 31dvh);
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  color: inherit;
+  background: transparent;
 }
-.cafe-glass::before, .cafe-glass::after { position: absolute; z-index: 1; pointer-events: none; content: ""; }
-.cafe-glass::before {
-  inset: 0 -1px auto;
-  height: 13%;
-  border: 1px solid #fff7dbb0;
-  border-radius: 50%;
-  background: #ebfaff16;
+.cafe-dialog::backdrop { background: linear-gradient(#051d2780, #051d27ca); }
+.cafe-dialog .decor-panel { min-height: 13rem; padding: 2.3rem 11% 1.5rem; position: relative; }
+.cafe-dialog .panel-paper { padding-block-start: 4.5rem; }
+.cafe-dialog .cafe-medallion { width: 4.7rem; }
+.cafe-result-seal {
+  position: absolute; top: .85rem; left: 50%; translate: -50% 0;
+  display: grid; place-items: center; width: 3rem; height: 3rem;
+  border: 2px solid #dfaa44; border-radius: 50%; background: radial-gradient(#328832, #154f26); color: #ffe5a0; font-size: 1.45rem;
 }
-.cafe-glass::after {
-  inset: 12% 9% 8%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #ffffff7d, #ffffff00 16%, transparent 85%, #ffe8c86b);
+.cafe-stars { color: #97600f; font-size: 1.25rem !important; }
+.cafe-dialog-glass { width: min(70%, 8.4rem); min-height: 4.3rem; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.cafe-dialog-glass .cafe-glass { width: 2.85rem; height: 4.5rem; }
+.cafe-switch {
+  display: flex; align-items: center; gap: .48rem; width: 100%; min-height: 48px;
+  padding: .35rem .7rem; border: 1px solid #e0b15c; border-radius: .8rem;
+  background: linear-gradient(#fff0cc, #eccb93); color: #15433a; cursor: pointer;
 }
-.cafe-liquid {
-  position: absolute;
-  inset: auto 0 0;
-  height: 84%;
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-start;
+.cafe-switch span {
+  position: relative; margin-inline-start: auto; width: 2.85rem; height: 1.5rem;
+  border-radius: 1rem; background: #7f7867; box-shadow: inset 0 1px 3px #1b150b9c;
 }
-.cafe-layer {
-  flex: 0 0 25%;
-  min-height: 0;
-  border-top: 1px solid #fffae7a0;
-  background: linear-gradient(95deg, color-mix(in srgb, var(--liquid), #fff 19%), var(--liquid) 47%, color-mix(in srgb, var(--liquid), #341452 21%));
-  box-shadow: inset 0 .14rem .18rem #fff5, inset 0 -.16rem .22rem #20052a26;
-  transform-origin: bottom;
+.cafe-switch span::before {
+  position: absolute; inset: .16rem auto .16rem .2rem; width: 1.18rem;
+  content: ""; border-radius: 50%; background: #fff5d5; box-shadow: 0 1px 2px #1d140d99;
 }
-.cafe-layer.is-filling { animation: cafe-fill .38s ease-out both; }
-.cafe-layer.is-draining { animation: cafe-fill .38s ease-in reverse both; }
-.cafe-cup.is-selected .cafe-glass {
-  transform: translateY(-.35rem);
-  box-shadow: 0 0 0 2px #ffc459, 0 0 1rem #ffe6a5c9;
-}
-.cafe-cup.is-filled .cafe-glass { animation: cafe-complete .5s ease both; }
-.cafe-complete-mark {
-  z-index: 2;
-  position: absolute;
-  right: max(0px, calc((100% - var(--glass-width)) / 2 - .45rem));
-  top: 3%;
-  display: grid;
-  place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  border: 1px solid #fff1aa;
-  border-radius: 50%;
-  background: #187864;
-  color: #fff6cf;
-  font-family: system-ui, sans-serif;
-  font-size: .82rem;
-  animation: cafe-splash-in .32s ease both;
-}
-.cafe-invalid {
-  position: absolute;
-  inset: 7% 16%;
-  border: 2px solid #ff8f7e;
-  border-radius: 1rem;
-  pointer-events: none;
-  animation: cafe-invalid .33s ease both;
-}
+.cafe-switch[aria-checked="true"] span { background: #43801e; }
+.cafe-switch[aria-checked="true"] span::before { translate: 1.28rem 0; }
+.cafe-switch:disabled { cursor: default; }
 
-.cafe-actions {
-  position: absolute;
-  z-index: 3;
-  inset: auto .65rem max(.55rem, 2cqh);
-  display: flex;
-  gap: .45rem;
-  align-items: center;
-  min-height: 2.75rem;
-}
-.cafe-actions p {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding: .32rem .62rem;
-  border-radius: .75rem;
-  background: #241a18e8;
-  color: #fff1cc;
-  line-height: 1.32;
-  font-size: clamp(.85rem, 4cqw, 1.1rem);
-}
-
-.cafe-pour {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  pointer-events: none;
-}
-.cafe-flying-glass { position: absolute; }
-.cafe-pour-hand {
-  position: absolute;
-  z-index: 2;
-  inset: -10% 47% 12% auto;
-  width: 235%;
-  background: url("/assets/cafegard/hand.png") center right / contain no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 24%);
-  transform-origin: 95% 50%;
-  transform: rotate(-35deg);
-  animation: cafe-hand-in .34s ease both;
-}
-.cafe-flying-glass[data-direction="left"] .cafe-pour-hand {
-  inset-inline: auto 47%;
-  transform-origin: 5% 50%;
-  transform: rotate(35deg) scaleX(-1) translateX(-100%);
-}
-.cafe-stream {
-  position: absolute;
-  opacity: 0;
-  width: max(.24rem, .9cqw);
-  translate: -50% 0;
-  transform-origin: top;
-  border-radius: 70% 40% 40% 40%;
-  background: linear-gradient(90deg, #fffc, var(--liquid) 42%, var(--liquid));
-  box-shadow: 0 0 .55rem var(--liquid);
-}
-
-.cafe-victory {
-  position: absolute;
-  z-index: 5;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: #041d28bb;
-  animation: cafe-appear .3s ease both;
-}
-.cafe-victory-card { position: relative; z-index: 1; animation: cafe-splash-in .38s ease both; }
-.cafe-victory-card img { width: clamp(3.2rem, 21cqw, 6rem); margin-bottom: .35rem; }
-.cafe-victory-card .cafe-pill { margin-top: .5rem; }
-.cafe-confetti { position: absolute; inset: 0; pointer-events: none; }
-.cafe-confetti i {
-  position: absolute;
-  top: -1rem;
-  left: calc(3% + var(--i) * 5.3%);
-  width: .55rem;
-  height: .85rem;
-  border-radius: .14rem;
-  background: hsl(calc(var(--i) * 62deg) 91% 61%);
-  animation: cafe-confetti calc(1.2s + var(--i) * .045s) calc(var(--i) * .03s) ease-out both;
-}
-
-@keyframes cafe-splash-in { from { opacity: 0; transform: translateY(.6rem) scale(.92); } to { opacity: 1; transform: none; } }
 @keyframes cafe-appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cafe-board-entry { from { opacity: 0; transform: translateY(.8rem); } to { opacity: 1; transform: none; } }
-@keyframes cafe-dot { from { opacity: .55; transform: translateY(.2rem); } to { opacity: 1; transform: translateY(-.22rem); } }
-@keyframes cafe-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes cafe-hand-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes cafe-complete { 50% { transform: translateY(-.3rem) scale(1.04); box-shadow: 0 0 .9rem #fff3b1; } }
 @keyframes cafe-invalid { 0% { opacity: 1; } 32% { transform: translateX(-.2rem); } 62% { transform: translateX(.2rem); } 100% { opacity: 0; } }
-@keyframes cafe-confetti { from { transform: none; } to { transform: translate(1.5rem, 96cqh) rotate(420deg); opacity: 0; } }
-
+.cafe-shell[data-reduced-motion="true"] *, .cafe-shell[data-reduced-motion="true"] *::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 @media (prefers-reduced-motion: reduce) {
-  .cafe-shell *, .cafe-shell *::before, .cafe-shell *::after {
-    animation-duration: .001ms !important;
-    animation-delay: 0s !important;
-    transition-duration: .001ms !important;
-  }
+  .cafe-shell *, .cafe-shell *::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+@media (max-height: 690px) {
+  .cafe-dialog { margin-block-start: max(.5rem, 24dvh); max-height: 75dvh; }
+  .cafe-board { inset-block-end: 20%; }
+  .cafe-nav .decor-button { min-height: 48px; }
 }

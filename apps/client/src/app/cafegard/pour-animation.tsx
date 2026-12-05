@@ -8,8 +8,8 @@ import {
 } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
 export function Glass({
-  layers, added = 0, removed = 0, moving = false,
-}: { layers: Color[]; added?: number; removed?: number; moving?: boolean }) {
+  layers, added = 0, removed = 0, moving = false, reducedMotion = false,
+}: { layers: Color[]; added?: number; removed?: number; moving?: boolean; reducedMotion?: boolean }) {
   const drawing = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export function Glass({
     if (!canvas || !context) return;
 
     const art = getTubeArt();
-    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 380;
+    const duration = reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 240;
     const start = performance.now();
     const changing = added > 0 || removed > 0;
     let frame = 0;
@@ -60,7 +60,7 @@ export function Glass({
       resize.disconnect();
       art.removeEventListener("load", repaint);
     };
-  }, [layers, added, removed, moving]);
+  }, [layers, added, removed, moving, reducedMotion]);
 
   return <canvas ref={drawing} className="cafe-glass" aria-hidden="true" />;
 }
@@ -79,11 +79,12 @@ export type Pour = {
 type Props = {
   move: Pour;
   transferred: boolean;
+  reducedMotion: boolean;
   onTransfer: () => void;
   onFinish: () => void;
 };
 
-export function PourAnimation({ move, transferred, onTransfer, onFinish }: Props) {
+export function PourAnimation({ move, transferred, reducedMotion, onTransfer, onFinish }: Props) {
   const glass = useRef<HTMLDivElement>(null);
   const stream = useRef<HTMLDivElement>(null);
 
@@ -91,10 +92,9 @@ export function PourAnimation({ move, transferred, onTransfer, onFinish }: Props
     const glassElement = glass.current;
     const streamElement = stream.current;
     if (!glassElement || !streamElement) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      onTransfer();
-      onFinish();
-      return;
+    if (reducedMotion) {
+      const frame = requestAnimationFrame(() => { onTransfer(); onFinish(); });
+      return () => cancelAnimationFrame(frame);
     }
 
     const { origin, target, before, destination } = move;
@@ -119,7 +119,7 @@ export function PourAnimation({ move, transferred, onTransfer, onFinish }: Props
       try {
         animation = glassElement!.animate(
           [{ transform: "none" }, { transform: lift, offset: .36 }, { transform: tipped }],
-          { duration: 440, easing: "cubic-bezier(.22,.7,.25,1)", fill: "forwards" },
+          { duration: 220, easing: "cubic-bezier(.22,.7,.25,1)", fill: "forwards" },
         );
         await animation.finished;
         if (!active) return;
@@ -130,14 +130,14 @@ export function PourAnimation({ move, transferred, onTransfer, onFinish }: Props
             { opacity: 1, transform: `scaleY(${Math.max(.15, (finalStreamEnd - lipY) / (streamEnd - lipY))})`, offset: .78 },
             { opacity: 0, transform: "scaleY(.1)" },
           ],
-          { duration: 450, easing: "ease-out" },
+          { duration: 250, easing: "ease-out" },
         );
         onTransfer();
         await animation.finished;
         if (!active) return;
         animation = glassElement!.animate(
           [{ transform: tipped }, { transform: lift, offset: .66 }, { transform: "none" }],
-          { duration: 340, easing: "ease-in-out", fill: "forwards" },
+          { duration: 220, easing: "ease-in-out", fill: "forwards" },
         );
         await animation.finished;
         if (active) onFinish();
@@ -151,15 +151,13 @@ export function PourAnimation({ move, transferred, onTransfer, onFinish }: Props
       active = false;
       animation?.cancel();
     };
-  }, [move, onTransfer, onFinish]);
+  }, [move, reducedMotion, onTransfer, onFinish]);
 
   const { x, y, width, height } = move.origin;
-  const direction = move.target.x < x ? "left" : "right";
   return (
     <div className="cafe-pour" aria-hidden="true">
-      <div className="cafe-flying-glass" ref={glass} data-direction={direction} style={{ left: x, top: y, width, height }}>
+      <div className="cafe-flying-glass" ref={glass} style={{ left: x, top: y, width, height }}>
         <Glass layers={move.before[move.source]!} removed={transferred ? move.amount : 0} moving />
-        <span className="cafe-pour-hand" />
       </div>
       <div className="cafe-stream" ref={stream} style={{ "--liquid": glassLiquidColor(move.color) } as CSSProperties} />
     </div>

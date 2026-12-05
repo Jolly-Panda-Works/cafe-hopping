@@ -1,0 +1,58 @@
+import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
+import { newWaterBoard, waterLevels } from "@/modules/home/mini-games/color-sort/server/water-levels";
+
+export const stagesPerCity = 100;
+export const cities = [
+  ["تهران", "Tehran"], ["رشت", "Rasht"], ["تبریز", "Tabriz"], ["اصفهان", "Isfahan"],
+  ["شیراز", "Shiraz"], ["یزد", "Yazd"], ["بندرعباس", "Bandar Abbas"], ["مشهد", "Mashhad"],
+] as const;
+export const totalStages = cities.length * stagesPerCity;
+export const cityIndex = (level: number) => Math.min(cities.length - 1, Math.floor((level - 1) / stagesPerCity));
+export const firstStage = (city: number) => city * stagesPerCity + 1;
+export const unlockedStage = (progress: Progress) => {
+  let level = 1;
+  while (level < totalStages && progress.stars[level]) level++;
+  return level;
+};
+
+const palette: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
+
+export function boardForStage(level: number) {
+  const offset = level - 1;
+  const board = newWaterBoard(waterLevels[offset % waterLevels.length]!);
+  // A consistent color permutation preserves every valid move on the authored board.
+  if (offset >= waterLevels.length) {
+    return board.map(tube => tube.map(color => palette[(palette.indexOf(color) + 2) % palette.length]!));
+  }
+  return board;
+}
+
+export type Progress = {
+  stars: Record<number, number>;
+  muted: boolean;
+  reducedMotion: boolean;
+};
+
+export const emptyProgress: Progress = { stars: {}, muted: false, reducedMotion: false };
+
+export function readProgress(key: string): Progress {
+  const defaultProgress = { ...emptyProgress, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches };
+  try {
+    const saved: Partial<Progress> | null = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (!saved) return defaultProgress;
+    const stars: Record<number, number> = {};
+    for (const [level, count] of Object.entries(saved.stars ?? {})) {
+      const index = Number(level);
+      if (Number.isInteger(index) && index >= 1 && index <= totalStages && Number.isInteger(count) && count >= 1 && count <= 3) {
+        stars[index] = count;
+      }
+    }
+    return {
+      stars,
+      muted: typeof saved.muted === "boolean" ? saved.muted : defaultProgress.muted,
+      reducedMotion: typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : defaultProgress.reducedMotion,
+    };
+  } catch {
+    return defaultProgress;
+  }
+}

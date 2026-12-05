@@ -1,6 +1,6 @@
 # Café Hopping — کافه‌گردی
 
-A portrait color-sort game. The playable vertical slice ships the first Tehran café, loading screen, splash, lobby, and animated first level.
+A portrait color-sort game with eight Iranian cities, a level picker, 800 playable levels, and local progress saved separately for each language. The first 500 levels use the original layouts. The remaining 300 use deterministic color variants of those layouts.
 
 ## Project layout
 
@@ -31,6 +31,12 @@ npm run typecheck
 ```
 
 `npm run build:web` creates the standalone game in `apps/client/dist`. `npm run android:sync` builds and synchronizes it into the committed Android shell. For a local Android test build, run `gradlew.bat :app:assembleDebug` on Windows or `./gradlew :app:assembleDebug` on Linux from `apps/mobile/android`.
+
+## Optional monetization
+
+The rewarded-video and shop screens use the optional host interface `window.cafeHoppingServices`, defined in `apps/client/src/app/cafegard/services.ts`. Leave it undefined in builds without ads or billing. A video adds one extra glass per attempt only when its provider returns `earned`. The shop shows the provider's localized price and contents before the player confirms a purchase.
+
+The indoor crowd ambience uses [Breviceps' Busy Room Ambience](https://freesound.org/people/Breviceps/sounds/457043/) (CC0).
 
 ## Main releases
 
