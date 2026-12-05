@@ -25,4 +25,6 @@ npm run typecheck
 
 Every push to `main` queues one Android release. The first release is `v0.1.0`. After that, a conventional commit with `!` or a `BREAKING CHANGE:` footer increments the major version, a `feat:` commit increments the minor version, and other commits increment the patch version. The Git tag, GitHub Release, APK versionName, and monotonically increasing Android versionCode refer to the same build. The release includes the signed APK and its SHA-256 checksum.
 
+The workflow can also be started manually from the Actions tab on `main` if an initial push event was missed.
+
 The repository uses Actions secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. Keep the original PKCS#12 key and its password backed up securely outside the repository. An update requires the same application ID, the same certificate, and a higher version code. The workflow verifies the APK against the expected public certificate before it publishes.

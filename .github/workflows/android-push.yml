@@ -3,6 +3,7 @@ name: Android release on main
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: android-release-main
@@ -13,6 +14,7 @@ permissions:
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -48,7 +50,8 @@ jobs:
           CAFE_VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: |
           set -euo pipefail
-          test -n "$ANDROID_KEYSTORE_BASE64" && test -n "$CAFE_KEY_PASSWORD"
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$CAFE_KEY_PASSWORD"
           umask 077
           export CAFE_KEYSTORE="$RUNNER_TEMP/cafe-hopping.p12"
           trap 'rm -f "$CAFE_KEYSTORE"' EXIT
