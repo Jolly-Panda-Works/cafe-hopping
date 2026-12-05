@@ -9,6 +9,10 @@ A portrait color-sort game. The playable vertical slice ships the first Tehran c
 - `scripts/release-version.mjs` — release version and Android versionCode calculation.
 - `main` — integration and signed releases. `Iranian-store` — work for Iranian storefronts.
 
+## Android download
+
+[Download the latest signed APK](https://github.com/Jolly-Panda-Works/cafe-hopping/releases/latest).
+
 ## Run locally
 
 Requires Node.js 22.13 or newer. For Android builds, use JDK 21 and Android SDK 36.
