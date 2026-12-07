@@ -170,20 +170,25 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   width: min(13cqw, 3.2rem);
   font-size: min(5.1cqw, 1.25rem);
 }
-.cafe-nav .icon-control {
-  width: min(12cqw, 4rem);
-  font-size: min(5.5cqw, 1.7rem);
-  border-width: max(2px, .42cqw);
-  background: radial-gradient(circle at 38% 30%, #176775, #063843 76%);
-  box-shadow: inset 0 0 0 1px #fff1b455, 0 .22rem .3rem #05212bc7;
+.cafe-nav .icon-control,
+.cafe-order-ticket .primary-icon,
+.cafe-result-actions .icon-control {
+  border: 0;
+  background: var(--button-illustration) center / contain no-repeat;
+  filter: drop-shadow(0 .15rem .15rem #061d26a6);
+}
+.cafe-nav .icon-control { width: min(13.5cqw, 4.5rem); }
+:is(.cafe-nav, .cafe-result-actions) .icon-control:has([data-icon="home"]) { --button-illustration: url("/assets/cafegard/scenes/nav-home.webp"); }
+.cafe-nav .icon-control:has([data-icon="map"]) { --button-illustration: url("/assets/cafegard/scenes/nav-map.webp"); }
+.cafe-nav .icon-control:has([data-icon="shop"]) { --button-illustration: url("/assets/cafegard/scenes/nav-shop.webp"); }
+:is(.cafe-nav, .cafe-order-ticket, .cafe-result-actions) .icon-control .cafe-icon { visibility: hidden; }
+.cafe-nav .icon-control:disabled {
+  background: var(--button-illustration) center / contain no-repeat;
+  filter: grayscale(.85) brightness(.77);
 }
 .cafe-nav .icon-control[aria-current="page"] {
-  color: #fff1cb;
-  border-color: #ffda7c;
-  box-shadow: inset 0 0 .45rem #ffd77945, 0 0 .42rem #ffc16460;
+  filter: drop-shadow(0 0 .3rem #ffc16485);
 }
-.cafe-nav :is([data-icon="home"], [data-icon="map"]) path { fill: currentColor; }
-.cafe-nav [data-icon="map"] circle { fill: #0b424b; stroke: #0b424b; }
 .cafe-shell .primary-icon {
   width: min(16cqw, 4rem);
   color: #fff3cc;
@@ -219,11 +224,10 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   white-space: nowrap;
 }
 .cafe-order-ticket .primary-icon {
-  width: 17cqw;
-  font-size: 6.8cqw;
-  border-width: max(2px, .5cqw);
-  background: radial-gradient(circle at 38% 28%, #ffc850, #bc6e12 70%);
-  box-shadow: inset 0 0 0 1px #ffec98, inset 0 -.16em .18em #71330075, 0 .2rem .25rem #361803a0;
+  --button-illustration: url("/assets/cafegard/scenes/ticket-play.webp");
+  width: 21cqw;
+  border: 0;
+  background: var(--button-illustration) center / contain no-repeat;
 }
 .cafe-route { background-image: url("/assets/cafegard/scenes/map.webp"); }
 .cafe-wall-map {
@@ -234,46 +238,57 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   aspect-ratio: 1000 / 740;
   translate: -50% -50%;
 }
-.cafe-wall-map > svg { width: 100%; height: 100%; }
-.cafe-wall-map path { fill: #aeccad; stroke: #284f47; stroke-width: 4; stroke-linejoin: round; }
+.cafe-wall-map > svg { width: 100%; height: 100%; box-shadow: inset 0 0 .4rem #462305; }
+.cafe-iran-outline {
+  fill: none;
+  stroke: #744825;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
 .cafe-map-pin {
   position: absolute;
   left: var(--x);
   top: var(--y);
   translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  width: max(32px, 11cqw);
+  width: max(32px, 10cqw);
   aspect-ratio: 1;
   padding: 0;
   color: #fff2ce;
   cursor: pointer;
   z-index: 1;
 }
-.cafe-map-pin .cafe-icon {
-  box-sizing: content-box;
-  width: 3.1cqw;
-  height: 3.1cqw;
-  padding: .8cqw;
-  border-radius: 50%;
-  border: 1px solid #f4cd79;
-  background: #114f51;
+.cafe-pin-art {
+  position: absolute;
+  left: 50%;
+  bottom: 42%;
+  width: min(6.7cqw, 2.25rem);
+  height: min(8.7cqw, 2.8rem);
+  object-fit: contain;
+  object-position: center bottom;
+  translate: -50% 0;
+  filter: drop-shadow(0 1px 1px #351a09b3);
+  pointer-events: none;
 }
 .cafe-map-pin span {
   position: absolute;
-  inset: 78% auto auto;
-  padding: .02rem .22rem;
-  border-radius: .2rem;
+  left: calc(50% + 2.3cqw);
+  bottom: calc(67% - var(--label-offset));
+  padding: 0 .14em .04em;
+  border-bottom: 1px solid #74482585;
   white-space: nowrap;
-  background: #ffedc1;
-  color: #193b36;
+  color: #39200d;
+  text-shadow: 0 0 .22em #ffe5b8, 0 0 .16em #ffe5b8;
   font-size: clamp(.5rem, 2.85cqw, .83rem);
   line-height: 1.2;
 }
 .cafe-map-pin:disabled { cursor: default; }
-.cafe-map-pin:disabled .cafe-icon { background: #6d6754; }
+.cafe-map-pin:disabled .cafe-pin-art { filter: saturate(.72) drop-shadow(0 1px 1px #351a09b3); }
 .cafe-map-pin[aria-current] { z-index: 2; }
-.cafe-map-pin[aria-current] .cafe-icon { background: #ad6715; box-shadow: 0 0 .35rem #ffce67; }
+.cafe-map-pin[aria-current] .cafe-pin-art {
+  scale: 1.18;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 0 .25rem #ffdf87);
+}
 
 .cafe-counter-scene {
   position: absolute;
@@ -293,21 +308,74 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-store { background-image: url("/assets/cafegard/scenes/shop.webp"); }
 .cafe-showcase {
   position: absolute;
-  inset: 23% 14% 19%;
+  inset: 22.5% 19% 23.5%;
   display: grid;
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 3cqh;
 }
 .cafe-shelf {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1.5cqw;
+  grid-template-rows: minmax(0, 81%) minmax(0, 19%);
+  direction: ltr;
 }
-.cafe-product { width: 100%; max-height: 18cqh; object-fit: contain; }
-.cafe-product-glass { display: grid; place-items: center; }
-.cafe-product-glass .cafe-glass { width: 12cqw; height: 12cqh; }
-.cafe-price-tag, .cafe-shop-status {
+.cafe-shelf-display {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+  min-height: 0;
+  gap: 2cqw;
+}
+.cafe-product {
+  display: block;
+  width: 100%;
+  max-height: 17cqh;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 .15rem .22rem #30130685);
+}
+.cafe-product-name {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0 12% 18%;
+  background: url("/assets/cafegard/scenes/shop-name.webp") center / contain no-repeat;
+}
+.cafe-product-name h2,
+.cafe-price-tag {
+  margin: 0;
+  min-width: 0;
+  color: #093e43;
+  font-size: clamp(.55rem, 3.25cqw, 1.04rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.cafe-shell[dir="rtl"] :is(.cafe-product-name, .cafe-price-tag) { direction: rtl; }
+.cafe-shelf-purchase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+}
+.cafe-price-tag {
+  display: grid;
+  place-items: center;
+  width: 31cqw;
+  height: 4.7cqh;
+  padding-inline: 5cqw;
+  background: url("/assets/cafegard/scenes/shop-price.webp") center / 100% auto no-repeat;
+}
+.cafe-shell .cafe-basket,
+.cafe-shell .cafe-basket:disabled {
+  width: 9.5cqw;
+  border: 0;
+  background: url("/assets/cafegard/scenes/shop-basket.webp") center / contain no-repeat;
+}
+.cafe-basket:disabled { filter: brightness(.82) saturate(.72); }
+.cafe-shop-status {
+  position: absolute;
+  inset: auto -2cqw -6cqh;
+  margin: 0;
   padding: .4em;
   border: 1px solid #a87b41;
   border-radius: .45rem;
@@ -316,16 +384,24 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   font-size: clamp(.56rem, 3.1cqw, .95rem);
   overflow-wrap: anywhere;
 }
-.cafe-price-tag h2, .cafe-price-tag p { margin: 0; font-size: inherit; }
-.cafe-shop-status { position: absolute; inset: auto 0 0; margin: 0; }
 .cafe-shop-pages { position: absolute; inset: auto 12% 12%; display: flex; justify-content: space-between; }
 .cafe-result { position: absolute; inset: 0; background-position: center; background-size: cover; animation: cafe-appear .28s ease both; }
 .cafe-result-win { background-image: url("/assets/cafegard/scenes/win.webp"); }
 .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss.webp"); }
-.cafe-result-actions { position: absolute; inset: auto 10% 12%; display: flex; align-items: center; justify-content: center; gap: 9cqw; }
+.cafe-result-actions { position: absolute; inset: auto 10% 4.5%; display: flex; align-items: center; justify-content: center; gap: 8cqw; }
+.cafe-result-actions .icon-control { width: min(17cqw, 5rem); }
+.cafe-result-actions .primary-icon {
+  width: min(21cqw, 6rem);
+  border: 0;
+  background: var(--button-illustration) center / contain no-repeat;
+}
+.cafe-result-actions .icon-control:has([data-icon="next"]) { --button-illustration: url("/assets/cafegard/scenes/result-next.webp"); }
+.cafe-shell[dir="ltr"] .cafe-result-actions .icon-control:has([data-icon="next"]) { scale: -1 1; }
+.cafe-result-actions .icon-control:has([data-icon="restart"]) { --button-illustration: url("/assets/cafegard/scenes/result-retry.webp"); }
+.cafe-result-actions .icon-control:has([data-icon="plus"]) { --button-illustration: url("/assets/cafegard/scenes/result-plus.webp"); }
 .cafe-result-glasses {
   position: absolute;
-  inset: auto 21% 28%;
+  inset: auto 16% 28%;
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0,1fr));
   align-items: end;
@@ -333,7 +409,8 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   gap: .35cqh .4cqw;
   direction: ltr;
 }
-.cafe-result-glasses .cafe-glass { width: min(100%, 7.5cqw); height: 6.5cqh; }
+.cafe-result-glasses > span { width: min(100%, 12cqw); }
+.cafe-result-glasses .cafe-glass { width: 100%; height: auto; aspect-ratio: 11 / 20; }
 
 .cafe-hud { position: absolute; z-index: 3; inset: .6rem .65rem auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .3rem; }
 .cafe-hud > :first-child { justify-self: start; }
@@ -346,11 +423,10 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-stage strong { font-size: clamp(.78rem, 4.4cqw, 1.12rem); font-weight: normal; }
 .cafe-stage span { color: #ffe0a2; font-size: clamp(.62rem, 3.2cqw, .8rem); }
 .cafe-board {
-  --glass-height: min(27cqw, 14cqh, 7.4rem);
-  --glass-width: min(calc(var(--glass-height) * .55), calc(77cqw / var(--columns)));
-  position: absolute; z-index: 2; inset: 37% 5% 21%;
-  display: grid; grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: .35rem;
-
+  --glass-width: min(18cqw, 5rem, calc(80cqw / var(--columns)));
+  --glass-height: calc(var(--glass-width) * 20 / 11);
+  position: absolute; z-index: 2; inset: 37% 5% 24%;
+  display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .4cqh;
 }
 .cafe-board-row { display: flex; justify-content: center; min-height: 0; }
 .cafe-cup {

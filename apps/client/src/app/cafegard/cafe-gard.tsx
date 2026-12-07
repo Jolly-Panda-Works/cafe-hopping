@@ -91,6 +91,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   useEffect(() => {
     const images = [
       `${art}/icon.png`, `${art}/splash.png`, sceneArt("lobby"), sceneArt("order-ticket"), sceneArt("counter"),
+      ...["ticket-play", "nav-home", "nav-map", "nav-shop"].map(sceneArt),
       ...skins.map(name => `${art}/ui/${name}.webp`),
     ];
     let active = true;
@@ -113,7 +114,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     ]).then(() => { if (active) setScreen("splash"); })
       .catch(() => { if (active) setLoadFailed(true); })
       .finally(() => window.clearTimeout(deadline));
-    for (const name of ["map", "shop", "win", "loss", "bundle"]) void preload(sceneArt(name)).catch(() => undefined);
+    for (const name of ["map", "shop", "win", "loss", "bundle", "result-next", "result-retry", "result-plus",
+      "shop-name", "shop-price", "shop-basket", "shop-glass"]) {
+      void preload(sceneArt(name)).catch(() => undefined);
+    }
     return () => { active = false; window.clearTimeout(deadline); };
   }, [loadAttempt]);
 
@@ -313,8 +317,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const gameplayCity = cityIndex(level);
   const lockedControls = busy || !!move || !!boardMotion;
-  const columns = shownTubes.length <= 5 ? shownTubes.length : Math.ceil(shownTubes.length / 2);
-  const rows = shownTubes.length <= 5 ? [0] : [0, 1];
+  const columns = Math.ceil(shownTubes.length / 2);
+  const finishedGlasses = screen === "win" ? tubes.filter(isSortedTube) : [];
   const shopItems = offers.length ? offers.slice(shopPage * 2, shopPage * 2 + 2).map(item => ({
     key: item.id, title: item.title, artwork: item.artwork ?? "bundle", offer: item,
   })) : ([
@@ -384,8 +388,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                 onClick={() => setDialog("settings")} disabled={lockedControls} aria-label={ui.settings} />
             </header>
             <div key={attempt} className="cafe-board" role="group" aria-label={copy.board}
-              style={{ "--columns": columns, "--rows": rows.length } as CSSProperties}>
-              {rows.map(row => {
+              style={{ "--columns": columns } as CSSProperties}>
+              {[0, 1].map(row => {
                 const split = columns;
                 return (
                   <div className="cafe-board-row" key={row}>
@@ -425,12 +429,15 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             <section className="cafe-showcase" aria-label={ui.store}>
               {shopItems.map(({ key, title, artwork, offer: item }) => (
                 <article className="cafe-shelf" key={key}>
-                  {artwork === "glass"
-                    ? <div className="cafe-product cafe-product-glass" aria-hidden="true"><Glass layers={[]} /></div>
-                    : <img className="cafe-product" src={sceneArt("bundle")} alt="" />}
-                  <div className="cafe-price-tag"><h2>{title}</h2><p>{item?.formattedPrice ?? "—"}</p></div>
-                  <DecorButton tone="teal" icon="shop" className="icon-control" aria-label={ui.purchase}
-                    disabled={busy || !item} onClick={() => { setNotice(""); setOffer(item); setDialog("purchase"); }} />
+                  <div className="cafe-shelf-display">
+                    <img className="cafe-product" src={sceneArt(artwork === "glass" ? "shop-glass" : "bundle")} alt="" />
+                    <div className="cafe-product-name"><h2>{title}</h2></div>
+                  </div>
+                  <div className="cafe-shelf-purchase">
+                    <p className="cafe-price-tag">{item?.formattedPrice ?? "—"}</p>
+                    <DecorButton tone="teal" className="icon-control cafe-basket" aria-label={`${ui.purchase}${copy.separator}${title}`}
+                      disabled={busy || !item} onClick={() => { setNotice(""); setOffer(item); setDialog("purchase"); }} />
+                  </div>
                 </article>
               ))}
               {busy && !offers.length && <p className="cafe-shop-status" role="status">{ui.waiting}</p>}
@@ -448,9 +455,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           <div className={`cafe-result cafe-result-${screen}`}>
             <span className="sr-only" role="status">{screen === "win" ? copy.victory : copy.noMoves}</span>
             {screen === "win" && <div className="cafe-result-glasses" role="group" aria-label={copy.board}
-              style={{ "--columns": Math.ceil(tubes.length / (tubes.length > 6 ? 2 : 1)) } as CSSProperties}>
-              {tubes.map((tube, index) => <span key={index} role="img"
-                aria-label={`${copy.glass} ${n(index + 1)}${copy.separator}${tube.length ? copy.colors[tube[0]!] : copy.empty}`}>
+              style={{ "--columns": finishedGlasses.length } as CSSProperties}>
+              {finishedGlasses.map((tube, index) => <span key={index} role="img"
+                aria-label={`${copy.glass} ${n(index + 1)}${copy.separator}${copy.colors[tube[0]!]}`}>
                 <Glass layers={tube} reducedMotion />
               </span>)}
             </div>}
@@ -464,7 +471,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             </div>
           </div>
         )}
-        {screen !== "loading" && nav}
+        {screen !== "loading" && screen !== "win" && screen !== "loss" && nav}
 
         {dialog === "settings" && (
           <Modal title={ui.settings} dismiss={() => setDialog(null)}>
