@@ -23,7 +23,7 @@ const icons: Record<IconName, ReactNode> = {
 };
 
 export function Icon({ name }: { name: IconName }) {
-  return <svg className="cafe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
+  return <svg className="cafe-icon" data-icon={name} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
 }
 
 export function DecorButton({ tone = "gold", icon, className = "", children, ...props }:

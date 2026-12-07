@@ -90,7 +90,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
 
   useEffect(() => {
     const images = [
-      `${art}/icon.png`, `${art}/splash.png`, sceneArt("lobby"), sceneArt("counter"),
+      `${art}/icon.png`, `${art}/splash.png`, sceneArt("lobby"), sceneArt("order-ticket"), sceneArt("counter"),
       ...skins.map(name => `${art}/ui/${name}.webp`),
     ];
     let active = true;

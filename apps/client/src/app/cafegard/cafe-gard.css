@@ -161,15 +161,29 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   align-items: center;
   justify-content: center;
   gap: 9cqw;
-  border-top: 2px solid #e8b767;
-  border-radius: 12% 12% 0 0;
-  background: linear-gradient(#104b51, #05262c);
+  direction: ltr;
+  border-top: max(2px, .42cqw) solid #e8b767;
+  border-radius: 11% 11% 0 0 / 24% 24% 0 0;
+  background: radial-gradient(ellipse at 50% 0, #10545b, #042c34 75%);
 }
 .cafe-nav .icon-control, .cafe-shell .icon-control {
   width: min(13cqw, 3.2rem);
   font-size: min(5.1cqw, 1.25rem);
 }
-.cafe-nav .icon-control[aria-current="page"] { color: #ffdf97; border-color: #ffda7c; }
+.cafe-nav .icon-control {
+  width: min(12cqw, 4rem);
+  font-size: min(5.5cqw, 1.7rem);
+  border-width: max(2px, .42cqw);
+  background: radial-gradient(circle at 38% 30%, #176775, #063843 76%);
+  box-shadow: inset 0 0 0 1px #fff1b455, 0 .22rem .3rem #05212bc7;
+}
+.cafe-nav .icon-control[aria-current="page"] {
+  color: #fff1cb;
+  border-color: #ffda7c;
+  box-shadow: inset 0 0 .45rem #ffd77945, 0 0 .42rem #ffc16460;
+}
+.cafe-nav :is([data-icon="home"], [data-icon="map"]) path { fill: currentColor; }
+.cafe-nav [data-icon="map"] circle { fill: #0b424b; stroke: #0b424b; }
 .cafe-shell .primary-icon {
   width: min(16cqw, 4rem);
   color: #fff3cc;
@@ -179,23 +193,38 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-lobby { background-image: url("/assets/cafegard/scenes/lobby.webp"); }
 .cafe-order-ticket {
   position: absolute;
-  inset: auto 14% 22%;
-  display: flex;
-  flex-wrap: wrap;
+  left: 21%;
+  bottom: 23%;
+  width: 63%;
+  aspect-ratio: 1.95;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
-  gap: 2cqw 8cqw;
-  min-height: 15cqh;
-  padding: 2cqh 4cqw;
-  border: 2px solid #ad752f;
-  border-radius: .65rem;
-  background: radial-gradient(ellipse at center, #fff4d0, #eac57b);
+  gap: 3cqw;
+  direction: ltr;
+  padding: 2cqh 7cqw 2.4cqh 6cqw;
+  rotate: -5deg;
+  background: url("/assets/cafegard/scenes/order-ticket.webp") center / contain no-repeat;
   color: #093e43;
-  box-shadow: inset 0 0 0 3px #f7e7b5, 0 .45rem .8rem #210e06a6;
+  filter: drop-shadow(.1rem .32rem .26rem #210e06a6);
   text-align: center;
 }
-.cafe-order-ticket h2 { font-size: min(7cqw, 1.8rem); margin: 0; line-height: 1.15; }
-.cafe-order-ticket p { font-size: min(4.5cqw, 1.1rem); margin: .15em 0 0; }
+.cafe-shell[dir="rtl"] .cafe-order-ticket > div { direction: rtl; }
+.cafe-order-ticket h2 { font-size: 6.3cqw; margin: 0; line-height: 1.12; overflow-wrap: anywhere; }
+.cafe-order-ticket p {
+  margin: .35em 0 0;
+  padding-top: .2em;
+  border-top: 1px solid #ad772e90;
+  font-size: 4cqw;
+  white-space: nowrap;
+}
+.cafe-order-ticket .primary-icon {
+  width: 17cqw;
+  font-size: 6.8cqw;
+  border-width: max(2px, .5cqw);
+  background: radial-gradient(circle at 38% 28%, #ffc850, #bc6e12 70%);
+  box-shadow: inset 0 0 0 1px #ffec98, inset 0 -.16em .18em #71330075, 0 .2rem .25rem #361803a0;
+}
 .cafe-route { background-image: url("/assets/cafegard/scenes/map.webp"); }
 .cafe-wall-map {
   position: absolute;
