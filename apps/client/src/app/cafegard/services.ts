@@ -1,4 +1,10 @@
-export type CafeOffer = { id: string; title: string; items: string; formattedPrice: string };
+export type CafeOffer = {
+  id: string;
+  title: string;
+  items: string;
+  formattedPrice: string;
+  artwork?: "glass" | "bundle";
+};
 
 export type CafeServices = {
   rewardedGlass?: () => Promise<"earned" | "dismissed">;

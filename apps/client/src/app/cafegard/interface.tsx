@@ -3,12 +3,13 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 type Tone = "gold" | "teal" | "red";
-type IconName = "home" | "map" | "shop" | "back" | "next" | "sound" | "mute" | "gear" | "lock" | "tick" | "plus" | "restart" | "motion";
+type IconName = "home" | "map" | "shop" | "play" | "back" | "next" | "sound" | "mute" | "gear" | "lock" | "tick" | "plus" | "restart" | "motion";
 
 const icons: Record<IconName, ReactNode> = {
   home: <path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z" />,
   map: <><path d="M12 21c-3-4-7-8-7-12a7 7 0 0 1 14 0c0 4-4 8-7 12z" /><circle cx="12" cy="9" r="2" /></>,
   shop: <><path d="M5 8h14l2 13H3z" /><path d="M8 9V6a4 4 0 0 1 8 0v3" /></>,
+  play: <path d="m8 4 13 8-13 8z" fill="currentColor" />,
   back: <path d="m14 5-7 7 7 7" />,
   next: <path d="m9 5 7 7-7 7" />,
   sound: <><path d="M4 10v4h4l5 4V6l-5 4z" /><path d="M16 9a5 5 0 0 1 0 6m2-8a8 8 0 0 1 0 10" /></>,
