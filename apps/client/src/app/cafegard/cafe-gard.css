@@ -224,17 +224,19 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 .cafe-nav .icon-control,
 .cafe-order-ticket .primary-icon,
-.cafe-result-actions .icon-control {
+.cafe-result-actions .icon-control,
+.cafe-hud .icon-control {
   border: 0;
   background: var(--button-illustration) center / contain no-repeat;
   filter: drop-shadow(0 .15rem .15rem #061d26a6);
 }
 .cafe-nav .icon-control { width: min(13.5cqw, 4.5rem); }
-:is(.cafe-nav, .cafe-result-actions) .icon-control:has([data-icon="home"]) { --button-illustration: url("/assets/cafegard/scenes/nav-home.webp"); }
+:is(.cafe-nav, .cafe-result-actions, .cafe-hud) .icon-control:has([data-icon="home"]) { --button-illustration: url("/assets/cafegard/scenes/nav-home.webp"); }
+.cafe-hud .icon-control:has([data-icon="gear"]) { --button-illustration: url("/assets/cafegard/scenes/hud-settings.webp"); }
 .cafe-nav .icon-control:has([data-icon="map"]) { --button-illustration: url("/assets/cafegard/scenes/nav-map.webp"); }
 .cafe-nav .icon-control:has([data-icon="shop"]) { --button-illustration: url("/assets/cafegard/scenes/nav-shop.webp"); }
-:is(.cafe-nav, .cafe-order-ticket, .cafe-result-actions) .icon-control .cafe-icon { visibility: hidden; }
-.cafe-nav .icon-control:disabled {
+:is(.cafe-nav, .cafe-order-ticket, .cafe-result-actions, .cafe-hud) .icon-control .cafe-icon { visibility: hidden; }
+:is(.cafe-nav, .cafe-hud) .icon-control:disabled {
   background: var(--button-illustration) center / contain no-repeat;
   filter: grayscale(.85) brightness(.77);
 }
@@ -352,7 +354,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-play[data-motion="enter"] .cafe-board { animation: cafe-slide-in var(--entry-duration) cubic-bezier(.15,.7,.25,1) both; }
 .cafe-play[data-motion="exit"] .cafe-board { animation: cafe-slide-out var(--exit-duration) cubic-bezier(.43,0,.7,1) both; }
 .cafe-play[data-motion="exit"] .cafe-counter-scene { animation: cafe-pan var(--exit-duration) ease-in-out both; }
-.cafe-play[data-motion="exit"] :is(.cafe-hud,.cafe-actions) { opacity: 0; transition: opacity .25s; }
+.cafe-play[data-motion="exit"] .cafe-hud { opacity: 0; transition: opacity .25s; }
 @keyframes cafe-slide-in { from { translate: -112cqw 0; } }
 @keyframes cafe-slide-out { to { translate: 112cqw 0; } }
 @keyframes cafe-pan { to { background-position: right center; } }
@@ -478,7 +480,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-board {
   --glass-width: min(18cqw, 5rem, calc(80cqw / var(--columns)));
   --glass-height: calc(var(--glass-width) * 20 / 11);
-  position: absolute; z-index: 2; inset: 37% 5% 24%;
+  position: absolute; z-index: 2; inset: 39% 5% 19%;
   display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .4cqh;
 }
 .cafe-board-row { display: flex; justify-content: center; min-height: 0; }
@@ -488,15 +490,22 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border-radius: .8rem; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .cafe-cup:disabled { cursor: default; }
+.cafe-extra-slot .cafe-glass { opacity: .43; }
+.cafe-extra-slot .cafe-icon {
+  position: absolute;
+  width: min(7cqw, 2rem);
+  height: min(7cqw, 2rem);
+  color: #fff3cc;
+  filter: drop-shadow(0 1px 2px #38210c);
+  pointer-events: none;
+}
+.cafe-extra-slot:hover:not(:disabled) .cafe-glass, .cafe-extra-slot:focus-visible .cafe-glass { opacity: .68; }
 .cafe-glass { display: block; width: var(--glass-width, 100%); height: var(--glass-height, 100%); filter: drop-shadow(0 .22rem .2rem #160d0a8c); transition: filter .18s, transform .18s; }
 .cafe-cup.is-selected .cafe-glass { transform: translateY(-.35rem); filter: drop-shadow(0 0 .3rem #ffdb68) drop-shadow(0 .2rem .3rem #241606); }
 .cafe-cup.is-destination .cafe-glass { filter: drop-shadow(0 0 .37rem #ffdb68); }
 .cafe-cup.is-in-flight .cafe-glass { visibility: hidden; }
 .cafe-complete-mark { position: absolute; inset: 0 2px auto auto; width: 1.18rem; height: 1.18rem; display: grid; place-items: center; background: #187864; color: #ffedaa; border: 1px solid #e1be73; border-radius: 50%; font-size: .78rem; }
 .cafe-invalid { position: absolute; inset: 3% 6%; border: 2px solid #ff7b5d; border-radius: .75rem; animation: cafe-invalid .33s ease both; pointer-events: none; }
-.cafe-actions { position: absolute; z-index: 3; inset: auto .58rem calc(12% + var(--cafe-bottom-safe)); display: grid; justify-items: center; gap: .27rem; }
-.cafe-actions p { width: max-content; max-width: 100%; margin: 0; padding: .16rem .6rem; border-radius: .62rem; background: #28170dd9; font-size: clamp(.78rem, 3.8cqw, 1.01rem); text-align: center; line-height: 1.3; }
-.cafe-actions > div { display: flex; justify-content: center; width: 100%; gap: .55rem; }
 .cafe-pour { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .cafe-flying-glass { position: absolute; z-index: 1; }
 .cafe-stream { position: absolute; z-index: 2; opacity: 0; width: max(.24rem, .9cqw); translate: -50% 0; transform-origin: top; border-radius: 70% 40% 40% 40%; background: linear-gradient(90deg, #fffc, var(--liquid) 42%, var(--liquid)); box-shadow: 0 0 .55rem var(--liquid); }

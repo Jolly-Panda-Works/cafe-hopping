@@ -127,7 +127,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const images = [
       `${art}/icon.png`,
       ...["loading", "loading-plaque", "lobby", "lobby-phone", "counter", "counter-phone",
-        "ticket-play", "nav-home", "nav-map", "nav-shop", "map", "map-phone",
+        "ticket-play", "nav-home", "nav-map", "nav-shop", "hud-settings", "map", "map-phone",
         "map-relief", "map-pin", "map-pin-active", "shop", "shop-phone",
         "win", "win-phone", "loss", "loss-phone", "bundle",
         "result-retry", "result-plus", "shop-name", "shop-price", "shop-basket", "shop-glass"].map(sceneArt),
@@ -399,7 +399,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const gameplayCity = cityIndex(level);
   const lockedControls = busy || !!move || !!boardMotion;
-  const columns = Math.ceil(shownTubes.length / 2);
+  const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
   const finishedGlasses = screen === "win" ? tubes.filter(isSortedTube) : [];
   const shopItems = offers.length ? offers.slice(shopPage * 2, shopPage * 2 + 2).map(item => ({
     key: item.id, title: item.title, artwork: item.artwork ?? "bundle", offer: item,
@@ -472,7 +472,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             style={{ "--entry-duration": `${entryDuration}ms`, "--exit-duration": `${exitDuration}ms` } as CSSProperties}>
             <div className="cafe-counter-scene" aria-hidden="true" />
             <header className="cafe-hud">
-              <DecorButton tone="teal" icon="back" className="icon-control" onClick={leaveGame} disabled={lockedControls} aria-label={ui.back} />
+              <DecorButton tone="teal" icon="home" className="icon-control" onClick={leaveGame} disabled={lockedControls} aria-label={ui.home} />
               <div className="cafe-stage"><strong>{ui.level(n(level))}</strong><span>{city(gameplayCity)}</span></div>
               <DecorButton tone="teal" icon="gear" className="icon-control"
                 onClick={() => setDialog("settings")} disabled={lockedControls} aria-label={ui.settings} />
@@ -498,19 +498,18 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                         </button>
                       );
                     })}
+                    {row === 1 && !addedGlass && (
+                      <button type="button" className="cafe-cup cafe-extra-slot" aria-label={ui.extra}
+                        aria-haspopup="dialog" disabled={lockedControls} onClick={openHelp}>
+                        <Glass layers={[]} reducedMotion={reducedMotion} />
+                        <Icon name="plus" />
+                      </button>
+                    )}
                   </div>
                 );
               })}
             </div>
-            <footer className="cafe-actions">
-              <p role="status">{message}</p>
-              <div>
-                <DecorButton tone="teal" icon="plus" className="icon-control" aria-label={ui.extra}
-                  onClick={openHelp} disabled={lockedControls || addedGlass} />
-                <DecorButton icon="restart" className="icon-control" aria-label={ui.restart}
-                  onClick={() => start()} disabled={lockedControls} />
-              </div>
-            </footer>
+            <p className="sr-only" role="status">{message}</p>
             {move && <PourAnimation move={move} transferred={transferred} reducedMotion={reducedMotion} onTransfer={transfer} onFinish={finish} />}
           </div>
         )}
@@ -561,7 +560,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             </div>
           </div>
         )}
-        {!showStudioIntro && screen !== "loading" && screen !== "win" && screen !== "loss" && nav}
+        {(screen === "lobby" || screen === "route" || screen === "store") && nav}
 
         {dialog === "settings" && (
           <Modal title={ui.settings} dismiss={() => setDialog(null)}>
