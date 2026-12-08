@@ -13,7 +13,7 @@ const fa = {
   moveCount: (number: string) => `تعداد حرکت‌ها: ${number}`,
   settings: "تنظیمات", sound: "صدا", reduced: "کاهش حرکت", resume: "ادامهٔ بازی",
   restart: "شروع دوباره", stuck: "حرکت مجاز نمانده", extra: "لیوان اضافه",
-  offer: "یک لیوان اضافه؟", watch: "دیدن ویدیو", skip: "فعلاً نه", granted: "لیوان اضافه شد",
+  offer: "لیوان اضافه", watch: "دیدن ویدیو", skip: "فعلاً نه", granted: "لیوان اضافه شد",
   adFailed: "ویدیو در دسترس نیست یا پاداش دریافت نشد.",
   pack: "بستهٔ کافه", prices: "مشاهدهٔ قیمت", purchase: "تأیید خرید",
   storeUnavailable: "فروشگاه در این نسخه در دسترس نیست.", purchased: "خرید تأیید شد.",

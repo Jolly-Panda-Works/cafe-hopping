@@ -22,6 +22,8 @@ import "./scene-transition.css";
 
 const art = "/assets/cafegard";
 const sceneArt = (name: string) => `${art}/scenes/${name}.webp`;
+const settingsArt = (name: string) => `${art}/scenes/settings-${name}.png`;
+const extraGlassCost = 50;
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
 const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
@@ -141,6 +143,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         "map-relief", "map-pin", "map-pin-active", "shop", "shop-phone",
         "win", "win-phone", "loss", "loss-phone", "bundle",
         "result-retry", "result-plus", "shop-name", "shop-price", "shop-basket", "shop-glass"].map(sceneArt),
+      ...["frame", "toggle", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
+      ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
     ];
@@ -283,6 +287,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }, [changeScene, copy, level, move, moves, sound]);
 
   function reject(index: number, hint: string) {
+    if (progress.vibration) navigator.vibrate?.(35);
     setInvalid(previous => ({ index, count: (previous?.count ?? 0) + 1 }));
     setMessage(hint);
     sound("select");
@@ -301,6 +306,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       if (!tube.length) { reject(index, copy.chooseFilled); return; }
       setInvalid(null);
       setSelected(index);
+      if (progress.vibration) navigator.vibrate?.(15);
       setMessage(copy.destination);
       sound("select");
       return;
@@ -349,11 +355,22 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     finally { servicePending.current = false; setBusy(false); }
   }
 
-  function watchReward() {
+  function requestExtraGlass(method: "video" | "coins") {
     if (addedGlass) return;
     void service(async () => {
-      const result = await window.cafeHoppingServices?.rewardedGlass?.();
-      if (result !== "earned") { setNotice(ui.adFailed); return; }
+      const bridge = window.cafeHoppingServices;
+      if (method === "video") {
+        const result = await bridge?.rewardedGlass?.();
+        if (result !== "earned") { setNotice(ui.adFailed); return; }
+      } else {
+        const result = await bridge?.buyGlassWithCoins?.(extraGlassCost);
+        if (result !== "purchased") {
+          setNotice(result === "insufficient"
+            ? (language === "fa" ? "سکه کافی نیست." : "Not enough coins.")
+            : ui.purchaseFailed);
+          return;
+        }
+      }
       setTubes(board => [...board, []]);
       setAddedGlass(true);
       if (screen === "loss") {
@@ -363,7 +380,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         setDialog("reward");
       }
       setMessage(copy.guide);
-    }, ui.adFailed);
+    }, method === "video" ? ui.adFailed : ui.purchaseFailed);
   }
 
   function openStore() {
@@ -584,29 +601,57 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         {(screen === "lobby" || screen === "route" || screen === "store") && nav}
 
         {dialog === "settings" && (
-          <Modal title={ui.settings} dismiss={() => setDialog(null)}>
-            <button type="button" role="switch" className="cafe-switch" aria-checked={!progress.muted} onClick={toggleSound}>
-              <Icon name={progress.muted ? "mute" : "sound"} />{ui.sound}<span aria-hidden="true" />
-            </button>
-            <button type="button" role="switch" className="cafe-switch" aria-checked={reducedMotion} disabled={isSystemReduced}
-              onClick={() => setProgress(state => ({ ...state, reducedMotion: !state.reducedMotion }))}>
-              <Icon name="motion" />{ui.reduced}<span aria-hidden="true" />
-            </button>
-            <DecorButton onClick={() => setDialog(null)} autoFocus>{ui.resume}</DecorButton>
+          <Modal title={ui.settings} className="cafe-settings" dismiss={() => setDialog(null)}>
+            <button type="button" className="cafe-settings-close" aria-label={language === "fa" ? "بستن" : "Close"}
+              onClick={() => setDialog(null)} />
+            <div className="cafe-settings-options">
+              {[
+                { icon: "sound", label: ui.sound, checked: !progress.muted, toggle: toggleSound },
+                { icon: "motion", label: ui.reduced, checked: reducedMotion, disabled: isSystemReduced,
+                  toggle: () => setProgress(state => ({ ...state, reducedMotion: !state.reducedMotion })) },
+                { icon: "vibration", label: language === "fa" ? "ویبره" : "Vibration", checked: progress.vibration,
+                  toggle: () => {
+                    if (!progress.vibration) navigator.vibrate?.(25);
+                    else navigator.vibrate?.(0);
+                    setProgress(state => ({ ...state, vibration: !state.vibration }));
+                  } },
+              ].map(({ icon, label, checked, disabled, toggle }) => (
+                <button key={icon} type="button" className="cafe-settings-option" role="switch"
+                  aria-checked={checked} disabled={disabled} onClick={toggle}>
+                  <img src={settingsArt(icon)} alt="" />
+                  <span>{label}</span><span className="cafe-settings-toggle" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <div className="cafe-settings-actions">
+              <button type="button" className="cafe-settings-home" aria-label={ui.home} onClick={leaveGame} />
+              <button type="button" className="cafe-settings-resume" aria-label={ui.resume} onClick={() => setDialog(null)} autoFocus />
+              <button type="button" className="cafe-settings-restart" aria-label={ui.restart} onClick={() => start()} />
+            </div>
           </Modal>
         )}
         {dialog === "help" && (
-          <Modal title={ui.offer} dismiss={canDismissHelp}>
-            <div className="cafe-dialog-glass"><Glass layers={[]} /></div>
-            {notice && <p role="status">{notice}</p>}
-            <DecorButton onClick={watchReward} disabled={busy || addedGlass}>{busy ? ui.waiting : ui.watch}</DecorButton>
-            <DecorButton tone="teal" disabled={busy} onClick={() => setDialog(null)}>{ui.skip}</DecorButton>
+          <Modal title={ui.offer} className="cafe-extra-dialog" dismiss={canDismissHelp}>
+            <button type="button" className="cafe-settings-close" aria-label={language === "fa" ? "بستن" : "Close"}
+              onClick={canDismissHelp} disabled={busy} />
+            <div className="cafe-extra-preview"><Glass layers={[]} glassSet={activeGlassSet} /></div>
+            <div className="cafe-extra-actions">
+              <button type="button" className="cafe-extra-video" aria-label={ui.watch}
+                onClick={() => requestExtraGlass("video")} disabled={busy || addedGlass} />
+              <button type="button" className="cafe-extra-coins"
+                aria-label={language === "fa" ? "خرید با " + n(extraGlassCost) + " سکه" : "Buy for " + n(extraGlassCost) + " coins"}
+                onClick={() => requestExtraGlass("coins")}
+                disabled={busy || addedGlass || !window.cafeHoppingServices?.buyGlassWithCoins}>
+                {n(extraGlassCost)}
+              </button>
+            </div>
+            {(busy || notice) && <p className="cafe-extra-status" role="status">{busy ? ui.waiting : notice}</p>}
           </Modal>
         )}
         {dialog === "reward" && (
           <Modal title={ui.granted} tone="paper">
             <span className="cafe-result-seal"><Icon name="tick" /></span>
-            <div className="cafe-dialog-glass"><Glass layers={[]} /></div>
+            <div className="cafe-dialog-glass"><Glass layers={[]} glassSet={activeGlassSet} /></div>
             <DecorButton onClick={() => setDialog(null)} autoFocus>{ui.resume}</DecorButton>
           </Modal>
         )}

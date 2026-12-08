@@ -45,8 +45,8 @@ export function Title({ children }: { children: ReactNode }) {
   return <h1 className="cafe-title"><span>{children}</span></h1>;
 }
 
-export function Modal({ title, tone, dismiss, children }: {
-  title: string; tone?: "wood" | "paper" | "velvet"; dismiss?: () => void; children: ReactNode;
+export function Modal({ title, tone, dismiss, children, className = "" }: {
+  title: string; tone?: "wood" | "paper" | "velvet"; dismiss?: () => void; children: ReactNode; className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -57,7 +57,7 @@ export function Modal({ title, tone, dismiss, children }: {
   }, []);
   return (
     <dialog
-      className="cafe-dialog" ref={dialog} aria-labelledby="cafe-dialog-title"
+      className={`cafe-dialog ${className}`} ref={dialog} aria-labelledby="cafe-dialog-title"
       onCancel={event => { event.preventDefault(); dismiss?.(); }}
       onClick={event => { if (event.target === event.currentTarget) dismiss?.(); }}
     >

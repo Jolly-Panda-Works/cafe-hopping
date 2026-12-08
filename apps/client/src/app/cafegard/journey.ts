@@ -37,9 +37,10 @@ export type Progress = {
   stars: Record<number, number>;
   muted: boolean;
   reducedMotion: boolean;
+  vibration: boolean;
 };
 
-export const emptyProgress: Progress = { stars: {}, muted: false, reducedMotion: false };
+export const emptyProgress: Progress = { stars: {}, muted: false, reducedMotion: false, vibration: false };
 
 export function readProgress(key: string): Progress {
   const defaultProgress = { ...emptyProgress, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches };
@@ -57,6 +58,7 @@ export function readProgress(key: string): Progress {
       stars,
       muted: typeof saved.muted === "boolean" ? saved.muted : defaultProgress.muted,
       reducedMotion: typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : defaultProgress.reducedMotion,
+      vibration: saved.vibration === true,
     };
   } catch {
     return defaultProgress;

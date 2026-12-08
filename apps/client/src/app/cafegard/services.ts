@@ -8,6 +8,7 @@ export type CafeOffer = {
 
 export type CafeServices = {
   rewardedGlass?: () => Promise<"earned" | "dismissed">;
+  buyGlassWithCoins?: (cost: number) => Promise<"purchased" | "insufficient">;
   getOffers?: () => Promise<CafeOffer[]>;
   purchase?: (id: string) => Promise<"purchased" | "cancelled">;
 };

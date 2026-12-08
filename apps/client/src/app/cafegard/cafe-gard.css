@@ -564,6 +564,58 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-switch[aria-checked="true"] span::before { translate: 1.28rem 0; }
 .cafe-switch:disabled { cursor: default; }
 
+.cafe-settings {
+  width: min(94cqw, 25rem, 64dvh);
+  overflow: visible;
+}
+.cafe-settings .decor-panel {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  aspect-ratio: .73;
+  container-type: inline-size;
+  display: block;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  color: #ffe4ac;
+  background: url("/assets/cafegard/scenes/settings-frame.png") center / contain no-repeat;
+  text-shadow: 0 .09em #321d17;
+}
+.cafe-settings .decor-panel > h2 { position: absolute; inset: 15% 15% auto; font-size: 8cqw; }
+.cafe-settings-options { position: absolute; inset: 29% 12% auto; display: grid; gap: 2.7cqw; }
+.cafe-settings-option {
+  width: 100%; height: 13cqw; display: grid; align-items: center;
+  grid-template-columns: 9cqw minmax(0, 1fr) 18cqw;
+  gap: 3cqw; direction: ltr; padding: 0 3%; border: 1px solid #bc904c;
+  border-radius: 4cqw; background: linear-gradient(#0a3942, #05252f);
+  box-shadow: inset 0 0 0 1px #ecbc7440; text-align: start; font-size: 5cqw;
+}
+.cafe-settings-option img { width: 100%; height: 8cqw; object-fit: contain; }
+.cafe-settings-option > span:first-of-type { direction: rtl; text-align: left; }
+.cafe-settings-option:disabled { opacity: .7; }
+.cafe-settings-toggle {
+  position: relative; display: block; width: 100%; aspect-ratio: 2.1;
+  background: url("/assets/cafegard/scenes/settings-toggle.png") center / contain no-repeat;
+}
+.cafe-settings-option[aria-checked="false"] .cafe-settings-toggle { filter: saturate(.45) brightness(.75); }
+.cafe-settings-toggle::after {
+  content: ""; position: absolute; top: 31%; left: 10%; height: 38%; aspect-ratio: 1;
+  border-radius: 50%; background: linear-gradient(#ffecad, #c08332);
+  border: 1px solid #f4bf65; box-shadow: 0 1px 2px #24100a; transition: left .16s;
+}
+.cafe-settings-option[aria-checked="true"] .cafe-settings-toggle::after { left: 72%; }
+.cafe-settings-actions {
+  position: absolute; inset: 72% 12% auto; display: flex; align-items: center;
+  justify-content: center; gap: 5cqw; direction: ltr;
+}
+.cafe-settings-actions button, .cafe-settings-close { aspect-ratio: 1; background-position: center; background-size: contain; background-repeat: no-repeat; }
+.cafe-settings-actions button { width: 17cqw; }
+.cafe-settings-actions .cafe-settings-resume { width: 22cqw; background-image: url("/assets/cafegard/scenes/ticket-play.webp"); }
+.cafe-settings-home { background-image: url("/assets/cafegard/scenes/nav-home.webp"); }
+.cafe-settings-restart { background-image: url("/assets/cafegard/scenes/settings-restart.png"); }
+.cafe-settings-close { position: absolute; top: 9%; right: 6%; width: 13cqw; z-index: 1; background-image: url("/assets/cafegard/scenes/settings-close.png"); }
+
 @keyframes cafe-appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cafe-invalid { 0% { opacity: 1; } 32% { transform: translateX(-.2rem); } 62% { transform: translateX(.2rem); } 100% { opacity: 0; } }
 .cafe-shell[data-reduced-motion="true"] *, .cafe-shell[data-reduced-motion="true"] *::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -583,3 +635,49 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   .cafe-result-win { background-image: url("/assets/cafegard/scenes/win-phone.webp"); }
   .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss-phone.webp"); }
 }
+
+.cafe-extra-dialog {
+  width: min(91cqw, 25rem, 65dvh);
+  overflow: visible;
+}
+.cafe-extra-dialog .decor-panel {
+  display: block;
+  width: 100%;
+  aspect-ratio: .75;
+  container-type: inline-size;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: url("/assets/cafegard/scenes/extra-glass-frame.png") center / contain no-repeat;
+  color: #ffe4ac;
+  text-shadow: 0 .09em #462409;
+}
+.cafe-extra-dialog .decor-panel > h2 { position: absolute; inset: 16% 12% auto; font-size: 9cqw; }
+.cafe-extra-dialog .cafe-settings-close { top: 9%; right: 6%; width: 15cqw; }
+.cafe-extra-preview { position: absolute; inset: 33% 29% 35%; }
+.cafe-extra-actions {
+  position: absolute;
+  inset: 65% 12% auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  direction: ltr;
+}
+.cafe-extra-actions button { border: 0; background: center / contain no-repeat; }
+.cafe-extra-actions button:disabled { opacity: .65; }
+.cafe-extra-actions .cafe-extra-video {
+  width: 28cqw;
+  aspect-ratio: 1;
+  background-image: url("/assets/cafegard/scenes/extra-glass-video.png");
+}
+.cafe-extra-actions .cafe-extra-coins {
+  width: 43cqw;
+  aspect-ratio: 1.85;
+  padding-inline: 0 19cqw;
+  color: inherit;
+  font-size: 10cqw;
+  line-height: 1;
+  background-image: url("/assets/cafegard/scenes/extra-glass-coin.png");
+}
+.cafe-extra-status { position: absolute; inset: 88% 11% auto; margin: 0; font-size: 3.6cqw; }
