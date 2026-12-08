@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
@@ -13,8 +14,10 @@ import { DecorButton, Icon, Modal, Title } from "./interface";
 import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgress, stagesPerCity, totalStages, unlockedStage } from "./journey";
 import { cafeMessages, cafeNumbers, type CafeLanguage } from "./messages";
 import { Glass, PourAnimation, type Pour } from "./pour-animation";
+import { SceneTransitionManager } from "./scene-transition-manager";
 import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
+import "./scene-transition.css";
 
 const art = "/assets/cafegard";
 const sceneArt = (name: string) => `${art}/scenes/${name}.webp`;
@@ -27,7 +30,7 @@ type Screen = "intro" | "loading" | "lobby" | "route" | "play" | "store" | "win"
 type DialogName = "settings" | "help" | "reward" | "purchase";
 type BoardMotion = "enter" | "exit" | null;
 const entryDuration = 480;
-const exitDuration = 720;
+const exitDuration = 230;
 
 function preload(path: string) {
   const img = new Image();
@@ -80,6 +83,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [shopPage, setShopPage] = useState(0);
 
   const playArea = useRef<HTMLDivElement>(null);
+  const sceneLayer = useRef<HTMLDivElement>(null);
+  const sceneOverlay = useRef<HTMLDivElement>(null);
+  const transitionManager = useRef<SceneTransitionManager | null>(null);
+  const whipFilter = useId();
   const effect = useRef<HTMLAudioElement>(null);
   const ambience = useRef<HTMLAudioElement>(null);
   const audioUrls = useRef(new Map<string, string>());
@@ -87,6 +94,23 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const currentLevel = unlockedStage(progress);
   const reducedMotion = isSystemReduced || progress.reducedMotion;
   const showStudioIntro = screen === "intro";
+
+  useEffect(() => {
+    if (!sceneLayer.current || !sceneOverlay.current) return;
+    const manager = new SceneTransitionManager(sceneLayer.current, sceneOverlay.current, {
+      halfDurationMs: exitDuration,
+      peakFilter: `url("#${whipFilter}")`,
+      reducedMotion: () => reducedMotion,
+    });
+    transitionManager.current = manager;
+    return () => { manager.dispose(); transitionManager.current = null; };
+  }, [reducedMotion, whipFilter]);
+
+  const changeScene = useCallback((commit: () => void) => {
+    const manager = transitionManager.current;
+    if (manager) void manager.transitionTo(() => flushSync(commit));
+    else commit();
+  }, []);
 
   useEffect(() => {
     setProgress(readProgress(key));
@@ -184,28 +208,36 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
 
   useEffect(() => {
     if (!boardMotion) return;
+    if (boardMotion === "exit") {
+      changeScene(() => {
+        setBoardMotion(null);
+        setScreen("win");
+      });
+      return;
+    }
     const timer = window.setTimeout(() => {
-      if (boardMotion === "exit") setScreen("win");
       setBoardMotion(null);
-    }, reducedMotion ? 0 : boardMotion === "enter" ? entryDuration : exitDuration);
+    }, reducedMotion ? 0 : entryDuration);
     return () => window.clearTimeout(timer);
-  }, [attempt, boardMotion, reducedMotion]);
+  }, [attempt, boardMotion, changeScene, reducedMotion]);
 
   function start(next = level) {
-    setLevel(next);
-    setTubes(next === 1 ? initialBoard : boardForStage(next));
-    setSelected(null);
-    setMove(null);
-    setTransferred(false);
-    setInvalid(null);
-    setAttempt(value => value + 1);
-    setBoardMotion("enter");
-    setChosenCity(cityIndex(next));
-    setAddedGlass(false);
-    setMessage(copy.guide);
-    setMoves(0);
-    setDialog(null);
-    setScreen("play");
+    changeScene(() => {
+      setLevel(next);
+      setTubes(next === 1 ? initialBoard : boardForStage(next));
+      setSelected(null);
+      setMove(null);
+      setTransferred(false);
+      setInvalid(null);
+      setAttempt(value => value + 1);
+      setBoardMotion("enter");
+      setChosenCity(cityIndex(next));
+      setAddedGlass(false);
+      setMessage(copy.guide);
+      setMoves(0);
+      setDialog(null);
+      setScreen("play");
+    });
     if (!progress.muted) void ambience.current?.play().catch(() => undefined);
     sound("start");
   }
@@ -233,11 +265,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setBoardMotion("exit");
     } else if (!canContinue(next)) {
       setMessage(copy.noMoves);
-      setScreen("loss");
+      changeScene(() => setScreen("loss"));
     } else {
       setMessage(filled ? copy.glassComplete : copy.guide);
     }
-  }, [copy, level, move, moves, sound]);
+  }, [changeScene, copy, level, move, moves, sound]);
 
   function reject(index: number, hint: string) {
     setInvalid(previous => ({ index, count: (previous?.count ?? 0) + 1 }));
@@ -285,8 +317,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }
 
   function leaveGame() {
-    setDialog(null);
-    setScreen("lobby");
+    changeScene(() => {
+      setDialog(null);
+      setScreen("lobby");
+    });
   }
 
   function openHelp() {
@@ -311,20 +345,27 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       if (result !== "earned") { setNotice(ui.adFailed); return; }
       setTubes(board => [...board, []]);
       setAddedGlass(true);
-      setScreen("play");
-      setDialog("reward");
+      if (screen === "loss") {
+        setDialog(null);
+        changeScene(() => { setScreen("play"); setDialog("reward"); });
+      } else {
+        setDialog("reward");
+      }
       setMessage(copy.guide);
     }, ui.adFailed);
   }
 
   function openStore() {
-    setNotice("");
-    setOffers([]);
-    setOffer(null);
-    setShopPage(0);
-    setDialog(null);
-    setScreen("store");
-    loadPrices();
+    if (screen === "store") return;
+    changeScene(() => {
+      setNotice("");
+      setOffers([]);
+      setOffer(null);
+      setShopPage(0);
+      setDialog(null);
+      setScreen("store");
+      loadPrices();
+    });
   }
 
   function loadPrices() {
@@ -373,7 +414,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         aria-current={screen === "lobby" ? "page" : undefined} disabled={lockedControls} onClick={leaveGame} />
       <DecorButton tone="teal" icon="map" className="icon-control" aria-label={ui.route}
         aria-current={screen === "route" ? "page" : undefined} disabled={lockedControls}
-        onClick={() => { setDialog(null); setScreen("route"); }} />
+        onClick={() => { if (screen !== "route") changeScene(() => setScreen("route")); }} />
       <DecorButton tone="teal" icon="shop" className="icon-control" aria-label={ui.store}
         aria-current={screen === "store" ? "page" : undefined} disabled={lockedControls} onClick={openStore} />
     </nav>
@@ -385,6 +426,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         aria-label={copy.title} data-screen={screen} data-reduced-motion={reducedMotion}>
         <audio ref={effect} preload="none" />
         <audio ref={ambience} src={audioUrls.current.get(party)} loop preload="none" />
+        <div ref={sceneLayer} className="cafe-scene-layer">
 
         {showStudioIntro && (
           <div className="cafe-studio-intro">
@@ -420,7 +462,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           <div className="cafe-entry cafe-route">
             <IranMap currentCity={visibleCity} currentLevel={currentLevel} city={city}
               label={ui.route} lockedLabel={ui.locked}
-              onChoose={index => { setChosenCity(index); setScreen("lobby"); }} />
+              onChoose={index => changeScene(() => { setChosenCity(index); setScreen("lobby"); })} />
           </div>
         )}
         {screen === "play" && (
@@ -555,6 +597,15 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             <DecorButton tone="teal" onClick={() => setDialog(null)} disabled={busy}>{ui.back}</DecorButton>
           </Modal>
         )}
+        </div>
+        <div ref={sceneOverlay} className="cafe-transition-overlay" aria-hidden="true" />
+        <svg className="cafe-transition-filters" aria-hidden="true">
+          <filter id={whipFilter} x="-12%" y="-6%" width="124%" height="112%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".009 .024" numOctaves="1" seed="3" result="warp" />
+            <feDisplacementMap in="SourceGraphic" in2="warp" scale="10" xChannelSelector="R" yChannelSelector="G" />
+            <feGaussianBlur stdDeviation="11 .45" />
+          </filter>
+        </svg>
       </section>
     </div>
   );

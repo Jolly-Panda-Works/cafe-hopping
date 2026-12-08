@@ -49,7 +49,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   background-position: center;
   background-size: cover;
   text-align: center;
-  animation: cafe-appear .35s ease both;
 }
 .cafe-title {
   width: min(65cqw, 12rem, 26cqh);
@@ -157,6 +156,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   .cafe-studio-intro img.is-ready { animation: cafe-studio-reveal 1ms linear both; }
 }
 .cafe-loading {
+  animation: cafe-appear .35s ease both;
   padding-block: calc(3cqh + var(--cafe-top-safe)) calc(5cqh + var(--cafe-bottom-safe));
   background-image: linear-gradient(#071c2588, transparent 26%, transparent 68%, #081925e8),
     url("/assets/cafegard/scenes/loading.webp");
@@ -431,7 +431,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   overflow-wrap: anywhere;
 }
 .cafe-shop-pages { position: absolute; inset: auto 12% 12%; display: flex; justify-content: space-between; }
-.cafe-result { position: absolute; inset: 0; background-position: center; background-size: cover; animation: cafe-appear .28s ease both; }
+.cafe-result { position: absolute; inset: 0; background-position: center; background-size: cover; }
 .cafe-result-win { background-image: url("/assets/cafegard/scenes/win.webp"); }
 .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss.webp"); }
 .cafe-result-actions { position: absolute; inset: auto 10% calc(4.5% + var(--cafe-bottom-safe)); display: flex; align-items: center; justify-content: center; gap: 8cqw; }
