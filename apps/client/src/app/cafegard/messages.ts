@@ -5,7 +5,7 @@ export type CafeLanguage = "fa" | "en";
 const persian = {
   title: "کافه‌گردی",
   firstOrder: "اولین سفارش",
-  loading: "در حال آماده‌کردن کافه…",
+  loading: "آماده‌سازی کافه…",
   objective: "رنگ‌ نوشیدنی‌ها را در لیوان‌های جدا جمع کن.",
   lobby: "لابی",
   board: "لیوان‌های مرحله",

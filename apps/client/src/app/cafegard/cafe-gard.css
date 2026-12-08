@@ -51,22 +51,13 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   text-align: center;
 }
 .cafe-title {
-  width: min(65cqw, 12rem, 26cqh);
-  aspect-ratio: 490 / 253;
-  flex: none;
-  display: grid;
-  place-items: center;
-  margin: 0 auto;
-  padding: 0;
-  background: url("/assets/cafegard/ui/teal.webp") center / contain no-repeat;
-  color: #ffe3a2;
-  text-shadow: 0 .11em #60300a, 0 0 .17em #3d2108;
-  font-size: clamp(.85rem, min(6.7cqw, 2.85cqh), 1.65rem);
+  margin: 0;
+  color: #ffe1a3;
+  text-shadow: 0 .09em #8a501d, 0 .16em .18em #160e0a;
+  font-size: clamp(1.05rem, 7cqw, 2.5rem);
   font-weight: normal;
   line-height: 1.15;
-  filter: drop-shadow(0 .22rem .2rem #051114aa);
 }
-.cafe-title > span { width: 68%; overflow-wrap: anywhere; }
 .decor-button {
   --art: url("/assets/cafegard/ui/gold.webp");
   display: inline-flex;
@@ -157,8 +148,8 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 .cafe-loading {
   animation: cafe-appear .35s ease both;
-  padding-block: calc(3cqh + var(--cafe-top-safe)) calc(5cqh + var(--cafe-bottom-safe));
-  background-image: linear-gradient(#071c2588, transparent 26%, transparent 68%, #081925e8),
+  padding-block: calc(7cqh + var(--cafe-top-safe)) calc(4.5cqh + var(--cafe-bottom-safe));
+  background-image: linear-gradient(#071c2533, transparent 21%, transparent 76%, #08192555),
     url("/assets/cafegard/scenes/loading.webp");
 }
 .cafe-medallion {
@@ -171,31 +162,46 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   box-shadow: 0 .2rem 0 #805424, 0 .45rem .8rem #04191d9e;
 }
 .cafe-loading-status {
-  width: min(91%, 22rem);
-  display: grid;
-  justify-items: center;
-  gap: .55rem;
-  padding: .8rem 1rem;
-  color: #fff1c8;
-  border: 1px solid #d5a25c;
-  border-radius: .8rem;
-  background: #072d36e8;
-  box-shadow: 0 .25rem .75rem #081316a0;
+  width: 90%;
+  max-width: 29rem;
+  aspect-ratio: 2.85;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.18rem, .9cqw, .4rem);
+  padding: min(5.5cqw, 1.6rem) 10% min(1.4cqw, .55rem);
+  color: #ffe5b4;
+  text-shadow: 0 .09em #322012, 0 .14em .22em #021318;
+  background: url("/assets/cafegard/scenes/loading-plaque.webp") center / contain no-repeat;
+  filter: drop-shadow(0 .32rem .32rem #1c120ca0);
 }
-.cafe-loading-status p { margin: 0; }
+.cafe-loading-status p { margin: 0; font-size: clamp(.75rem, 4.65cqw, 1.5rem); line-height: 1.13; }
+.cafe-loading-percent { font-size: clamp(.65rem, 3.9cqw, 1.15rem); line-height: 1; }
+.cafe-loading-status .cafe-loading-retry { width: min(25cqw, 7rem); max-height: 5.5cqh; }
 .cafe-loading progress {
   appearance: none;
-  width: 100%;
-  height: .85rem;
-  border: 2px solid #ffca64;
+  display: block;
+  flex: none;
+  width: 94%;
+  height: clamp(.46rem, 2.65cqw, .92rem);
+  border: max(1px, .34cqw) solid #d99a43;
   border-radius: 999px;
-  background: #3a2318;
-  color: #efb545;
+  background: #06282e;
+  color: #efa52d;
+  box-shadow: 0 1px #70421b, 0 0 0 1px #f4cb7a55;
   overflow: hidden;
 }
-.cafe-loading progress::-webkit-progress-bar { background: #3a2318; }
-.cafe-loading progress::-webkit-progress-value { background: linear-gradient(#ffeeb2, #f8b326); transition: width .18s ease; }
-.cafe-loading progress::-moz-progress-bar { background: linear-gradient(#ffeeb2, #f8b326); }
+.cafe-loading progress::-webkit-progress-bar { background: linear-gradient(#031518, #0d434a); }
+.cafe-loading progress::-webkit-progress-value {
+  border-radius: inherit;
+  background: linear-gradient(#e48310, #ffdb74 44%, #f6aa27 64%, #bd620e);
+  transition: width .18s ease;
+}
+.cafe-loading progress::-moz-progress-bar {
+  border-radius: inherit;
+  background: linear-gradient(#e48310, #ffdb74 44%, #f6aa27 64%, #bd620e);
+}
 
 .cafe-nav {
   position: absolute;

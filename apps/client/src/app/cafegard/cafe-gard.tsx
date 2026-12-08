@@ -126,7 +126,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     if (showStudioIntro) return;
     const images = [
       `${art}/icon.png`,
-      ...["loading", "lobby", "lobby-phone", "counter", "counter-phone",
+      ...["loading", "loading-plaque", "lobby", "lobby-phone", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-map", "nav-shop", "map", "map-phone",
         "map-relief", "map-pin", "map-pin-active", "shop", "shop-phone",
         "win", "win-phone", "loss", "loss-phone", "bundle", "result-next",
@@ -441,10 +441,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             <Title>{copy.title}</Title>
             <div className="cafe-loading-status">
               {loadFailed ? (
-                <><p role="alert">{ui.loadingFailed}</p><DecorButton onClick={() => setLoadAttempt(value => value + 1)}>{ui.retry}</DecorButton></>
+                <><p role="alert">{ui.loadingFailed}</p><DecorButton className="cafe-loading-retry" onClick={() => setLoadAttempt(value => value + 1)}>{ui.retry}</DecorButton></>
               ) : (
-                <><p>{copy.loading} <bdi>{n(loaded)}{language === "fa" ? "٪" : "%"}</bdi></p>
-                  <progress max={100} value={loaded} aria-label={copy.loading} /></>
+                <><p>{copy.loading}</p>
+                  <progress max={100} value={loaded} aria-label={copy.loading} />
+                  <bdi className="cafe-loading-percent" aria-hidden="true">{n(loaded)}{language === "fa" ? "٪" : "%"}</bdi></>
               )}
             </div>
           </div>
