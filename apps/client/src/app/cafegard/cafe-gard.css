@@ -275,8 +275,10 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   font-size: 4cqw;
   white-space: nowrap;
 }
-.cafe-order-ticket .primary-icon {
+:is(.cafe-order-ticket, .cafe-result-win) .icon-control:has([data-icon="play"]) {
   --button-illustration: url("/assets/cafegard/scenes/ticket-play.webp");
+}
+.cafe-order-ticket .primary-icon {
   width: 21cqw;
   border: 0;
   background: var(--button-illustration) center / contain no-repeat;
@@ -441,14 +443,13 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-result-win { background-image: url("/assets/cafegard/scenes/win.webp"); }
 .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss.webp"); }
 .cafe-result-actions { position: absolute; inset: auto 10% calc(4.5% + var(--cafe-bottom-safe)); display: flex; align-items: center; justify-content: center; gap: 8cqw; }
+.cafe-result-win .cafe-result-actions { direction: ltr; }
 .cafe-result-actions .icon-control { width: min(17cqw, 5rem); }
 .cafe-result-actions .primary-icon {
   width: min(21cqw, 6rem);
   border: 0;
   background: var(--button-illustration) center / contain no-repeat;
 }
-.cafe-result-actions .icon-control:has([data-icon="next"]) { --button-illustration: url("/assets/cafegard/scenes/result-next.webp"); }
-.cafe-shell[dir="ltr"] .cafe-result-actions .icon-control:has([data-icon="next"]) { scale: -1 1; }
 .cafe-result-actions .icon-control:has([data-icon="restart"]) { --button-illustration: url("/assets/cafegard/scenes/result-retry.webp"); }
 .cafe-result-actions .icon-control:has([data-icon="plus"]) { --button-illustration: url("/assets/cafegard/scenes/result-plus.webp"); }
 .cafe-result-glasses {

@@ -129,7 +129,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       ...["loading", "loading-plaque", "lobby", "lobby-phone", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-map", "nav-shop", "map", "map-phone",
         "map-relief", "map-pin", "map-pin-active", "shop", "shop-phone",
-        "win", "win-phone", "loss", "loss-phone", "bundle", "result-next",
+        "win", "win-phone", "loss", "loss-phone", "bundle",
         "result-retry", "result-plus", "shop-name", "shop-price", "shop-basket", "shop-glass"].map(sceneArt),
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
@@ -555,7 +555,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
               <DecorButton tone="teal" icon="home" className="icon-control" aria-label={ui.home} onClick={leaveGame} />
               {screen === "loss"
                 ? <DecorButton icon="restart" className="icon-control primary-icon" aria-label={ui.retry} onClick={() => start()} />
-                : <DecorButton icon="next" className="icon-control primary-icon" aria-label={level < totalStages ? ui.nextStage : ui.done}
+                : <DecorButton icon="play" className="icon-control primary-icon" aria-label={level < totalStages ? ui.nextStage : ui.done}
                     onClick={() => level < totalStages ? start(level + 1) : leaveGame()} />}
               {screen === "loss" && !addedGlass && <DecorButton tone="teal" icon="plus" className="icon-control" aria-label={ui.extra} onClick={openHelp} />}
             </div>
