@@ -234,7 +234,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   direction: ltr;
   padding: 2cqh 7cqw 2.4cqh 6cqw;
   rotate: -5deg;
-  background: url("/assets/cafegard/scenes/order-ticket.webp") center / contain no-repeat;
+  background: var(--ticket-art) center / contain no-repeat;
   color: #093e43;
   filter: drop-shadow(.1rem .32rem .26rem #210e06a6);
   text-align: center;

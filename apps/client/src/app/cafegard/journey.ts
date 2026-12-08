@@ -3,8 +3,14 @@ import { newWaterBoard, waterLevels } from "@/modules/home/mini-games/color-sort
 
 export const stagesPerCity = 100;
 export const cities = [
-  ["تهران", "Tehran"], ["رشت", "Rasht"], ["تبریز", "Tabriz"], ["اصفهان", "Isfahan"],
-  ["شیراز", "Shiraz"], ["یزد", "Yazd"], ["بندرعباس", "Bandar Abbas"], ["مشهد", "Mashhad"],
+  ["تهران", "Tehran", "tehran"],
+  ["رشت", "Rasht", "rasht"],
+  ["تبریز", "Tabriz", "tabriz"],
+  ["اصفهان", "Isfahan", "isfahan"],
+  ["شیراز", "Shiraz", "shiraz"],
+  ["یزد", "Yazd", "yazd"],
+  ["بندرعباس", "Bandar Abbas", "bandar-abbas"],
+  ["مشهد", "Mashhad", "mashhad"],
 ] as const;
 export const totalStages = cities.length * stagesPerCity;
 export const cityIndex = (level: number) => Math.min(cities.length - 1, Math.floor((level - 1) / stagesPerCity));

@@ -18,6 +18,7 @@ import "./cafe-gard.css";
 
 const art = "/assets/cafegard";
 const sceneArt = (name: string) => `${art}/scenes/${name}.webp`;
+const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
 const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
@@ -98,12 +99,13 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   useEffect(() => {
     const images = [
       `${art}/icon.png`,
-      ...["loading", "lobby", "lobby-phone", "order-ticket", "counter", "counter-phone",
+      ...["loading", "lobby", "lobby-phone", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-map", "nav-shop", "map", "map-phone",
         "map-relief", "map-pin", "map-pin-active", "shop", "shop-phone",
         "win", "win-phone", "loss", "loss-phone", "bundle", "result-next",
         "result-retry", "result-plus", "shop-name", "shop-price", "shop-basket", "shop-glass"].map(sceneArt),
       ...skins.map(name => `${art}/ui/${name}.webp`),
+      ...cities.map((_, index) => ticketArt(index)),
     ];
     let active = true;
     setLoaded(0);
@@ -396,7 +398,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
-            <section className="cafe-order-ticket">
+            <section className="cafe-order-ticket"
+              style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
               <div><h2>{city(visibleCity)}</h2><p>{ui.level(n(playStage))}</p></div>
               <DecorButton icon="play" className="icon-control primary-icon" aria-label={ui.play} onClick={() => start(playStage)} />
             </section>
