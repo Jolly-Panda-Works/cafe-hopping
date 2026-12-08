@@ -135,6 +135,27 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .decor-panel h2 { margin: 0; font-size: clamp(1.1rem, 5.7vw, 1.8rem); line-height: 1.2; font-weight: normal; }
 .decor-panel p { margin: 0; font-size: 1rem; line-height: 1.3; }
 
+.cafe-surround:has(.cafe-studio-intro),
+.cafe-screen-intro,
+.cafe-studio-intro {
+  background: #fff;
+  box-shadow: none;
+}
+.cafe-studio-intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.cafe-studio-intro img { display: block; width: min(70%, 22rem); height: auto; opacity: 0; }
+.cafe-studio-intro img.is-ready { animation: cafe-studio-reveal 1.8s ease-in-out both; }
+@keyframes cafe-studio-reveal {
+  0%, 100% { opacity: 0; }
+  29%, 71% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cafe-studio-intro img.is-ready { animation: cafe-studio-reveal 1ms linear both; }
+}
 .cafe-loading {
   padding-block: calc(3cqh + var(--cafe-top-safe)) calc(5cqh + var(--cafe-bottom-safe));
   background-image: linear-gradient(#071c2588, transparent 26%, transparent 68%, #081925e8),

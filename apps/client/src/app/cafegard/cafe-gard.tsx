@@ -23,7 +23,7 @@ const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { start: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
-type Screen = "loading" | "lobby" | "route" | "play" | "store" | "win" | "loss";
+type Screen = "intro" | "loading" | "lobby" | "route" | "play" | "store" | "win" | "loss";
 type DialogName = "settings" | "help" | "reward" | "purchase";
 type BoardMotion = "enter" | "exit" | null;
 const entryDuration = 480;
@@ -52,7 +52,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const city = (index: number) => cities[index]![language === "fa" ? 0 : 1];
   const key = `cafe-hopping-progress-${language}`;
 
-  const [screen, setScreen] = useState<Screen>("loading");
+  const [screen, setScreen] = useState<Screen>("intro");
+  const [studioLogoReady, setStudioLogoReady] = useState(false);
   const [loaded, setLoaded] = useState(0);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -85,6 +86,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const servicePending = useRef(false);
   const currentLevel = unlockedStage(progress);
   const reducedMotion = isSystemReduced || progress.reducedMotion;
+  const showStudioIntro = screen === "intro";
 
   useEffect(() => {
     setProgress(readProgress(key));
@@ -97,6 +99,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }, [key, progress, ready]);
 
   useEffect(() => {
+    if (showStudioIntro) return;
     const images = [
       `${art}/icon.png`,
       ...["loading", "lobby", "lobby-phone", "counter", "counter-phone",
@@ -155,7 +158,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       for (const url of urls.values()) URL.revokeObjectURL(url);
       urls.clear();
     };
-  }, [loadAttempt]);
+  }, [loadAttempt, showStudioIntro]);
 
   const sound = useCallback((name: keyof typeof sounds) => {
     const clip = effect.current;
@@ -383,6 +386,14 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         <audio ref={effect} preload="none" />
         <audio ref={ambience} src={audioUrls.current.get(party)} loop preload="none" />
 
+        {showStudioIntro && (
+          <div className="cafe-studio-intro">
+            <img className={studioLogoReady ? "is-ready" : undefined}
+              src={`${art}/studio-logo.png`} alt="Jolly Panda Studio"
+              onLoad={() => setStudioLogoReady(true)} onError={() => setScreen("loading")}
+              onAnimationEnd={() => setScreen("loading")} />
+          </div>
+        )}
         {screen === "loading" && (
           <div className="cafe-entry cafe-loading">
             <Title>{copy.title}</Title>
@@ -507,7 +518,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             </div>
           </div>
         )}
-        {screen !== "loading" && screen !== "win" && screen !== "loss" && nav}
+        {!showStudioIntro && screen !== "loading" && screen !== "win" && screen !== "loss" && nav}
 
         {dialog === "settings" && (
           <Modal title={ui.settings} dismiss={() => setDialog(null)}>

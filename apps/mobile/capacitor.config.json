@@ -3,6 +3,6 @@
   "appName": "Café Hopping",
   "webDir": "../client/dist",
   "android": {
-    "backgroundColor": "#092e33"
+    "backgroundColor": "#ffffff"
   }
 }
