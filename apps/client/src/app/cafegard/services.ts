@@ -1,8 +1,11 @@
+import type { GlassSet } from "./glass-test";
+
 export type CafeOffer = {
   id: string;
   title: string;
   items: string;
   formattedPrice: string;
+  glassSet?: GlassSet;
   artwork?: "glass" | "bundle";
 };
 

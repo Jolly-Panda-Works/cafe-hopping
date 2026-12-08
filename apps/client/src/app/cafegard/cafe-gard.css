@@ -361,86 +361,109 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-hud { direction: ltr; }
 .cafe-hud .cafe-stage { direction: inherit; }
 .cafe-shell[dir="rtl"] .cafe-hud .cafe-stage { direction: rtl; }
-.cafe-store { background-image: url("/assets/cafegard/scenes/shop.webp"); }
-.cafe-showcase {
+.cafe-store { background-image: url("/assets/cafegard/scenes/glass-showcase.png"); background-size: 100% 100%; }
+.cafe-showcase-title {
   position: absolute;
-  inset: 22.5% 19% 23.5%;
-  display: grid;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-}
-.cafe-shelf {
-  display: grid;
-  grid-template-rows: minmax(0, 81%) minmax(0, 19%);
-  direction: ltr;
-}
-.cafe-shelf-display {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: end;
-  justify-items: center;
-  min-height: 0;
-  gap: 2cqw;
-}
-.cafe-product {
-  display: block;
-  width: 100%;
-  max-height: 17cqh;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 .15rem .22rem #30130685);
-}
-.cafe-product-name {
+  inset: 13.7% 25% auto;
   display: grid;
   place-items: center;
-  width: 100%;
-  aspect-ratio: 1;
-  padding: 0 12% 18%;
-  background: url("/assets/cafegard/scenes/shop-name.webp") center / contain no-repeat;
-}
-.cafe-product-name h2,
-.cafe-price-tag {
+  height: 5.2%;
   margin: 0;
-  min-width: 0;
   color: #093e43;
-  font-size: clamp(.55rem, 3.25cqw, 1.04rem);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.cafe-shell[dir="rtl"] :is(.cafe-product-name, .cafe-price-tag) { direction: rtl; }
-.cafe-shelf-purchase {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2cqw;
-}
-.cafe-price-tag {
-  display: grid;
-  place-items: center;
-  width: 31cqw;
-  height: min(4.7cqh, 100%);
-  padding-inline: 5cqw;
+  font-size: min(4.5cqw, 2.8cqh);
   background: url("/assets/cafegard/scenes/shop-price.webp") center / 100% auto no-repeat;
 }
-.cafe-shell .cafe-basket,
-.cafe-shell .cafe-basket:disabled {
-  width: 9.5cqw;
+.cafe-showcase {
+  position: absolute;
+  inset: 22.4% 18.5% 20%;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 2.8cqh 4cqw;
+  direction: ltr;
+}
+.cafe-shelf {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 16% 23%;
+  justify-items: center;
+  align-items: center;
+  border: 1px solid #d5a555;
+  border-radius: 4cqw;
+  padding: .5cqh 1.6cqw;
+  background: radial-gradient(ellipse at 50% 37%, #165760, #062c32 78%);
+  box-shadow: inset 0 0 .45rem #e3b35b38, 0 .2rem .3rem #180d07a8;
+}
+.cafe-shelf[data-equipped="true"] { border-color: #ffe797; box-shadow: 0 0 .5rem #ffbc37, inset 0 0 .45rem #ffc85a; }
+.cafe-shelf-check {
+  position: absolute;
+  inset: -.7cqh -1cqw auto auto;
+  display: grid;
+  place-items: center;
+  width: 7cqw;
+  aspect-ratio: 1;
+  background: url("/assets/cafegard/ui/gold.webp") center / cover no-repeat, #a16010;
+  border: 1px solid #ffd372;
+  border-radius: 50%;
+  color: #fff0b0;
+}
+.cafe-shelf-check svg { width: 65%; }
+.cafe-product { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.cafe-product-name, .cafe-price-tag {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  color: #093e43;
+  text-shadow: none;
+  line-height: 1.05;
+  text-align: center;
+  font-size: min(2.6cqw, 1.65cqh);
+}
+.cafe-product-name {
+  direction: inherit;
+  padding-inline: 5%;
+  border-radius: 1.4cqw;
+  background: #ffe0a2;
+  box-shadow: inset 0 0 0 1px #b27729, inset 0 0 0 2px #fff0c8;
+}
+.cafe-shell[dir="rtl"] .cafe-product-name { direction: rtl; }
+.cafe-shelf-purchase {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1cqw;
+}
+.cafe-price-tag {
+  height: 83%;
+  padding: 0 7%;
+  border-radius: 8cqw;
+  background: #f9bf5b;
+  box-shadow: inset 0 0 0 1px #a36624, inset 0 0 0 2px #ffdfa0;
+}
+.cafe-shell .cafe-shelf-purchase .icon-control { width: min(6.7cqw, 3.4cqh); }
+.cafe-shell .cafe-basket, .cafe-shell .cafe-basket:disabled {
   border: 0;
   background: url("/assets/cafegard/scenes/shop-basket.webp") center / contain no-repeat;
 }
 .cafe-basket:disabled { filter: brightness(.82) saturate(.72); }
 .cafe-shop-status {
   position: absolute;
-  inset: auto -2cqw -6cqh;
+  inset: auto 13% 13%;
   margin: 0;
-  padding: .4em;
-  border: 1px solid #a87b41;
-  border-radius: .45rem;
-  background: #fff0c8;
-  color: #123f3b;
-  font-size: clamp(.56rem, 3.1cqw, .95rem);
-  overflow-wrap: anywhere;
+  text-align: center;
+  color: #fff0c8;
+  text-shadow: 0 1px 3px #201208;
+  font-size: min(2.9cqw, 1.6cqh);
 }
-.cafe-shop-pages { position: absolute; inset: auto 12% 12%; display: flex; justify-content: space-between; }
+.cafe-shop-pages { position: absolute; inset: auto 0 17.9%; display: flex; justify-content: center; gap: 1cqw; direction: ltr; }
+.cafe-shop-pages button { border: 0; background: transparent; padding: 0; width: 7cqw; height: 3cqh; display: grid; place-items: center; }
+.cafe-shop-pages button::before { content: ""; width: 2.6cqw; aspect-ratio: 1; border: 1px solid #ffc657; border-radius: 50%; }
+.cafe-shop-pages button[aria-current="page"]::before { background: #f8b42d; box-shadow: 0 0 .4rem #ffb532; }
 .cafe-result { position: absolute; inset: 0; background-position: center; background-size: cover; }
 .cafe-result-win { background-image: url("/assets/cafegard/scenes/win.webp"); }
 .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss.webp"); }
@@ -627,11 +650,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   .cafe-counter-scene { background-image: url("/assets/cafegard/scenes/counter-phone.webp"); }
   .cafe-route { background-image: url("/assets/cafegard/scenes/map-phone.webp"); }
   .cafe-wall-map { top: 41.5%; }
-  .cafe-store { background-image: url("/assets/cafegard/scenes/shop-phone.webp"); }
-  .cafe-showcase {
-    inset-block: 34.4% 20.1%;
-    grid-template-rows: minmax(0, 23.5fr) minmax(0, 22fr);
-  }
   .cafe-result-win { background-image: url("/assets/cafegard/scenes/win-phone.webp"); }
   .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss-phone.webp"); }
 }

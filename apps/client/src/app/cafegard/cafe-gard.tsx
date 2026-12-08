@@ -15,7 +15,7 @@ import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgre
 import { cafeMessages, cafeNumbers, type CafeLanguage } from "./messages";
 import { Glass, PourAnimation, type Pour } from "./pour-animation";
 import { SceneTransitionManager } from "./scene-transition-manager";
-import { getTestGlass, glassSets, type GlassSet } from "./glass-test";
+import { getTestGlass, glassSetPath, glassSets, type GlassSet } from "./glass-test";
 import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
@@ -24,6 +24,10 @@ const art = "/assets/cafegard";
 const sceneArt = (name: string) => `${art}/scenes/${name}.webp`;
 const settingsArt = (name: string) => `${art}/scenes/settings-${name}.png`;
 const extraGlassCost = 50;
+const shopOrder = [0, 3, 2, 1, 8, 9, 4, 5, 6, 7] as const;
+const glassPrices = [29000, 49000, 59000, 39000, 49000, 69000, 59000, 49000, 69000, 59000] as const;
+const glassNamesEn = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", "Blue tile", "Rose", "Double wall", "Stemmed", "Hammered"] as const;
+const shopPageSize = 6;
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
 const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
@@ -58,7 +62,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const city = (index: number) => cities[index]![language === "fa" ? 0 : 1];
   const [glassTest, setGlassTest] = useState<boolean | null>(null);
   const [glassSet, setGlassSet] = useState<GlassSet>("classic");
-  const activeGlassSet = glassTest ? glassSet : undefined;
   const key = `cafe-hopping-progress-${language}${glassTest ? "-glass-test" : ""}`;
 
   const [screen, setScreen] = useState<Screen>("intro");
@@ -67,6 +70,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
   const [progress, setProgress] = useState(emptyProgress);
+  const activeGlassSet = glassTest ? glassSet : progress.equippedGlassSet;
   const [ready, setReady] = useState(false);
   const [isSystemReduced, setSystemReduced] = useState(false);
   const [dialog, setDialog] = useState<DialogName | null>(null);
@@ -140,11 +144,12 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       `${art}/icon.png`,
       ...["loading", "loading-plaque", "lobby", "lobby-phone", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-map", "nav-shop", "hud-settings", "map", "map-phone",
-        "map-relief", "map-pin", "map-pin-active", "shop", "shop-phone",
+        "map-relief", "map-pin", "map-pin-active",
         "win", "win-phone", "loss", "loss-phone", "bundle",
         "result-retry", "result-plus", "shop-name", "shop-price", "shop-basket", "shop-glass"].map(sceneArt),
       ...["frame", "toggle", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
+      art + "/scenes/glass-showcase.png",
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
     ];
@@ -162,7 +167,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const jobs = [
       ...images.map(preload),
       getTubeArt().decode(),
-      ...(glassTest ? glassSets.map(([set]) => getTestGlass(set).decode()) : []),
+      ...glassSets.map(([set]) => getTestGlass(set).decode()),
       document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
       ...[party, ...Object.values(sounds).map(file => `${audio}/${file}`)]
         .map(async path => {
@@ -400,18 +405,25 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     void service(async () => {
       const bridge = window.cafeHoppingServices;
       const list = bridge?.purchase ? await bridge.getOffers?.() : [];
-      const available = (list ?? []).filter(item => item.id && item.title && item.items && item.formattedPrice);
+      const available = (list ?? []).filter(item => item.id && item.glassSet && item.title && item.items && item.formattedPrice);
       if (!available.length) { setNotice(ui.storeUnavailable); return; }
       setOffers(available);
     }, ui.storeUnavailable);
   }
 
   function buy() {
-    if (!offer) return;
+    if (!offer?.glassSet) return;
+    const purchasedSet = offer.glassSet;
     void service(async () => {
       const result = await window.cafeHoppingServices?.purchase?.(offer.id);
       if (result !== "purchased") { setNotice(ui.purchaseFailed); return; }
       setDialog(null);
+      setProgress(state => ({
+        ...state,
+        ownedGlassSets: state.ownedGlassSets.includes(purchasedSet) ? state.ownedGlassSets : [...state.ownedGlassSets, purchasedSet],
+        equippedGlassSet: purchasedSet,
+      }));
+      if (glassTest) setGlassSet(purchasedSet);
       setNotice(ui.purchased);
     }, ui.purchaseFailed);
   }
@@ -429,12 +441,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const lockedControls = busy || !!move || !!boardMotion;
   const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
   const finishedGlasses = screen === "win" ? tubes.filter(isSortedTube) : [];
-  const shopItems = offers.length ? offers.slice(shopPage * 2, shopPage * 2 + 2).map(item => ({
-    key: item.id, title: item.title, artwork: item.artwork ?? "bundle", offer: item,
-  })) : ([
-    { key: "glass", title: ui.extra, artwork: "glass", offer: null },
-    { key: "bundle", title: ui.pack, artwork: "bundle", offer: null },
-  ] as const);
+  const shopItems = shopOrder.slice(shopPage * shopPageSize, (shopPage + 1) * shopPageSize);
   const canDismissHelp = busy ? undefined : () => setDialog(null);
   const nav = (
     <nav className="cafe-nav" aria-label={ui.navigate}>
@@ -553,29 +560,46 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "store" && (
           <div className="cafe-entry cafe-store">
+            <h1 className="cafe-showcase-title">{language === "fa" ? "ست‌های لیوان" : "Glass sets"}</h1>
             <section className="cafe-showcase" aria-label={ui.store}>
-              {shopItems.map(({ key, title, artwork, offer: item }) => (
-                <article className="cafe-shelf" key={key}>
-                  <div className="cafe-shelf-display">
-                    <img className="cafe-product" src={sceneArt(artwork === "glass" ? "shop-glass" : "bundle")} alt="" />
-                    <div className="cafe-product-name"><h2>{title}</h2></div>
-                  </div>
-                  <div className="cafe-shelf-purchase">
-                    <p className="cafe-price-tag">{item?.formattedPrice ?? "—"}</p>
-                    <DecorButton tone="teal" className="icon-control cafe-basket" aria-label={`${ui.purchase}${copy.separator}${title}`}
-                      disabled={busy || !item} onClick={() => { setNotice(""); setOffer(item); setDialog("purchase"); }} />
-                  </div>
-                </article>
-              ))}
-              {busy && !offers.length && <p className="cafe-shop-status" role="status">{ui.waiting}</p>}
-              {!dialog && notice && <p className="cafe-shop-status" role="status">{notice}</p>}
+              {shopItems.map(index => {
+                const [set, faName] = glassSets[index];
+                const name = language === "fa" ? faName : glassNamesEn[index];
+                const item = offers.find(candidate => candidate.glassSet === set);
+                const owned = progress.ownedGlassSets.includes(set);
+                const equipped = activeGlassSet === set;
+                return (
+                  <article className="cafe-shelf" key={set} data-equipped={equipped}>
+                    {equipped && <span className="cafe-shelf-check"><Icon name="tick" /></span>}
+                    <img className="cafe-product" src={glassSetPath(set)} alt="" />
+                    <h2 className="cafe-product-name">{n(index + 1)} · {name}</h2>
+                    <div className="cafe-shelf-purchase">
+                      <p className="cafe-price-tag">{owned ? (language === "fa" ? "در اختیار" : "Owned") : item?.formattedPrice ?? n(glassPrices[index])}</p>
+                      <DecorButton tone="teal" icon={owned ? "tick" : undefined}
+                        className={owned ? "icon-control cafe-equip" : "icon-control cafe-basket"}
+                        aria-label={(owned ? (language === "fa" ? "انتخاب" : "Equip") : ui.purchase) + " " + name}
+                        aria-pressed={owned ? equipped : undefined}
+                        disabled={busy || (owned ? equipped : !item)}
+                        onClick={() => {
+                          setNotice("");
+                          if (owned) {
+                            setProgress(state => ({ ...state, equippedGlassSet: set }));
+                            if (glassTest) setGlassSet(set);
+                          } else if (item) {
+                            setOffer(item);
+                            setDialog("purchase");
+                          }
+                        }} />
+                    </div>
+                  </article>
+                );
+              })}
             </section>
-            {offers.length > 2 && <div className="cafe-shop-pages">
-              <DecorButton tone="teal" icon="back" className="icon-control" aria-label={ui.back}
-                disabled={shopPage === 0} onClick={() => setShopPage(value => value - 1)} />
-              <DecorButton tone="teal" icon="next" className="icon-control" aria-label={ui.continue}
-                disabled={(shopPage + 1) * 2 >= offers.length} onClick={() => setShopPage(value => value + 1)} />
-            </div>}
+            <div className="cafe-shop-pages" aria-label={language === "fa" ? "صفحهٔ فروشگاه" : "Shop page"}>
+              {[0, 1].map(page => <button key={page} type="button" aria-label={(language === "fa" ? "صفحهٔ " : "Page ") + n(page + 1)}
+                aria-current={shopPage === page ? "page" : undefined} onClick={() => setShopPage(page)} />)}
+            </div>
+            {!dialog && (busy || notice) && <p className="cafe-shop-status" role="status">{busy ? ui.waiting : notice}</p>}
           </div>
         )}
         {(screen === "win" || screen === "loss") && (

@@ -1,6 +1,8 @@
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { newWaterBoard, waterLevels } from "@/modules/home/mini-games/color-sort/server/water-levels";
 
+import { glassSets, type GlassSet } from "./glass-test";
+
 export const stagesPerCity = 100;
 export const cities = [
   ["تهران", "Tehran", "tehran"],
@@ -38,9 +40,11 @@ export type Progress = {
   muted: boolean;
   reducedMotion: boolean;
   vibration: boolean;
+  ownedGlassSets: GlassSet[];
+  equippedGlassSet: GlassSet;
 };
 
-export const emptyProgress: Progress = { stars: {}, muted: false, reducedMotion: false, vibration: false };
+export const emptyProgress: Progress = { stars: {}, muted: false, reducedMotion: false, vibration: false, ownedGlassSets: ["classic"], equippedGlassSet: "classic" };
 
 export function readProgress(key: string): Progress {
   const defaultProgress = { ...emptyProgress, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches };
@@ -54,8 +58,14 @@ export function readProgress(key: string): Progress {
         stars[index] = count;
       }
     }
+    const ownedGlassSets = glassSets.map(([set]) => set).filter(set =>
+      set === "classic" || (Array.isArray(saved.ownedGlassSets) && saved.ownedGlassSets.includes(set)));
+    const equippedGlassSet = saved.equippedGlassSet && ownedGlassSets.includes(saved.equippedGlassSet)
+      ? saved.equippedGlassSet : "classic";
     return {
       stars,
+      ownedGlassSets,
+      equippedGlassSet,
       muted: typeof saved.muted === "boolean" ? saved.muted : defaultProgress.muted,
       reducedMotion: typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : defaultProgress.reducedMotion,
       vibration: saved.vibration === true,
