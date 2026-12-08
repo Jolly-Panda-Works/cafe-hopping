@@ -464,7 +464,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   gap: .35cqh .4cqw;
   direction: ltr;
 }
-.cafe-result-glasses > span { width: min(100%, 12cqw); }
+.cafe-result-glasses > span { width: min(100%, 18cqw); }
 .cafe-result-glasses .cafe-glass { width: 100%; height: auto; aspect-ratio: 11 / 20; }
 
 .cafe-hud { position: absolute; z-index: 3; inset: calc(.6rem + var(--cafe-top-safe)) .65rem auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .3rem; }
