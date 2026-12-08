@@ -203,26 +203,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   background: linear-gradient(#e48310, #ffdb74 44%, #f6aa27 64%, #bd620e);
 }
 
-.cafe-nav {
-  position: absolute;
-  z-index: 6;
-  inset: auto 0 0;
-  height: calc(clamp(3.2rem, 10.5cqh, 6.5rem) + var(--cafe-bottom-safe));
-  padding-block-end: var(--cafe-bottom-safe);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9cqw;
-  direction: ltr;
-  border-top: max(2px, .42cqw) solid #e8b767;
-  border-radius: 11% 11% 0 0 / 24% 24% 0 0;
-  background: radial-gradient(ellipse at 50% 0, #10545b, #042c34 75%);
-}
-.cafe-nav .icon-control, .cafe-shell .icon-control {
+.cafe-shell .icon-control {
   width: min(13cqw, 3.2rem);
   font-size: min(5.1cqw, 1.25rem);
 }
-.cafe-nav .icon-control,
+.cafe-lobby-shop.icon-control,
+.cafe-store-home.icon-control,
 .cafe-order-ticket .primary-icon,
 .cafe-result-actions .icon-control,
 .cafe-hud .icon-control {
@@ -230,18 +216,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   background: var(--button-illustration) center / contain no-repeat;
   filter: drop-shadow(0 .15rem .15rem #061d26a6);
 }
-.cafe-nav .icon-control { width: min(13.5cqw, 4.5rem); }
-:is(.cafe-nav, .cafe-result-actions, .cafe-hud) .icon-control:has([data-icon="home"]) { --button-illustration: url("/assets/cafegard/scenes/nav-home.webp"); }
+:is(.cafe-result-actions, .cafe-hud) .icon-control:has([data-icon="home"]), .cafe-store-home { --button-illustration: url("/assets/cafegard/scenes/nav-home.webp"); }
 .cafe-hud .icon-control:has([data-icon="gear"]) { --button-illustration: url("/assets/cafegard/scenes/hud-settings.webp"); }
-.cafe-nav .icon-control:has([data-icon="map"]) { --button-illustration: url("/assets/cafegard/scenes/nav-map.webp"); }
-.cafe-nav .icon-control:has([data-icon="shop"]) { --button-illustration: url("/assets/cafegard/scenes/nav-shop.webp"); }
-:is(.cafe-nav, .cafe-order-ticket, .cafe-result-actions, .cafe-hud) .icon-control .cafe-icon { visibility: hidden; }
-:is(.cafe-nav, .cafe-hud) .icon-control:disabled {
+:is(.cafe-lobby-shop, .cafe-store-home) .cafe-icon, :is(.cafe-order-ticket, .cafe-result-actions, .cafe-hud) .icon-control .cafe-icon { visibility: hidden; }
+.cafe-hud .icon-control:disabled {
   background: var(--button-illustration) center / contain no-repeat;
   filter: grayscale(.85) brightness(.77);
-}
-.cafe-nav .icon-control[aria-current="page"] {
-  filter: drop-shadow(0 0 .3rem #ffc16485);
 }
 .cafe-shell .primary-icon {
   width: min(16cqw, 4rem);
@@ -285,16 +265,48 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border: 0;
   background: var(--button-illustration) center / contain no-repeat;
 }
-.cafe-route { background-image: url("/assets/cafegard/scenes/map.webp"); }
+.cafe-lobby-shop, .cafe-store-home {
+  position: absolute;
+  z-index: 3;
+  top: calc(.6rem + var(--cafe-top-safe));
+  right: .65rem;
+}
+.cafe-lobby-shop { --button-illustration: url("/assets/cafegard/scenes/nav-shop.webp"); }
+.cafe-city-view {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 58%;
+  object-fit: cover;
+  object-position: center;
+  mask-image: linear-gradient(black 88%, transparent);
+}
+.cafe-route { background-image: url("/assets/cafegard/scenes/route-outdoors.webp"); }
+.cafe-shell .cafe-depart {
+  position: absolute;
+  left: 50%;
+  bottom: max(17%, var(--cafe-bottom-safe));
+  width: 50%;
+  translate: -50% 0;
+  animation: cafe-depart-reveal .4s .55s both ease-out;
+}
+@keyframes cafe-depart-reveal {
+  from { opacity: 0; transform: translateY(1.25rem) scale(.9); }
+}
+@keyframes cafe-pin-drop {
+  from { opacity: 0; transform: translateY(-2rem) scale(1.25); }
+}
+.cafe-route .cafe-map-pin { animation: cafe-pin-drop .5s .16s both cubic-bezier(.2,.8,.25,1.15); }
+
 .cafe-wall-map {
   position: absolute;
-  top: 38.2%;
+  top: 44.8%;
   left: 50%;
-  width: 74%;
+  width: min(74%, 29cqh);
   aspect-ratio: 1000 / 740;
   translate: -50% -50%;
 }
-.cafe-wall-map > svg { width: 100%; height: 100%; box-shadow: inset 0 0 .4rem #462305; }
+.cafe-wall-map > svg { width: 100%; height: 100%; }
 .cafe-iran-outline {
   fill: none;
   stroke: #744825;
@@ -310,7 +322,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   aspect-ratio: 1;
   padding: 0;
   color: #fff2ce;
-  cursor: pointer;
+  pointer-events: none;
   z-index: 1;
 }
 .cafe-pin-art {
@@ -328,7 +340,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-map-pin span {
   position: absolute;
   left: calc(50% + 2.3cqw);
-  bottom: calc(67% - var(--label-offset));
+  bottom: calc(67% - 0px);
   padding: 0 .14em .04em;
   border-bottom: 1px solid #74482585;
   white-space: nowrap;
@@ -337,10 +349,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   font-size: clamp(.5rem, 2.85cqw, .83rem);
   line-height: 1.2;
 }
-.cafe-map-pin:disabled { cursor: default; }
-.cafe-map-pin:disabled .cafe-pin-art { filter: saturate(.72) drop-shadow(0 1px 1px #351a09b3); }
-.cafe-map-pin[aria-current] { z-index: 2; }
-.cafe-map-pin[aria-current] .cafe-pin-art {
+.cafe-map-pin .cafe-pin-art {
   scale: 1.18;
   transform-origin: center bottom;
   filter: drop-shadow(0 0 .25rem #ffdf87);
@@ -648,8 +657,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 @media (orientation: portrait) and (max-aspect-ratio: 1/2) {
   .cafe-lobby { background-image: url("/assets/cafegard/scenes/lobby-phone.webp"); }
   .cafe-counter-scene { background-image: url("/assets/cafegard/scenes/counter-phone.webp"); }
-  .cafe-route { background-image: url("/assets/cafegard/scenes/map-phone.webp"); }
-  .cafe-wall-map { top: 41.5%; }
   .cafe-result-win { background-image: url("/assets/cafegard/scenes/win-phone.webp"); }
   .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss-phone.webp"); }
 }

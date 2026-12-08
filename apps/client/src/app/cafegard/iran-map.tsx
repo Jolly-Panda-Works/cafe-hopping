@@ -1,16 +1,8 @@
 import { useId, type CSSProperties } from "react";
 
 import { iranCityPoints, iranOutline, surroundingLand } from "./iran-geography";
-import { firstStage } from "./journey";
-
-export function IranMap({ currentCity, currentLevel, city, label, lockedLabel, onChoose }: {
-  currentCity: number;
-  currentLevel: number;
-  city: (index: number) => string;
-  label: string;
-  lockedLabel: string;
-  onChoose: (index: number) => void;
-}) {
+export function IranMap({ destination, name, label }: { destination: number; name: string; label: string }) {
+  const [x, y] = iranCityPoints[destination]!;
   const reliefClip = useId();
   const waterMask = useId();
   return (
@@ -29,21 +21,10 @@ export function IranMap({ currentCity, currentLevel, city, label, lockedLabel, o
           preserveAspectRatio="xMidYMid slice" clipPath={`url(#${reliefClip})`} />
         <path d={iranOutline} className="cafe-iran-outline" />
       </svg>
-      {iranCityPoints.map(([x, y], index) => {
-        const locked = firstStage(index) > currentLevel;
-        const name = city(index);
-        return (
-          <button key={index} type="button" className="cafe-map-pin"
-            style={{ "--x": `${x}%`, "--y": `${y}%`, "--label-offset": index === 5 ? "1.5cqw" : "0px" } as CSSProperties}
-            aria-label={locked ? `${name}، ${lockedLabel}` : name}
-            aria-current={index === currentCity ? "location" : undefined}
-            disabled={locked} onClick={() => onChoose(index)}>
-            <img className="cafe-pin-art" alt="" draggable={false}
-              src={index === currentCity ? "/assets/cafegard/scenes/map-pin-active.webp" : "/assets/cafegard/scenes/map-pin.webp"} />
-            <span>{name}</span>
-          </button>
-        );
-      })}
+      <div className="cafe-map-pin" style={{ "--x": `${x}%`, "--y": `${y}%` } as CSSProperties}>
+        <img className="cafe-pin-art" alt="" draggable={false} src="/assets/cafegard/scenes/map-pin-active.webp" />
+        <span>{name}</span>
+      </div>
     </div>
   );
 }

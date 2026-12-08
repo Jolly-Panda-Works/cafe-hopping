@@ -28,6 +28,7 @@ const shopOrder = [0, 3, 2, 1, 8, 9, 4, 5, 6, 7] as const;
 const glassPrices = [29000, 49000, 59000, 39000, 49000, 69000, 59000, 49000, 69000, 59000] as const;
 const glassNamesEn = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", "Blue tile", "Rose", "Double wall", "Stemmed", "Hammered"] as const;
 const shopPageSize = 6;
+const cityCafeArt = (index: number) => art + "/ui/city-" + (index + 1) + ".webp";
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
 const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
@@ -75,7 +76,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [isSystemReduced, setSystemReduced] = useState(false);
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [level, setLevel] = useState(1);
-  const [chosenCity, setChosenCity] = useState<number | null>(null);
   const [boardMotion, setBoardMotion] = useState<BoardMotion>(null);
   const [attempt, setAttempt] = useState(0);
   const [tubes, setTubes] = useState(initialBoard);
@@ -102,6 +102,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const audioUrls = useRef(new Map<string, string>());
   const servicePending = useRef(false);
   const currentLevel = unlockedStage(progress);
+  const destination = cityIndex(currentLevel);
+  const travelPending = destination > progress.arrivedCity;
+  const homeScreen = travelPending ? "route" : "lobby";
   const reducedMotion = isSystemReduced || progress.reducedMotion;
   const showStudioIntro = screen === "intro";
 
@@ -143,8 +146,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const images = [
       `${art}/icon.png`,
       ...["loading", "loading-plaque", "lobby", "lobby-phone", "counter", "counter-phone",
-        "ticket-play", "nav-home", "nav-map", "nav-shop", "hud-settings", "map", "map-phone",
-        "map-relief", "map-pin", "map-pin-active",
+        "ticket-play", "nav-home", "nav-shop", "hud-settings",
+        "map-relief", "map-pin-active",
         "win", "win-phone", "loss", "loss-phone", "bundle",
         "result-retry", "result-plus", "shop-name", "shop-price", "shop-basket", "shop-glass"].map(sceneArt),
       ...["frame", "toggle", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
@@ -152,6 +155,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       art + "/scenes/glass-showcase.png",
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
+      ...cities.slice(1).map((_, index) => cityCafeArt(index + 1)),
+      art + "/scenes/route-outdoors.webp",
     ];
     let active = true;
     setLoaded(0);
@@ -185,7 +190,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       })),
       min,
     ]).then(() => {
-      if (active) finishTimer = window.setTimeout(() => setScreen("lobby"), 200);
+      if (active) finishTimer = window.setTimeout(() => {
+        const saved = readProgress(key);
+        setScreen(cityIndex(unlockedStage(saved)) > saved.arrivedCity ? "route" : "lobby");
+      }, 200);
     })
       .catch(() => {
         if (!active) return;
@@ -202,7 +210,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       for (const url of urls.values()) URL.revokeObjectURL(url);
       urls.clear();
     };
-  }, [glassTest, loadAttempt, showStudioIntro]);
+  }, [glassTest, key, loadAttempt, showStudioIntro]);
 
   const sound = useCallback((name: keyof typeof sounds) => {
     const clip = effect.current;
@@ -251,7 +259,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setInvalid(null);
       setAttempt(value => value + 1);
       setBoardMotion("enter");
-      setChosenCity(cityIndex(next));
       setAddedGlass(false);
       setMessage(copy.guide);
       setMoves(0);
@@ -341,7 +348,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   function leaveGame() {
     changeScene(() => {
       setDialog(null);
-      setScreen("lobby");
+      setScreen(homeScreen);
     });
   }
 
@@ -435,7 +442,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }
 
   const shownTubes = move && transferred ? move.after : tubes;
-  const visibleCity = chosenCity ?? cityIndex(currentLevel);
+  const visibleCity = progress.arrivedCity;
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const gameplayCity = cityIndex(level);
   const lockedControls = busy || !!move || !!boardMotion;
@@ -443,17 +450,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const finishedGlasses = screen === "win" ? tubes.filter(isSortedTube) : [];
   const shopItems = shopOrder.slice(shopPage * shopPageSize, (shopPage + 1) * shopPageSize);
   const canDismissHelp = busy ? undefined : () => setDialog(null);
-  const nav = (
-    <nav className="cafe-nav" aria-label={ui.navigate}>
-      <DecorButton tone="teal" icon="home" className="icon-control" aria-label={ui.home}
-        aria-current={screen === "lobby" ? "page" : undefined} disabled={lockedControls} onClick={leaveGame} />
-      <DecorButton tone="teal" icon="map" className="icon-control" aria-label={ui.route}
-        aria-current={screen === "route" ? "page" : undefined} disabled={lockedControls}
-        onClick={() => { if (screen !== "route") changeScene(() => setScreen("route")); }} />
-      <DecorButton tone="teal" icon="shop" className="icon-control" aria-label={ui.store}
-        aria-current={screen === "store" ? "page" : undefined} disabled={lockedControls} onClick={openStore} />
-    </nav>
-  );
 
   return (
     <div className="cafe-surround">
@@ -487,6 +483,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
+            {visibleCity > 0 && <img className="cafe-city-view" src={cityCafeArt(visibleCity)} alt="" />}
+            <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop" aria-label={ui.store} onClick={openStore} />
             <section className="cafe-order-ticket"
               style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
               <div><h2>{city(visibleCity)}</h2><p>{ui.level(n(playStage))}</p></div>
@@ -496,9 +494,13 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "route" && (
           <div className="cafe-entry cafe-route">
-            <IranMap currentCity={visibleCity} currentLevel={currentLevel} city={city}
-              label={ui.route} lockedLabel={ui.locked}
-              onChoose={index => changeScene(() => { setChosenCity(index); setScreen("lobby"); })} />
+            <IranMap destination={destination} name={city(destination)} label={ui.route} />
+            <DecorButton className="cafe-depart" onClick={() => changeScene(() => {
+              setProgress(state => ({ ...state, arrivedCity: destination }));
+              setScreen("lobby");
+            })}>
+              {language === "fa" ? "بزن بریم" : "Let’s go"}
+            </DecorButton>
           </div>
         )}
         {screen === "play" && (
@@ -560,6 +562,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "store" && (
           <div className="cafe-entry cafe-store">
+            <DecorButton tone="teal" icon="home" className="icon-control cafe-store-home" aria-label={ui.home} onClick={leaveGame} />
             <h1 className="cafe-showcase-title">{language === "fa" ? "ست‌های لیوان" : "Glass sets"}</h1>
             <section className="cafe-showcase" aria-label={ui.store}>
               {shopItems.map(index => {
@@ -616,13 +619,12 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
               <DecorButton tone="teal" icon="home" className="icon-control" aria-label={ui.home} onClick={leaveGame} />
               {screen === "loss"
                 ? <DecorButton icon="restart" className="icon-control primary-icon" aria-label={ui.retry} onClick={() => start()} />
-                : <DecorButton icon="play" className="icon-control primary-icon" aria-label={level < totalStages ? ui.nextStage : ui.done}
-                    onClick={() => level < totalStages ? start(level + 1) : leaveGame()} />}
+                : <DecorButton icon="play" className="icon-control primary-icon" aria-label={travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}
+                    onClick={() => level < totalStages && !travelPending ? start(level + 1) : leaveGame()} />}
               {screen === "loss" && !addedGlass && <DecorButton tone="teal" icon="plus" className="icon-control" aria-label={ui.extra} onClick={openHelp} />}
             </div>
           </div>
         )}
-        {(screen === "lobby" || screen === "route" || screen === "store") && nav}
 
         {dialog === "settings" && (
           <Modal title={ui.settings} className="cafe-settings" dismiss={() => setDialog(null)}>

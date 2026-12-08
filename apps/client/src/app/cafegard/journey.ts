@@ -40,11 +40,12 @@ export type Progress = {
   muted: boolean;
   reducedMotion: boolean;
   vibration: boolean;
+  arrivedCity: number;
   ownedGlassSets: GlassSet[];
   equippedGlassSet: GlassSet;
 };
 
-export const emptyProgress: Progress = { stars: {}, muted: false, reducedMotion: false, vibration: false, ownedGlassSets: ["classic"], equippedGlassSet: "classic" };
+export const emptyProgress: Progress = { stars: {}, muted: false, reducedMotion: false, vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic" };
 
 export function readProgress(key: string): Progress {
   const defaultProgress = { ...emptyProgress, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches };
@@ -62,8 +63,13 @@ export function readProgress(key: string): Progress {
       set === "classic" || (Array.isArray(saved.ownedGlassSets) && saved.ownedGlassSets.includes(set)));
     const equippedGlassSet = saved.equippedGlassSet && ownedGlassSets.includes(saved.equippedGlassSet)
       ? saved.equippedGlassSet : "classic";
+    const unlockedCity = cityIndex(unlockedStage({ ...emptyProgress, stars }));
+    const savedCity = saved.arrivedCity;
+    const arrivedCity = typeof savedCity === "number" && Number.isInteger(savedCity)
+      ? Math.max(0, Math.min(savedCity, unlockedCity)) : unlockedCity;
     return {
       stars,
+      arrivedCity,
       ownedGlassSets,
       equippedGlassSet,
       muted: typeof saved.muted === "boolean" ? saved.muted : defaultProgress.muted,
