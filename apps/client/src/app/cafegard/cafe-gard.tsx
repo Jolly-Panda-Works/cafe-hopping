@@ -15,6 +15,7 @@ import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgre
 import { cafeMessages, cafeNumbers, type CafeLanguage } from "./messages";
 import { Glass, PourAnimation, type Pour } from "./pour-animation";
 import { SceneTransitionManager } from "./scene-transition-manager";
+import { getTestGlass, glassSets, type GlassSet } from "./glass-test";
 import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
@@ -53,7 +54,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const ui = interfaceCopy[language];
   const n = (value: number) => cafeNumbers[language].format(value);
   const city = (index: number) => cities[index]![language === "fa" ? 0 : 1];
-  const key = `cafe-hopping-progress-${language}`;
+  const [glassTest, setGlassTest] = useState<boolean | null>(null);
+  const [glassSet, setGlassSet] = useState<GlassSet>("classic");
+  const activeGlassSet = glassTest ? glassSet : undefined;
+  const key = `cafe-hopping-progress-${language}${glassTest ? "-glass-test" : ""}`;
 
   const [screen, setScreen] = useState<Screen>("intro");
   const [studioLogoReady, setStudioLogoReady] = useState(false);
@@ -96,6 +100,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const showStudioIntro = screen === "intro";
 
   useEffect(() => {
+    setGlassTest(location.hostname === "127.0.0.1" &&
+      new URLSearchParams(location.search).get("glass-test") === "1");
+  }, []);
+
+  useEffect(() => {
     if (!sceneLayer.current || !sceneOverlay.current) return;
     const manager = new SceneTransitionManager(sceneLayer.current, sceneOverlay.current, {
       halfDurationMs: exitDuration,
@@ -113,10 +122,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }, []);
 
   useEffect(() => {
+    if (glassTest === null) return;
     setProgress(readProgress(key));
     setSystemReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
     setReady(true);
-  }, [key]);
+  }, [glassTest, key]);
   useEffect(() => {
     if (!ready) return;
     try { localStorage.setItem(key, JSON.stringify(progress)); } catch {}
@@ -148,6 +158,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const jobs = [
       ...images.map(preload),
       getTubeArt().decode(),
+      ...(glassTest ? glassSets.map(([set]) => getTestGlass(set).decode()) : []),
       document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
       ...[party, ...Object.values(sounds).map(file => `${audio}/${file}`)]
         .map(async path => {
@@ -182,7 +193,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       for (const url of urls.values()) URL.revokeObjectURL(url);
       urls.clear();
     };
-  }, [loadAttempt, showStudioIntro]);
+  }, [glassTest, loadAttempt, showStudioIntro]);
 
   const sound = useCallback((name: keyof typeof sounds) => {
     const clip = effect.current;
@@ -493,7 +504,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), [...tube].reverse().map(layer => copy.colors[layer]).join(copy.separator) || copy.empty].join(copy.separator)}
                           aria-pressed={selected === index} disabled={lockedControls || filled} onClick={() => choose(index)}>
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
-                          <Glass layers={tube} added={changed ? move.amount : 0} reducedMotion={reducedMotion} />
+                          <Glass layers={tube} added={changed ? move.amount : 0} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
                           {filled && <span className="cafe-complete-mark"><Icon name="tick" /></span>}
                         </button>
                       );
@@ -501,7 +512,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                     {row === 1 && !addedGlass && (
                       <button type="button" className="cafe-cup cafe-extra-slot" aria-label={ui.extra}
                         aria-haspopup="dialog" disabled={lockedControls} onClick={openHelp}>
-                        <Glass layers={[]} reducedMotion={reducedMotion} />
+                        <Glass layers={[]} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
                         <Icon name="plus" />
                       </button>
                     )}
@@ -510,7 +521,17 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
               })}
             </div>
             <p className="sr-only" role="status">{message}</p>
-            {move && <PourAnimation move={move} transferred={transferred} reducedMotion={reducedMotion} onTransfer={transfer} onFinish={finish} />}
+            {glassTest && <label className="cafe-glass-test">
+              تست ست لیوان
+              <select value={glassSet} disabled={lockedControls}
+                onChange={event => {
+                  const choice = glassSets.find(([set]) => set === event.currentTarget.value);
+                  if (choice) setGlassSet(choice[0]);
+                }}>
+                {glassSets.map(([set, name]) => <option key={set} value={set}>{name}</option>)}
+              </select>
+            </label>}
+            {move && <PourAnimation move={move} transferred={transferred} reducedMotion={reducedMotion} onTransfer={transfer} onFinish={finish} glassSet={activeGlassSet} />}
           </div>
         )}
         {screen === "store" && (
@@ -547,7 +568,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
               style={{ "--columns": finishedGlasses.length } as CSSProperties}>
               {finishedGlasses.map((tube, index) => <span key={index} role="img"
                 aria-label={`${copy.glass} ${n(index + 1)}${copy.separator}${copy.colors[tube[0]!]}`}>
-                <Glass layers={tube} reducedMotion />
+                <Glass layers={tube} reducedMotion glassSet={activeGlassSet} />
               </span>)}
             </div>}
             <div className="cafe-result-actions">

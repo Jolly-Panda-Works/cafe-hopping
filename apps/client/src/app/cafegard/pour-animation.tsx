@@ -4,12 +4,13 @@ import { useEffect, useRef, type CSSProperties } from "react";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import {
-  getTubeArt, glassLiquidColor, glassLiquidSurface, paintSingleGlass,
+  getTubeArt, glassLiquidColor, paintSingleGlass,
 } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
+import { getTestGlass, paintTestGlass, testGlassSurface, type GlassSet } from "./glass-test";
 
 export function Glass({
-  layers, added = 0, removed = 0, moving = false, reducedMotion = false,
-}: { layers: Color[]; added?: number; removed?: number; moving?: boolean; reducedMotion?: boolean }) {
+  layers, added = 0, removed = 0, moving = false, reducedMotion = false, glassSet,
+}: { layers: Color[]; added?: number; removed?: number; moving?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
   const drawing = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -17,7 +18,7 @@ export function Glass({
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
-    const art = getTubeArt();
+    const art = glassSet ? getTestGlass(glassSet) : getTubeArt();
     const duration = reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 240;
     const start = performance.now();
     const changing = added > 0 || removed > 0;
@@ -42,7 +43,9 @@ export function Glass({
       const transform = moving ? getComputedStyle(canvas!.parentElement!).transform : "none";
       const matrix = transform === "none" ? null : new DOMMatrixReadOnly(transform);
       const tilt = matrix ? Math.atan2(matrix.b, matrix.a) : 0;
-      paintSingleGlass(context!, { width, height }, fill, tilt);
+      if (!glassSet || !paintTestGlass(context!, { width, height }, fill, glassSet, tilt)) {
+        paintSingleGlass(context!, { width, height }, fill, tilt);
+      }
     }
 
     function tick(now: number) {
@@ -60,7 +63,7 @@ export function Glass({
       resize.disconnect();
       art.removeEventListener("load", repaint);
     };
-  }, [layers, added, removed, moving, reducedMotion]);
+  }, [layers, added, removed, moving, reducedMotion, glassSet]);
 
   return <canvas ref={drawing} className="cafe-glass" aria-hidden="true" />;
 }
@@ -77,6 +80,7 @@ export type Pour = {
 };
 
 type Props = {
+  glassSet?: GlassSet;
   move: Pour;
   transferred: boolean;
   reducedMotion: boolean;
@@ -84,7 +88,7 @@ type Props = {
   onFinish: () => void;
 };
 
-export function PourAnimation({ move, transferred, reducedMotion, onTransfer, onFinish }: Props) {
+export function PourAnimation({ move, transferred, reducedMotion, onTransfer, onFinish, glassSet }: Props) {
   const glass = useRef<HTMLDivElement>(null);
   const stream = useRef<HTMLDivElement>(null);
 
@@ -107,8 +111,8 @@ export function PourAnimation({ move, transferred, reducedMotion, onTransfer, on
     const tipped = `translate(${dx}px, ${dy}px) rotate(${angle}deg)`;
     const lift = `translate(0, ${-origin.height * .24}px)`;
     const level = before[destination]!.length;
-    const streamEnd = target.y + glassLiquidSurface(target, level);
-    const finalStreamEnd = target.y + glassLiquidSurface(target, level + move.amount);
+    const streamEnd = target.y + testGlassSurface(target, level, glassSet);
+    const finalStreamEnd = target.y + testGlassSurface(target, level + move.amount, glassSet);
     streamElement.style.left = `${targetX}px`;
     streamElement.style.top = `${lipY}px`;
     streamElement.style.height = `${streamEnd - lipY}px`;
@@ -151,13 +155,13 @@ export function PourAnimation({ move, transferred, reducedMotion, onTransfer, on
       active = false;
       animation?.cancel();
     };
-  }, [move, reducedMotion, onTransfer, onFinish]);
+  }, [move, reducedMotion, onTransfer, onFinish, glassSet]);
 
   const { x, y, width, height } = move.origin;
   return (
     <div className="cafe-pour" aria-hidden="true">
       <div className="cafe-flying-glass" ref={glass} style={{ left: x, top: y, width, height }}>
-        <Glass layers={move.before[move.source]!} removed={transferred ? move.amount : 0} moving />
+        <Glass layers={move.before[move.source]!} removed={transferred ? move.amount : 0} moving glassSet={glassSet} />
       </div>
       <div className="cafe-stream" ref={stream} style={{ "--liquid": glassLiquidColor(move.color) } as CSSProperties} />
     </div>

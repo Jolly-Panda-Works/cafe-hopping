@@ -491,6 +491,20 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 .cafe-cup:disabled { cursor: default; }
 .cafe-extra-slot .cafe-glass { opacity: .43; }
+.cafe-glass-test {
+  position: absolute;
+  z-index: 3;
+  inset: auto 8% calc(.8rem + var(--cafe-bottom-safe));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: .35rem;
+  background: #093840;
+  border: 1px solid #c99755;
+  border-radius: .65rem;
+}
+.cafe-glass-test select { min-width: 0; color: #133d43; background: #fff0c6; border-radius: .3rem; padding: .35rem; }
 .cafe-extra-slot .cafe-icon {
   position: absolute;
   width: min(7cqw, 2rem);
