@@ -9,7 +9,7 @@ import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-re
 
 import { IranMap } from "./iran-map";
 import { interfaceCopy } from "./interface-copy";
-import { DecorButton, Icon, Modal, Panel, Title } from "./interface";
+import { DecorButton, Icon, Modal, Title } from "./interface";
 import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgress, stagesPerCity, totalStages, unlockedStage } from "./journey";
 import { cafeMessages, cafeNumbers, type CafeLanguage } from "./messages";
 import { Glass, PourAnimation, type Pour } from "./pour-animation";
@@ -22,7 +22,7 @@ const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { start: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
-type Screen = "loading" | "splash" | "lobby" | "route" | "play" | "store" | "win" | "loss";
+type Screen = "loading" | "lobby" | "route" | "play" | "store" | "win" | "loss";
 type DialogName = "settings" | "help" | "reward" | "purchase";
 type BoardMotion = "enter" | "exit" | null;
 const entryDuration = 480;
@@ -32,6 +32,12 @@ function preload(path: string) {
   const img = new Image();
   img.src = path;
   return img.decode();
+}
+
+async function preloadAudio(path: string, signal: AbortSignal) {
+  const response = await fetch(path, { signal });
+  if (!response.ok) throw new Error(`Could not load ${path}`);
+  return response.blob();
 }
 
 function canContinue(board: Color[][]) {
@@ -74,6 +80,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const playArea = useRef<HTMLDivElement>(null);
   const effect = useRef<HTMLAudioElement>(null);
   const ambience = useRef<HTMLAudioElement>(null);
+  const audioUrls = useRef(new Map<string, string>());
   const servicePending = useRef(false);
   const currentLevel = unlockedStage(progress);
   const reducedMotion = isSystemReduced || progress.reducedMotion;
@@ -90,41 +97,70 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
 
   useEffect(() => {
     const images = [
-      `${art}/icon.png`, `${art}/splash.png`, sceneArt("lobby"), sceneArt("order-ticket"), sceneArt("counter"),
-      ...["ticket-play", "nav-home", "nav-map", "nav-shop"].map(sceneArt),
+      `${art}/icon.png`,
+      ...["loading", "lobby", "lobby-phone", "order-ticket", "counter", "counter-phone",
+        "ticket-play", "nav-home", "nav-map", "nav-shop", "map", "map-phone",
+        "map-relief", "map-pin", "map-pin-active", "shop", "shop-phone",
+        "win", "win-phone", "loss", "loss-phone", "bundle", "result-next",
+        "result-retry", "result-plus", "shop-name", "shop-price", "shop-basket", "shop-glass"].map(sceneArt),
       ...skins.map(name => `${art}/ui/${name}.webp`),
     ];
     let active = true;
     setLoaded(0);
     setLoadFailed(false);
+    const downloads = new AbortController();
+    const urls = audioUrls.current;
     const deadline = window.setTimeout(() => {
       if (!active) return;
       active = false;
+      downloads.abort();
       setLoadFailed(true);
-    }, 12000);
-    const jobs = [...images.map(preload), getTubeArt().decode(), document.fonts.ready];
+    }, 30000);
+    const jobs = [
+      ...images.map(preload),
+      getTubeArt().decode(),
+      document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
+      ...[party, ...Object.values(sounds).map(file => `${audio}/${file}`)]
+        .map(async path => {
+          const blob = await preloadAudio(path, downloads.signal);
+          if (active) urls.set(path, URL.createObjectURL(blob));
+        }),
+    ];
     let count = 0;
-    const min = new Promise(resolve => window.setTimeout(resolve, 420));
+    const min = new Promise(resolve => window.setTimeout(resolve, 950));
+    let finishTimer: ReturnType<typeof window.setTimeout> | undefined;
     void Promise.all([
       Promise.all(jobs.map(async job => {
         await job;
         if (active) setLoaded(Math.round(++count / jobs.length * 100));
       })),
       min,
-    ]).then(() => { if (active) setScreen("splash"); })
-      .catch(() => { if (active) setLoadFailed(true); })
+    ]).then(() => {
+      if (active) finishTimer = window.setTimeout(() => setScreen("lobby"), 200);
+    })
+      .catch(() => {
+        if (!active) return;
+        active = false;
+        downloads.abort();
+        setLoadFailed(true);
+      })
       .finally(() => window.clearTimeout(deadline));
-    for (const name of ["map", "shop", "win", "loss", "bundle", "result-next", "result-retry", "result-plus",
-      "shop-name", "shop-price", "shop-basket", "shop-glass"]) {
-      void preload(sceneArt(name)).catch(() => undefined);
-    }
-    return () => { active = false; window.clearTimeout(deadline); };
+    return () => {
+      active = false;
+      downloads.abort();
+      window.clearTimeout(deadline);
+      window.clearTimeout(finishTimer);
+      for (const url of urls.values()) URL.revokeObjectURL(url);
+      urls.clear();
+    };
   }, [loadAttempt]);
 
   const sound = useCallback((name: keyof typeof sounds) => {
     const clip = effect.current;
     if (!clip || progress.muted) return;
-    clip.src = `${audio}/${sounds[name]}`;
+    const url = audioUrls.current.get(`${audio}/${sounds[name]}`);
+    if (!url) return;
+    clip.src = url;
     void clip.play().catch(() => undefined);
   }, [progress.muted]);
 
@@ -343,22 +379,19 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       <section className={`cafe-shell cafe-screen-${screen}`} lang={language} dir={language === "fa" ? "rtl" : "ltr"}
         aria-label={copy.title} data-screen={screen} data-reduced-motion={reducedMotion}>
         <audio ref={effect} preload="none" />
-        <audio ref={ambience} src={party} loop preload="none" />
+        <audio ref={ambience} src={audioUrls.current.get(party)} loop preload="none" />
 
         {screen === "loading" && (
           <div className="cafe-entry cafe-loading">
-            <img className="cafe-loading-icon" src={`${art}/icon.png`} alt="" />
-            {loadFailed ? (
-              <><p role="alert">{ui.loadingFailed}</p><DecorButton onClick={() => setLoadAttempt(value => value + 1)}>{ui.retry}</DecorButton></>
-            ) : (
-              <><progress max={100} value={loaded} aria-label={copy.loading} /><p role="status">{copy.loading}</p></>
-            )}
-          </div>
-        )}
-        {screen === "splash" && (
-          <div className="cafe-entry cafe-splash">
             <Title>{copy.title}</Title>
-            <Panel className="cafe-splash-action"><DecorButton onClick={leaveGame}>{ui.enter}</DecorButton></Panel>
+            <div className="cafe-loading-status">
+              {loadFailed ? (
+                <><p role="alert">{ui.loadingFailed}</p><DecorButton onClick={() => setLoadAttempt(value => value + 1)}>{ui.retry}</DecorButton></>
+              ) : (
+                <><p>{copy.loading} <bdi>{n(loaded)}{language === "fa" ? "٪" : "%"}</bdi></p>
+                  <progress max={100} value={loaded} aria-label={copy.loading} /></>
+              )}
+            </div>
           </div>
         )}
         {screen === "lobby" && (
