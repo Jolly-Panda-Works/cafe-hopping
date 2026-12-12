@@ -143,8 +143,10 @@ function drawLiquidBand(context: CanvasRenderingContext2D, half: number, height:
   const [light, body, dark] = layerPalette(color, clarity);
   const base = context.createLinearGradient(-half, 0, half, 0);
   base.addColorStop(0, dark);
-  base.addColorStop(.16, body);
-  base.addColorStop(.61, body);
+  base.addColorStop(.13, body);
+  base.addColorStop(.34, body);
+  base.addColorStop(.68, body);
+  base.addColorStop(.91, body);
   base.addColorStop(1, dark);
 
   context.save();
@@ -159,8 +161,22 @@ function drawLiquidBand(context: CanvasRenderingContext2D, half: number, height:
   context.closePath();
   context.clip();
 
+  context.save();
+  context.globalAlpha *= color === "hidden" ? 1 : .63;
   context.fillStyle = base;
   context.fillRect(-half, -height, half * 2, height * 3);
+  context.restore();
+
+  if (color !== "hidden") {
+    // Transmitted light concentrates along the lower edge of each layer.
+    const depth = context.createLinearGradient(0, top.y, 0, bottom?.y ?? height * .92);
+    depth.addColorStop(0, dark + "38");
+    depth.addColorStop(.33, body + "20");
+    depth.addColorStop(.85, light + "45");
+    depth.addColorStop(1, light + "54");
+    context.fillStyle = depth;
+    context.fillRect(-half, -height, half * 2, height * 3);
+  }
 
   if (!top.free) {
     context.beginPath();
@@ -182,25 +198,37 @@ function drawLiquidBand(context: CanvasRenderingContext2D, half: number, height:
   traceSurface(context, half, top, -1, false, true);
   traceSurface(context, half, top, 1, true);
   context.closePath();
+  context.save();
+  context.globalAlpha *= .46;
   context.fillStyle = shine;
   context.fill();
+  context.restore();
 
   const rim = context.createLinearGradient(-half, 0, half, 0);
   rim.addColorStop(0, `${light}10`);
-  rim.addColorStop(.28, "#fff1c0b5");
+  rim.addColorStop(.12, "#d5faffec");
+  rim.addColorStop(.24, "#e7ffff80");
   rim.addColorStop(.58, `${light}58`);
-  rim.addColorStop(1, `${light}06`);
+  rim.addColorStop(1, "#ffffff08");
+  rim.addColorStop(.78, "#eaffff46");
+  rim.addColorStop(.88, "#edfffffa");
+  rim.addColorStop(.92, "#edffff60");
+  context.beginPath();
+  traceSurface(context, half, top, -1, false, true);
+  context.strokeStyle = rim;
+  context.lineWidth = Math.max(.5, half * .025);
+  context.stroke();
   context.beginPath();
   traceSurface(context, half, top, 1, false, true);
   context.strokeStyle = rim;
-  context.lineWidth = Math.max(.75, half * .062);
+  context.lineWidth = Math.max(.75, half * .04);
   context.stroke();
   context.restore();
 }
 
 function drawLiquidLayers(context: CanvasRenderingContext2D, half: number, h: number, layers: readonly Layer[],
   liquidAngle: number, wave: number, phase: number, surfaceAt: (level: number) => number,
-  contactAt: (y: number) => { left: number; right: number },
+  contactAt: (y: number) => { left: number; right: number }, view = .096,
 ) {
   const groups: { color: LayerColor; clarity: number; level: number }[] = [];
   let level = 0;
@@ -222,7 +250,7 @@ function drawLiquidLayers(context: CanvasRenderingContext2D, half: number, h: nu
     const room = Math.max(0, Math.min(roomBelow, roomAbove));
     const contact = contactAt(y);
     const spread = contact.right - contact.left;
-    const viewDepth = spread * (free ? .096 : .08);
+    const viewDepth = spread * view * (free ? 1 : 5 / 6);
     return {
       ...contact,
       y,
@@ -243,13 +271,13 @@ function drawLiquidLayers(context: CanvasRenderingContext2D, half: number, h: nu
 // The caller sets the vessel clip and places the origin on its center line.
 export function paintGlassLiquid(context: CanvasRenderingContext2D, half: number, height: number,
   layers: readonly Layer[], angle: number, surfaceAt: (level: number) => number,
-  wallAt: (y: number) => number,
+  wallAt: (y: number) => number, view = .096,
 ) {
   const slope = Math.tan(angle);
   context.save();
   context.transform(1, -slope, 0, 1, 0, 0);
   drawLiquidLayers(context, half, height, layers, angle, 0, 0, surfaceAt,
-    y => contactRange(half, height, y, slope, wallAt),
+    y => contactRange(half, height, y, slope, wallAt), view,
   );
   context.restore();
 }

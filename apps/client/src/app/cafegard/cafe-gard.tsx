@@ -527,7 +527,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                       const changed = transferred && move?.destination === index;
                       return (
                         <button key={index} type="button" data-glass={index}
-                          className={`cafe-cup${selected === index ? " is-selected" : ""}${filled ? " is-filled" : ""}${move?.source === index ? " is-in-flight" : ""}${move?.destination === index ? " is-destination" : ""}`}
+                          className={`cafe-cup${selected === index ? " is-selected" : ""}${filled ? " is-filled" : ""}${(move?.source === index || move?.destination === index) ? " is-in-flight" : ""}${move?.destination === index ? " is-destination" : ""}`}
                           aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), [...tube].reverse().map(layer => copy.colors[layer]).join(copy.separator) || copy.empty].join(copy.separator)}
                           aria-pressed={selected === index} disabled={lockedControls || filled} onClick={() => choose(index)}>
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
@@ -613,7 +613,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
               style={{ "--columns": finishedGlasses.length } as CSSProperties}>
               {finishedGlasses.map((tube, index) => <span key={index} role="img"
                 aria-label={`${copy.glass} ${n(index + 1)}${copy.separator}${copy.colors[tube[0]!]}`}>
-                <Glass layers={tube} reducedMotion glassSet={activeGlassSet} />
+                <Glass layers={tube} tray reducedMotion glassSet={activeGlassSet} />
               </span>)}
             </div>}
             <div className="cafe-result-actions">

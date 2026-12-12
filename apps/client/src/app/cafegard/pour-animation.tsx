@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import {
   getTubeArt, glassLiquidColor, paintSingleGlass,
 } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
-import { getTestGlass, paintTestGlass, testGlassSurface, type GlassSet } from "./glass-test";
+import { getTestGlass, paintTestGlass, glassGeometry, type GlassSet } from "./glass-test";
 
 export function Glass({
-  layers, added = 0, removed = 0, moving = false, reducedMotion = false, glassSet,
-}: { layers: Color[]; added?: number; removed?: number; moving?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
+  layers, added = 0, removed = 0, moving = false, tray = false, reducedMotion = false, glassSet,
+}: { layers: Color[]; added?: number; removed?: number; moving?: boolean; tray?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
   const drawing = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function Glass({
       const transform = moving ? getComputedStyle(canvas!.parentElement!).transform : "none";
       const matrix = transform === "none" ? null : new DOMMatrixReadOnly(transform);
       const tilt = matrix ? Math.atan2(matrix.b, matrix.a) : 0;
-      if (!glassSet || !paintTestGlass(context!, { width, height }, fill, glassSet, tilt)) {
+      if (!glassSet || !paintTestGlass(context!, { width, height }, fill, glassSet, tilt, glassGeometry({ width, height }, glassSet, tray))) {
         paintSingleGlass(context!, { width, height }, fill, tilt);
       }
     }
@@ -63,7 +63,7 @@ export function Glass({
       resize.disconnect();
       art.removeEventListener("load", repaint);
     };
-  }, [layers, added, removed, moving, reducedMotion, glassSet]);
+  }, [layers, added, removed, moving, tray, reducedMotion, glassSet]);
 
   return <canvas ref={drawing} className="cafe-glass" aria-hidden="true" />;
 }
@@ -88,81 +88,86 @@ type Props = {
   onFinish: () => void;
 };
 
-export function PourAnimation({ move, transferred, reducedMotion, onTransfer, onFinish, glassSet }: Props) {
-  const glass = useRef<HTMLDivElement>(null);
+export function PourAnimation({ move, reducedMotion, onTransfer, onFinish, glassSet = "classic" }: Props) {
+  const source = useRef<HTMLCanvasElement>(null);
+  const target = useRef<HTMLCanvasElement>(null);
   const stream = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const glassElement = glass.current;
-    const streamElement = stream.current;
-    if (!glassElement || !streamElement) return;
-    if (reducedMotion) {
-      const frame = requestAnimationFrame(() => { onTransfer(); onFinish(); });
+  useLayoutEffect(() => {
+    const src = source.current!;
+    const dst = target.current!;
+    const jet = stream.current!;
+    const { origin: a, target: b, before, amount, color } = move;
+    const from = before[move.source]!;
+    const to = before[move.destination]!;
+    let frame = 0;
+    if (reducedMotion || !getTestGlass(glassSet).naturalWidth) {
+      frame = requestAnimationFrame(() => { onTransfer(); onFinish(); });
       return () => cancelAnimationFrame(frame);
     }
-
-    const { origin, target, before, destination } = move;
-    const direction = target.x < origin.x ? -1 : 1;
-    const targetX = target.x + target.width / 2;
-    const lipY = target.y - origin.height * .44;
-    const angle = 66 * direction;
-    const dx = targetX - (origin.x + origin.width / 2) - direction * origin.height * .44;
-    const dy = lipY - origin.y - origin.height * .29;
-    const tipped = `translate(${dx}px, ${dy}px) rotate(${angle}deg)`;
-    const lift = `translate(0, ${-origin.height * .24}px)`;
-    const level = before[destination]!.length;
-    const streamEnd = target.y + testGlassSurface(target, level, glassSet);
-    const finalStreamEnd = target.y + testGlassSurface(target, level + move.amount, glassSet);
-    streamElement.style.left = `${targetX}px`;
-    streamElement.style.top = `${lipY}px`;
-    streamElement.style.height = `${streamEnd - lipY}px`;
-
-    let active = true;
-    let animation: Animation | undefined;
-    async function animate() {
-      try {
-        animation = glassElement!.animate(
-          [{ transform: "none" }, { transform: lift, offset: .36 }, { transform: tipped }],
-          { duration: 220, easing: "cubic-bezier(.22,.7,.25,1)", fill: "forwards" },
-        );
-        await animation.finished;
-        if (!active) return;
-        animation = streamElement!.animate(
-          [
-            { opacity: 0, transform: "scaleY(.04)" },
-            { opacity: 1, transform: "scaleY(1)", offset: .2 },
-            { opacity: 1, transform: `scaleY(${Math.max(.15, (finalStreamEnd - lipY) / (streamEnd - lipY))})`, offset: .78 },
-            { opacity: 0, transform: "scaleY(.1)" },
-          ],
-          { duration: 250, easing: "ease-out" },
-        );
-        onTransfer();
-        await animation.finished;
-        if (!active) return;
-        animation = glassElement!.animate(
-          [{ transform: tipped }, { transform: lift, offset: .66 }, { transform: "none" }],
-          { duration: 220, easing: "ease-in-out", fill: "forwards" },
-        );
-        await animation.finished;
-        if (active) onFinish();
-      } catch {
-        if (active) onFinish();
-      }
+    function prepare(canvas: HTMLCanvasElement, box: Pour["origin"]) {
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(box.width * ratio);
+      canvas.height = Math.round(box.height * ratio);
+      const ctx = canvas.getContext("2d")!;
+      ctx.scale(canvas.width / box.width, canvas.height / box.height);
+      return ctx;
     }
-    if (typeof glassElement.animate === "function") void animate();
-    else onFinish();
-    return () => {
-      active = false;
-      animation?.cancel();
-    };
+    const sourceCtx = prepare(src, a);
+    const targetCtx = prepare(dst, b);
+    const g = glassGeometry(a, glassSet);
+    const receiver = glassGeometry(b, glassSet);
+    const center = b.x + b.width / 2;
+    const sign = center < src.parentElement!.clientWidth / 2 ? -1 : 1;
+    const inlet = b.y + receiver.top + receiver.mouth;
+    const exitY = inlet - g.h * .32;
+    const pivotX = a.width / 2 + sign * g.radius;
+    const pivotY = g.top + g.mouth;
+    src.style.transformOrigin = `${pivotX}px ${pivotY}px`;
+    jet.style.left = `${center}px`;
+    const lift = 290;
+    const drain = 300 + 85 * amount;
+    const travel = 115;
+    const start = performance.now();
+    const clamp = (x: number) => Math.max(0, Math.min(1, x));
+    const smooth = (x: number) => x * x * (3 - 2 * x);
+    const layers = (colors: Color[], count: number) => colors.map((color, i) => ({
+      color, amount: clamp(count - i),
+    })).filter(layer => layer.amount > 0);
+    let started = false;
+    function tick(now: number) {
+      const t = now - start - lift;
+      const back = t - drain - travel;
+      const reach = smooth(clamp(1 + t / lift)) - smooth(clamp(back / lift));
+      const remaining = from.length - amount * smooth(clamp(t / drain));
+      const received = to.length + amount * smooth(clamp((t - travel) / drain));
+      const tilt = sign * reach * g.tip(remaining);
+      // The lower edge of the rotated mouth is the pivot, fixed above the receiving opening.
+      const dx = (center - a.x - pivotX) * reach;
+      const dy = (exitY - a.y - pivotY) * reach - Math.sin(Math.PI * reach) * g.h * .23;
+      src.style.transform = `translate(${dx}px,${dy}px) rotate(${tilt}rad)`;
+      paintTestGlass(sourceCtx, a, layers(from, remaining), glassSet, tilt, g);
+      paintTestGlass(targetCtx, b, layers(move.after[move.destination]!, received), glassSet, 0, receiver);
+      if (t >= 0 && !started) { started = true; onTransfer(); }
+      const head = clamp(t / travel);
+      const tail = clamp((t - drain) / travel);
+      const distance = b.y + receiver.top + receiver.surface(received) - exitY;
+      jet.style.top = `${exitY + distance * tail ** 2}px`;
+      jet.style.height = `${distance * (head ** 2 - tail ** 2)}px`;
+      jet.style.width = `${g.w * .085 * Math.min(1, head * 3, (1 - tail) * 3)}px`;
+      jet.style.opacity = head > tail ? "1" : "0";
+      if (back >= lift) onFinish();
+      else frame = requestAnimationFrame(tick);
+    }
+    tick(start);
+    return () => cancelAnimationFrame(frame);
   }, [move, reducedMotion, onTransfer, onFinish, glassSet]);
 
-  const { x, y, width, height } = move.origin;
+  const position = ({ x, y, width, height }: Pour["origin"]) => ({ left: x, top: y, width, height });
   return (
     <div className="cafe-pour" aria-hidden="true">
-      <div className="cafe-flying-glass" ref={glass} style={{ left: x, top: y, width, height }}>
-        <Glass layers={move.before[move.source]!} removed={transferred ? move.amount : 0} moving glassSet={glassSet} />
-      </div>
+      <canvas className="cafe-flying-glass" ref={target} style={position(move.target)} />
+      <canvas className="cafe-flying-glass" ref={source} style={position(move.origin)} />
       <div className="cafe-stream" ref={stream} style={{ "--liquid": glassLiquidColor(move.color) } as CSSProperties} />
     </div>
   );
