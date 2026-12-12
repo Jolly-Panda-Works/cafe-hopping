@@ -657,35 +657,58 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   text-shadow: 0 .09em #321d17;
 }
 .cafe-settings .decor-panel > h2 { position: absolute; inset: 15% 15% auto; font-size: 8cqw; }
-.cafe-settings-options { position: absolute; inset: 29% 12% auto; display: grid; gap: 2.7cqw; }
+.cafe-shell[lang="fa"] .cafe-settings .decor-panel > h2 {
+  inset: 16% 21% auto;
+  aspect-ratio: 1796 / 482;
+  color: transparent;
+  text-shadow: none;
+  background: url("/assets/cafegard/scenes/settings-title.webp") center / contain no-repeat;
+}
+.cafe-settings-options { position: absolute; inset: 30% 9% auto; display: grid; gap: 2.5cqw; }
 .cafe-settings-option {
-  width: 100%; height: 13cqw; display: grid; align-items: center;
-  grid-template-columns: 9cqw minmax(0, 1fr) 18cqw;
+  width: 100%; height: 15cqw; display: grid; align-items: center;
+  grid-template-columns: 11cqw minmax(0, 1fr) 18cqw;
   gap: 3cqw; direction: ltr; padding: 0 3%; border: 1px solid #bc904c;
   border-radius: 4cqw; background: linear-gradient(#0a3942, #05252f);
   box-shadow: inset 0 0 0 1px #ecbc7440; text-align: start; font-size: 5cqw;
 }
-.cafe-settings-option img { width: 100%; height: 8cqw; object-fit: contain; }
+.cafe-settings-option img { width: 100%; height: 10cqw; object-fit: contain; }
 .cafe-settings-option > span:first-of-type { direction: rtl; text-align: left; }
 .cafe-settings-option:disabled { opacity: .7; }
 .cafe-settings-toggle {
-  position: relative; display: block; width: 100%; aspect-ratio: 2.1;
-  background: url("/assets/cafegard/scenes/settings-toggle.png") center / contain no-repeat;
+  position: relative; display: block; width: 100%; aspect-ratio: 2;
+  filter: drop-shadow(0 .55cqw .6cqw #0009);
 }
-.cafe-settings-option[aria-checked="false"] .cafe-settings-toggle { filter: saturate(.45) brightness(.75); }
+.cafe-settings-toggle::before, .cafe-settings-toggle::after {
+  content: ""; position: absolute; pointer-events: none;
+  transition: transform 230ms cubic-bezier(.22,.74,.28,1), filter 230ms ease;
+}
+.cafe-settings-toggle::before {
+  inset: 0;
+  border-image: url("/assets/cafegard/scenes/settings-track.webp") 0 16% fill / 0 28% stretch;
+  filter: saturate(.35) brightness(.53);
+}
 .cafe-settings-toggle::after {
-  content: ""; position: absolute; top: 31%; left: 10%; height: 38%; aspect-ratio: 1;
-  border-radius: 50%; background: linear-gradient(#ffecad, #c08332);
-  border: 1px solid #f4bf65; box-shadow: 0 1px 2px #24100a; transition: left .16s;
+  top: 10%; left: 5%; width: 40%; height: 80%;
+  background: url("/assets/cafegard/scenes/settings-thumb.webp") center / contain no-repeat;
+  filter: drop-shadow(0 .35cqw .45cqw #000b);
 }
-.cafe-settings-option[aria-checked="true"] .cafe-settings-toggle::after { left: 72%; }
+.cafe-settings-option[aria-checked="true"] .cafe-settings-toggle::before { filter: saturate(1.25) brightness(1.1); }
+.cafe-settings-option[aria-checked="true"] .cafe-settings-toggle::after { transform: translateX(125%); }
+@media (prefers-reduced-motion: reduce) {
+  .cafe-settings-toggle::after { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the color fade synchronized with the thumb when toggling in-game motion. */
+  .cafe-shell[data-reduced-motion="true"] .cafe-settings-toggle::before { transition-duration: 230ms !important; }
+}
 .cafe-settings-actions {
-  position: absolute; inset: 72% 12% auto; display: flex; align-items: center;
+  position: absolute; inset: 67% 10% auto; display: flex; align-items: center;
   justify-content: center; gap: 5cqw; direction: ltr;
 }
 .cafe-settings-actions button, .cafe-settings-close { aspect-ratio: 1; background-position: center; background-size: contain; background-repeat: no-repeat; }
-.cafe-settings-actions button { width: 17cqw; }
-.cafe-settings-actions .cafe-settings-resume { width: 22cqw; background-image: url("/assets/cafegard/scenes/ticket-play.webp"); }
+.cafe-settings-actions button { width: 20cqw; }
+.cafe-settings-actions .cafe-settings-resume { width: 29cqw; background-image: url("/assets/cafegard/scenes/ticket-play.webp"); }
 .cafe-settings-home { background-image: url("/assets/cafegard/scenes/nav-home.webp"); }
 .cafe-settings-restart { background-image: url("/assets/cafegard/scenes/settings-restart.png"); }
 .cafe-settings-close { position: absolute; top: 9%; right: 6%; width: 13cqw; z-index: 1; background-image: url("/assets/cafegard/scenes/settings-close.png"); }
@@ -749,3 +772,46 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   background-image: url("/assets/cafegard/scenes/extra-glass-coin.png");
 }
 .cafe-extra-status { position: absolute; inset: 88% 11% auto; margin: 0; font-size: 3.6cqw; }
+
+.cafe-warning {
+  width: min(80cqw, 25rem, 80dvh);
+  overflow: visible;
+}
+.cafe-warning::backdrop { background: #10090369; backdrop-filter: blur(3px); }
+.cafe-warning .decor-panel {
+  aspect-ratio: 920 / 957;
+  container-type: inline-size;
+  display: block;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: url("/assets/cafegard/scenes/warning-frame.webp") center / contain no-repeat;
+  color: #ffe8b5;
+  text-shadow: 0 .08em .08em #000b;
+}
+.cafe-warning .decor-panel > h2 {
+  position: absolute; inset: 31% 10% auto;
+  font-size: 12cqw; line-height: 1.15;
+}
+.cafe-warning .warning-divider {
+  position: absolute; inset: 44% 15% auto;
+  display: flex; align-items: center; gap: 1cqw;
+  color: #ffbd43; font-size: 5cqw; line-height: 1;
+}
+.warning-divider::before, .warning-divider::after {
+  content: ""; flex: 1; height: max(1px, .4cqw);
+  background: linear-gradient(90deg, transparent, #ffca63);
+}
+.warning-divider::after { transform: scaleX(-1); }
+.cafe-warning .warning-divider { direction: ltr; }
+.cafe-warning .decor-panel p {
+  position: absolute; inset: 50% 7% 33%;
+  display: grid; place-items: center;
+  font-size: 5.65cqw; line-height: 1.35;
+}
+.cafe-warning .decor-button {
+  position: absolute; inset: 68% 16% auto;
+  width: 68%; aspect-ratio: 640 / 146;
+  background-image: url("/assets/cafegard/scenes/warning-confirm.webp");
+  color: #002c2e; font-size: 7cqw; text-shadow: 0 1px #fff6;
+}

@@ -10,7 +10,7 @@ import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-re
 
 import { IranMap } from "./iran-map";
 import { interfaceCopy } from "./interface-copy";
-import { DecorButton, Icon, Modal, Title } from "./interface";
+import { WarningPopup, DecorButton, Icon, Modal, Title } from "./interface";
 import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgress, stagesPerCity, totalStages, unlockedStage } from "./journey";
 import { cafeMessages, cafeNumbers, type CafeLanguage } from "./messages";
 import { Glass, PourAnimation, type Pour } from "./pour-animation";
@@ -161,8 +161,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         "ticket-play", "nav-home", "nav-shop", "hud-settings",
         "map-relief", "map-pin-active",
         "win", "win-phone", "loss", "loss-phone", "bundle",
-        "result-retry", "result-plus", "shop-name", "shop-price", "shop-basket", "shop-glass"].map(sceneArt),
-      ...["frame", "toggle", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
+        "result-retry", "result-plus"].map(sceneArt),
+      ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
+      ...["frame", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
       art + "/scenes/glass-showcase.png",
       ...skins.map(name => `${art}/ui/${name}.webp`),

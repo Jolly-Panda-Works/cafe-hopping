@@ -16,7 +16,7 @@ const fa = {
   offer: "لیوان اضافه", watch: "دیدن ویدیو", skip: "فعلاً نه", granted: "لیوان اضافه شد",
   adFailed: "ویدیو در دسترس نیست یا پاداش دریافت نشد.",
   pack: "بستهٔ کافه", prices: "مشاهدهٔ قیمت", purchase: "تأیید خرید",
-  storeUnavailable: "فروشگاه در این نسخه در دسترس نیست.", purchased: "خرید تأیید شد.",
+  storeUnavailable: "فروشگاه فعلا در دسترس نیست.", purchased: "خرید تأیید شد.",
   purchaseFailed: "خرید تکمیل نشد.", waiting: "در حال بررسی…",
 } as const;
 
@@ -36,7 +36,7 @@ const en: { [K in keyof typeof fa]: (typeof fa)[K] extends string ? string : (ty
   offer: "One Extra Glass?", watch: "Watch Video", skip: "Not Now", granted: "Glass Added",
   adFailed: "The video is unavailable or no reward was earned.",
   pack: "Café Bundle", prices: "See Prices", purchase: "Confirm Purchase",
-  storeUnavailable: "The shop is unavailable in this edition.", purchased: "Purchase confirmed.",
+  storeUnavailable: "The shop is currently unavailable.", purchased: "Purchase confirmed.",
   purchaseFailed: "Purchase was not completed.", waiting: "Checking…",
 };
 

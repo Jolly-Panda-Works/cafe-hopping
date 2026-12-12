@@ -68,3 +68,16 @@ export function Modal({ title, tone, dismiss, children, className = "" }: {
     </dialog>
   );
 }
+
+export function WarningPopup({ message, language, dismiss }: {
+  message: string; language: string; dismiss: () => void;
+}) {
+  const fa = language === "fa";
+  return (
+    <Modal title={fa ? "هشدار" : "Warning"} className="cafe-warning" tone="velvet" dismiss={dismiss}>
+      <span className="warning-divider" aria-hidden="true">✤</span>
+      <p role="alert">{message}</p>
+      <DecorButton onClick={dismiss} autoFocus>{fa ? "متوجه شدم" : "OK"}</DecorButton>
+    </Modal>
+  );
+}
