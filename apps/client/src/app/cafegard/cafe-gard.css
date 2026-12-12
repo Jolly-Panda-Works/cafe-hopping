@@ -521,8 +521,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   aspect-ratio: 490 / 253; line-height: 1.15;
   background: url("/assets/cafegard/ui/teal.webp") center / contain no-repeat;
 }
-.cafe-stage strong { font-size: clamp(.78rem, 4.4cqw, 1.12rem); font-weight: normal; }
-.cafe-stage span { color: #ffe0a2; font-size: clamp(.62rem, 3.2cqw, .8rem); }
+.cafe-stage strong { white-space: nowrap; font-size: clamp(.78rem, 4.4cqw, 1.12rem); font-weight: normal; }
 .cafe-board {
   --glass-width: min(22cqw, 11.6cqh, calc(80cqw / var(--columns)));
   --glass-height: calc(var(--glass-width) * 20 / 11);

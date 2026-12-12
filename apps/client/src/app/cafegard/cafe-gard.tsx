@@ -460,7 +460,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const lockedControls = busy || !!move || !!boardMotion;
   const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
-  const gameplayCity = cityIndex(level);
   const finishedGlasses = screen === "win" ? tubes.filter(isSortedTube) : [];
   const shopItems = shopOrder.slice(shopPage * shopPageSize, (shopPage + 1) * shopPageSize);
   const canDismissHelp = busy ? undefined : () => setDialog(null);
@@ -524,7 +523,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             <div className="cafe-counter-scene" aria-hidden="true" />
             <header className="cafe-hud">
               <DecorButton tone="teal" icon="home" className="icon-control" onClick={leaveGame} disabled={lockedControls} aria-label={ui.home} />
-              <div className="cafe-stage"><strong>{ui.level(n(level))}</strong><span>{city(gameplayCity)}</span></div>
+              <div className="cafe-stage"><strong>{ui.level(n(level))}</strong></div>
               <DecorButton tone="teal" icon="gear" className="icon-control"
                 onClick={() => setDialog("settings")} disabled={lockedControls} aria-label={ui.settings} />
             </header>
