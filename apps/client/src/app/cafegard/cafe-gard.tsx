@@ -8,7 +8,7 @@ import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacit
 import { hasMoves, isSortedTube, isWon, pourLiquid } from "@/modules/home/mini-games/color-sort/engine/puzzle";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
-import { IranMap } from "./iran-map";
+import { LobbyInterior, CityScene, cityAssets } from "./city-scenes";
 import { interfaceCopy } from "./interface-copy";
 import { WarningPopup, DecorButton, Icon, Modal, Title } from "./interface";
 import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgress, stagesPerCity, totalStages, unlockedStage } from "./journey";
@@ -28,7 +28,6 @@ const shopOrder = [0, 3, 2, 1, 8, 9, 4, 5, 6, 7] as const;
 const glassPrices = [29000, 49000, 59000, 39000, 49000, 69000, 59000, 49000, 69000, 59000] as const;
 const glassNamesEn = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", "Blue tile", "Rose", "Double wall", "Stemmed", "Hammered"] as const;
 const shopPageSize = 6;
-const cityCafeArt = (index: number) => art + "/ui/city-" + (index + 1) + ".webp";
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
 const garnish = (color: Color) => "/assets/cafegard/garnish/" + color + ".webp";
 const garnishColors: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
@@ -46,8 +45,8 @@ const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { start: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
-type Screen = "intro" | "loading" | "lobby" | "route" | "play" | "store" | "win" | "loss";
-type DialogName = "settings" | "help" | "reward" | "purchase";
+type Screen = "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
+type DialogName = "settings" | "help" | "reward" | "purchase" | "warning";
 type BoardMotion = "enter" | "exit" | null;
 const entryDuration = 480;
 const exitDuration = 230;
@@ -75,6 +74,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const city = (index: number) => cities[index]![language === "fa" ? 0 : 1];
   const [glassTest, setGlassTest] = useState<boolean | null>(null);
   const [glassSet, setGlassSet] = useState<GlassSet>("classic");
+  const previewCity = typeof window !== "undefined" && location.hostname === "127.0.0.1"
+    ? cities.findIndex(([, , id]) => id === new URLSearchParams(location.search).get("city-test")) : -1;
   const key = `cafe-hopping-progress-${language}${glassTest ? "-glass-test" : ""}`;
 
   const [screen, setScreen] = useState<Screen>("intro");
@@ -116,7 +117,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const currentLevel = unlockedStage(progress);
   const destination = cityIndex(currentLevel);
   const travelPending = destination > progress.arrivedCity;
-  const homeScreen = travelPending ? "route" : "lobby";
+  const homeScreen = travelPending || (progress.stars[totalStages] && !progress.finalSeen) ? "complete" : "lobby";
   const reducedMotion = isSystemReduced || progress.reducedMotion;
   const showStudioIntro = screen === "intro";
 
@@ -144,22 +145,24 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
 
   useEffect(() => {
     if (glassTest === null) return;
-    setProgress(readProgress(key));
+    setProgress(previewCity < 0 ? readProgress(key) : {
+      ...emptyProgress, arrivedCity: previewCity,
+      stars: Object.fromEntries(Array.from({ length: firstStage(previewCity + 1) - 1 }, (_, i) => [i + 1, 3])),
+    });
     setSystemReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
     setReady(true);
-  }, [glassTest, key]);
+  }, [glassTest, key, previewCity]);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || previewCity >= 0) return;
     try { localStorage.setItem(key, JSON.stringify(progress)); } catch {}
-  }, [key, progress, ready]);
+  }, [key, progress, ready, previewCity]);
 
   useEffect(() => {
     if (showStudioIntro) return;
     const images = [
       `${art}/icon.png`,
-      ...["loading", "loading-plaque", "lobby", "lobby-phone", "counter", "counter-phone",
+      ...["loading", "loading-plaque", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-shop", "hud-settings",
-        "map-relief", "map-pin-active",
         "win", "win-phone", "loss", "loss-phone", "bundle",
         "result-retry", "result-plus"].map(sceneArt),
       ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
@@ -168,8 +171,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       art + "/scenes/glass-showcase.png",
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
-      ...cities.slice(1).map((_, index) => cityCafeArt(index + 1)),
-      art + "/scenes/route-outdoors.webp",
+      ...cityAssets,
     ];
     let active = true;
     setLoaded(0);
@@ -207,7 +209,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     ]).then(() => {
       if (active) finishTimer = window.setTimeout(() => {
         const saved = readProgress(key);
-        setScreen(cityIndex(unlockedStage(saved)) > saved.arrivedCity ? "route" : "lobby");
+        setScreen(previewCity >= 0 || cityIndex(unlockedStage(saved)) > saved.arrivedCity ||
+          (saved.stars[totalStages] && !saved.finalSeen) ? "complete" : "lobby");
       }, 200);
     })
       .catch(() => {
@@ -225,7 +228,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       for (const url of urls.values()) URL.revokeObjectURL(url);
       urls.clear();
     };
-  }, [glassTest, key, loadAttempt, showStudioIntro]);
+  }, [glassTest, key, loadAttempt, showStudioIntro, previewCity]);
 
   const sound = useCallback((name: keyof typeof sounds) => {
     const clip = effect.current;
@@ -254,7 +257,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     if (boardMotion === "exit") {
       changeScene(() => {
         setBoardMotion(null);
-        setScreen("win");
+        setScreen(level % stagesPerCity === 0 ? "complete" : "win");
       });
       return;
     }
@@ -262,7 +265,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setBoardMotion(null);
     }, reducedMotion ? 0 : entryDuration);
     return () => window.clearTimeout(timer);
-  }, [attempt, boardMotion, changeScene, reducedMotion]);
+  }, [attempt, boardMotion, changeScene, reducedMotion, level]);
 
   function start(next = level) {
     changeScene(() => {
@@ -497,7 +500,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
-            {visibleCity > 0 && <img className="cafe-city-view" src={cityCafeArt(visibleCity)} alt="" />}
+            <LobbyInterior city={visibleCity} />
             <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop" aria-label={ui.store} onClick={openStore} />
             <section className="cafe-order-ticket"
               style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
@@ -506,15 +509,27 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             </section>
           </div>
         )}
+        {screen === "complete" && (
+          <div className="cafe-entry cafe-journey">
+            <CityScene city={visibleCity} arrival={false} />
+            <h1>{city(visibleCity)} {language === "fa" ? "تکمیل شد!" : "complete!"}</h1>
+            <button type="button" className="journey-cta" onClick={() => changeScene(() => {
+              if (travelPending) setScreen("route");
+              else {
+                setProgress(state => ({ ...state, finalSeen: true }));
+                setScreen("lobby");
+              }
+            })}>{travelPending ? (language === "fa" ? "بزن بریم" : "Let’s go") : ui.home}</button>
+          </div>
+        )}
         {screen === "route" && (
-          <div className="cafe-entry cafe-route">
-            <IranMap destination={destination} name={city(destination)} label={ui.route} />
-            <DecorButton className="cafe-depart" onClick={() => changeScene(() => {
+          <div className="cafe-entry cafe-journey">
+            <CityScene city={destination} arrival />
+            <h1>{language === "fa" ? "به " + city(destination) + " خوش اومدی!" : "Welcome to " + city(destination) + "!"}</h1>
+            <button type="button" className="journey-cta" onClick={() => changeScene(() => {
               setProgress(state => ({ ...state, arrivedCity: destination }));
               setScreen("lobby");
-            })}>
-              {language === "fa" ? "بزن بریم" : "Let’s go"}
-            </DecorButton>
+            })}>{language === "fa" ? "ورود به کافه" : "Enter café"}</button>
           </div>
         )}
         {screen === "play" && (

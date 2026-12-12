@@ -6,13 +6,9 @@ import { glassSets, type GlassSet } from "./glass-test";
 export const stagesPerCity = 100;
 export const cities = [
   ["تهران", "Tehran", "tehran"],
-  ["رشت", "Rasht", "rasht"],
-  ["تبریز", "Tabriz", "tabriz"],
-  ["اصفهان", "Isfahan", "isfahan"],
-  ["شیراز", "Shiraz", "shiraz"],
-  ["یزد", "Yazd", "yazd"],
-  ["بندرعباس", "Bandar Abbas", "bandar-abbas"],
   ["مشهد", "Mashhad", "mashhad"],
+  ["رشت", "Rasht", "rasht"],
+  ["اصفهان", "Isfahan", "isfahan"],
 ] as const;
 export const totalStages = cities.length * stagesPerCity;
 export const cityIndex = (level: number) => Math.min(cities.length - 1, Math.floor((level - 1) / stagesPerCity));
@@ -41,6 +37,7 @@ export type Progress = {
   reducedMotion: boolean;
   vibration: boolean;
   arrivedCity: number;
+  finalSeen?: boolean;
   ownedGlassSets: GlassSet[];
   equippedGlassSet: GlassSet;
 };
@@ -52,10 +49,11 @@ export function readProgress(key: string): Progress {
   try {
     const saved: Partial<Progress> | null = JSON.parse(localStorage.getItem(key) ?? "null");
     if (!saved) return defaultProgress;
+    // Retain earned stars from older eight-city saves even when those stages are hidden.
     const stars: Record<number, number> = {};
     for (const [level, count] of Object.entries(saved.stars ?? {})) {
       const index = Number(level);
-      if (Number.isInteger(index) && index >= 1 && index <= totalStages && Number.isInteger(count) && count >= 1 && count <= 3) {
+      if (Number.isInteger(index) && index >= 1 && index <= Math.max(totalStages, 800) && Number.isInteger(count) && count >= 1 && count <= 3) {
         stars[index] = count;
       }
     }
@@ -70,6 +68,7 @@ export function readProgress(key: string): Progress {
     return {
       stars,
       arrivedCity,
+      finalSeen: saved.finalSeen === true,
       ownedGlassSets,
       equippedGlassSet,
       muted: typeof saved.muted === "boolean" ? saved.muted : defaultProgress.muted,

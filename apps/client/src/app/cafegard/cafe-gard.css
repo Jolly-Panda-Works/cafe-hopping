@@ -251,7 +251,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border-color: #ffe198;
   background: radial-gradient(circle at 40% 24%, #ffc751, #bd680a);
 }
-.cafe-lobby { background-image: url("/assets/cafegard/scenes/lobby.webp"); }
 .cafe-order-ticket {
   position: absolute;
   left: 21%;
@@ -294,24 +293,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   right: .65rem;
 }
 .cafe-lobby-shop { --button-illustration: url("/assets/cafegard/scenes/nav-shop.webp"); }
-.cafe-city-view {
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 58%;
-  object-fit: cover;
-  object-position: center;
-  mask-image: linear-gradient(black 88%, transparent);
-}
-.cafe-route { background-image: url("/assets/cafegard/scenes/route-outdoors.webp"); }
-.cafe-shell .cafe-depart {
-  position: absolute;
-  left: 50%;
-  bottom: max(17%, var(--cafe-bottom-safe));
-  width: 50%;
-  translate: -50% 0;
-  animation: cafe-depart-reveal .4s .55s both ease-out;
-}
 @keyframes cafe-depart-reveal {
   from { opacity: 0; transform: translateY(1.25rem) scale(.9); }
 }
@@ -720,7 +701,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   .cafe-shell *, .cafe-shell *::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 @media (orientation: portrait) and (max-aspect-ratio: 1/2) {
-  .cafe-lobby { background-image: url("/assets/cafegard/scenes/lobby-phone.webp"); }
   .cafe-counter-scene { background-image: url("/assets/cafegard/scenes/counter-phone.webp"); }
   .cafe-result-win { background-image: url("/assets/cafegard/scenes/win-phone.webp"); }
   .cafe-result-glasses { bottom: calc(50% - max(20cqh, 44.5cqw)); }
