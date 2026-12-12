@@ -30,6 +30,18 @@ const glassNamesEn = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", 
 const shopPageSize = 6;
 const cityCafeArt = (index: number) => art + "/ui/city-" + (index + 1) + ".webp";
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
+const garnish = (color: Color | "extra") => "/assets/cafegard/garnish/" + color + ".webp";
+const garnishColors: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
+
+function Fruit({ color, set }: { color: Color; set: GlassSet }) {
+  const art = getTestGlass(set);
+  const ratio = art.naturalWidth / art.naturalHeight || .55;
+  const scale = Math.min(1, ratio / .55);
+  const top = 1 - .95 * Math.min(1, .55 / ratio);
+  return <img className="cafe-fruit" alt="" src={garnish(color)}
+    style={{ width: scale * 69 + "%", left: (50 - scale * 30) + "%", top: top * 100 + "%" }} />;
+}
+
 const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
@@ -171,6 +183,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     }, 30000);
     const jobs = [
       ...images.map(preload),
+      ...garnishColors.map(color => preload(garnish(color))), preload(garnish("extra")),
       getTubeArt().decode(),
       ...glassSets.map(([set]) => getTestGlass(set).decode()),
       document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
@@ -445,9 +458,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const shownTubes = move && transferred ? move.after : tubes;
   const visibleCity = progress.arrivedCity;
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
-  const gameplayCity = cityIndex(level);
   const lockedControls = busy || !!move || !!boardMotion;
   const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
+  const gameplayCity = cityIndex(level);
   const finishedGlasses = screen === "win" ? tubes.filter(isSortedTube) : [];
   const shopItems = shopOrder.slice(shopPage * shopPageSize, (shopPage + 1) * shopPageSize);
   const canDismissHelp = busy ? undefined : () => setDialog(null);
@@ -531,16 +544,17 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), [...tube].reverse().map(layer => copy.colors[layer]).join(copy.separator) || copy.empty].join(copy.separator)}
                           aria-pressed={selected === index} disabled={lockedControls || filled} onClick={() => choose(index)}>
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
-                          <Glass layers={tube} added={changed ? move.amount : 0} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
-                          {filled && <span className="cafe-complete-mark"><Icon name="tick" /></span>}
+                          <span className="cafe-drink">
+                            <Glass layers={tube} added={changed ? move.amount : 0} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
+                            {filled && move?.destination !== index && <Fruit color={tube[0]!} set={activeGlassSet} />}
+                          </span>
                         </button>
                       );
                     })}
                     {row === 1 && !addedGlass && (
                       <button type="button" className="cafe-cup cafe-extra-slot" aria-label={ui.extra}
                         aria-haspopup="dialog" disabled={lockedControls} onClick={openHelp}>
-                        <Glass layers={[]} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
-                        <Icon name="plus" />
+                        <img className="cafe-gold-glass" src={garnish("extra")} alt="" />
                       </button>
                     )}
                   </div>
@@ -611,9 +625,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             <span className="sr-only" role="status">{screen === "win" ? copy.victory : copy.noMoves}</span>
             {screen === "win" && <div className="cafe-result-glasses" role="group" aria-label={copy.board}
               style={{ "--columns": finishedGlasses.length } as CSSProperties}>
-              {finishedGlasses.map((tube, index) => <span key={index} role="img"
+              {finishedGlasses.map((tube, index) => <span className="cafe-drink" key={index} role="img"
                 aria-label={`${copy.glass} ${n(index + 1)}${copy.separator}${copy.colors[tube[0]!]}`}>
                 <Glass layers={tube} tray reducedMotion glassSet={activeGlassSet} />
+                <Fruit color={tube[0]!} set={activeGlassSet} />
               </span>)}
             </div>}
             <div className="cafe-result-actions">

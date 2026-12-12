@@ -506,7 +506,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   gap: .35cqh .4cqw;
   direction: ltr;
 }
-.cafe-result-glasses > span { position: relative; width: min(100%, 18cqw); }
+.cafe-result-glasses > span { width: min(100%, 18cqw); }
 .cafe-result-glasses > span::before {
   content: ""; position: absolute; inset: auto 5% -2%; height: 9%;
   background: radial-gradient(ellipse, #3a1700bb, transparent 70%);
@@ -536,7 +536,14 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border-radius: .8rem; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .cafe-cup:disabled { cursor: default; }
-.cafe-extra-slot .cafe-glass { opacity: .43; }
+.cafe-drink { position: relative; display: block; }
+.cafe-cup .cafe-drink, .cafe-gold-glass { width: var(--glass-width); height: var(--glass-height); }
+.cafe-gold-glass { object-fit: contain; pointer-events: none; filter: drop-shadow(0 0 .18rem #ffa60080); }
+.cafe-fruit {
+  position: absolute; pointer-events: none; transform: translate(-50%, -64%);
+  height: auto; max-height: 34%; object-fit: contain;
+  filter: drop-shadow(0 1px 1px #35140299);
+}
 .cafe-glass-test {
   position: absolute;
   z-index: 3;
@@ -551,15 +558,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border-radius: .65rem;
 }
 .cafe-glass-test select { min-width: 0; color: #133d43; background: #fff0c6; border-radius: .3rem; padding: .35rem; }
-.cafe-extra-slot .cafe-icon {
-  position: absolute;
-  width: min(7cqw, 2rem);
-  height: min(7cqw, 2rem);
-  color: #fff3cc;
-  filter: drop-shadow(0 1px 2px #38210c);
-  pointer-events: none;
-}
-.cafe-extra-slot:hover:not(:disabled) .cafe-glass, .cafe-extra-slot:focus-visible .cafe-glass { opacity: .68; }
+.cafe-extra-slot:active .cafe-gold-glass { transform: scale(.96); }
 .cafe-glass { display: block; width: var(--glass-width, 100%); height: var(--glass-height, 100%); filter: drop-shadow(0 .22rem .2rem #160d0a8c); transition: filter .18s, transform .18s; }
 .cafe-cup .cafe-glass { position: relative; filter: none; }
 .cafe-cup:not(.is-in-flight)::before {
@@ -571,7 +570,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-cup.is-selected .cafe-glass { transform: translateY(-.35rem); filter: drop-shadow(0 0 .2rem #ffdb6870); }
 .cafe-cup.is-destination .cafe-glass { filter: drop-shadow(0 0 .37rem #ffdb68); }
 .cafe-cup.is-in-flight .cafe-glass { visibility: hidden; }
-.cafe-complete-mark { position: absolute; inset: 0 2px auto auto; width: 1.18rem; height: 1.18rem; display: grid; place-items: center; background: #187864; color: #ffedaa; border: 1px solid #e1be73; border-radius: 50%; font-size: .78rem; }
 .cafe-invalid { position: absolute; inset: 3% 6%; border: 2px solid #ff7b5d; border-radius: .75rem; animation: cafe-invalid .33s ease both; pointer-events: none; }
 .cafe-pour { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .cafe-flying-glass { position: absolute; z-index: 1; }
