@@ -1,0 +1,39 @@
+.cafe-store .wallet, .coin-prize, .coin-video, .coin-packs button {
+  color:#ffe4aa; border:2px solid #e8ab54; border-radius:4cqw;
+  background:linear-gradient(155deg,#096467,#02343a 60%,#002027);
+  box-shadow:inset 0 1px 3px #f7f4bf66,0 4px 8px #0007;
+  display:flex; align-items:center; justify-content:center; gap:2cqw;
+  text-shadow:0 2px 3px #00171c;
+}
+.cafe-store .wallet, .coin-prize {
+  position:absolute; z-index:2; top:calc(1.6cqh + var(--cafe-top-safe)); right:3%;
+  padding:.55cqw 2cqw; font-size:4.7cqw; border-radius:8cqw; direction:ltr;
+}
+.wallet img, .coin-prize img { width:8cqw; }
+.wallet span,.coin-packs span {
+  border-radius:6cqw; color:#432200; padding:.3em .55em; font-size:4cqw;
+  background:linear-gradient(#fff0ac,#ffb524 64%,#ed8411); text-shadow:none;
+  box-shadow:inset 0 0 0 1px #fff3ad,0 2px 4px #150500;
+}
+.coin-prize { right:50%; translate:50% 0; padding:1cqw 5cqw; white-space:nowrap; font-size:6cqw; }
+.cafe-journey .coin-prize { top:auto; bottom:17%; }
+.cafe-store:has(.coin-shop) { background:radial-gradient(ellipse at 50% 36%,#086165,#01272e 68%,#001419); }
+.coin-shop {
+  grid-row:1/-1; width:100%; height:100%; display:grid; min-height:0;
+  grid-template-rows:8% minmax(0,1fr) 13% 6%; gap:1.6%; padding-top:9cqh;
+  box-sizing:border-box; font-size:min(4.5cqw,2.4cqh); align-items:center;
+}
+.coin-shop h2 { font-size:6.8cqw; margin:0; text-shadow:0 3px 4px #001417; }
+.coin-packs {
+  display:grid; grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+  height:100%; gap:2.4cqw; min-height:0;
+}
+.coin-packs button { flex-direction:column; padding:1.2cqh 1cqw; gap:.6cqh; min-height:0; font-size:inherit; }
+.coin-packs img { width:80%; height:55%; min-height:0; object-fit:contain; filter:drop-shadow(0 4px 5px #0006); }
+.coin-packs span { width:82%; padding:.22em; font-size:inherit; }
+.coin-video { height:100%; width:100%; font-size:inherit; }
+.coin-video img { height:90%; aspect-ratio:1; object-fit:contain; }
+.coin-video small { display:block; font-size:.84em; color:#abe4cd; }
+.coin-shop button:enabled,.wallet:enabled { cursor:pointer; }
+.coin-shop button:disabled { filter:saturate(.35); }
+.coin-shop button:active:enabled { transform:scale(.97); }

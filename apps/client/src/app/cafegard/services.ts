@@ -5,11 +5,13 @@ export type CafeOffer = {
   title: string;
   items: string;
   formattedPrice: string;
+  coinAmount?: number;
   glassSet?: GlassSet;
   artwork?: "glass" | "bundle";
 };
 
 export type CafeServices = {
+  rewardedCoins?: () => Promise<"earned" | "dismissed">;
   rewardedGlass?: () => Promise<"earned" | "dismissed">;
   buyGlassWithCoins?: (cost: number) => Promise<"purchased" | "insufficient">;
   getOffers?: () => Promise<CafeOffer[]>;

@@ -373,109 +373,80 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-hud { direction: ltr; }
 .cafe-hud .cafe-stage { direction: inherit; }
 .cafe-shell[dir="rtl"] .cafe-hud .cafe-stage { direction: rtl; }
-.cafe-store { background-image: url("/assets/cafegard/scenes/glass-showcase.png"); background-size: 100% 100%; }
-.cafe-showcase-title {
-  position: absolute;
-  inset: 13.7% 25% auto;
-  display: grid;
-  place-items: center;
-  height: 5.2%;
-  margin: 0;
-  color: #093e43;
-  font-size: min(4.5cqw, 2.8cqh);
-  background: url("/assets/cafegard/scenes/shop-price.webp") center / 100% auto no-repeat;
+.cafe-entry.cafe-store {
+  display: grid; justify-items: center; grid-template-columns: 100%;
+  grid-template-rows: 46fr 7fr 11fr 32fr; gap: 1%;
+  padding: calc(1cqh + var(--cafe-top-safe)) 4% calc(2cqh + var(--cafe-bottom-safe));
+  background:
+    linear-gradient(transparent 46%, #03131788 53%, #00272c 68%, #00181e),
+    linear-gradient(#ac540900 35%, #f5ac4550 40%, transparent 46%),
+    radial-gradient(ellipse at 50% 30%, #147f77, #04383d 65%, #001a22) top / 100% 37% no-repeat,
+    url("/assets/cafegard/scenes/counter.webp") center / 100% 100% no-repeat #002329;
+  color: #ffe4ab;
 }
-.cafe-showcase {
-  position: absolute;
-  inset: 22.4% 18.5% 20%;
-  display: grid;
-  grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
-  gap: 2.8cqh 4cqw;
-  direction: ltr;
+.cafe-store .cafe-store-home { left: 3%; right: auto; }
+.shop-preview {
+  width: 100%; height: 100%; min-height: 0; display: grid; place-items: end center;
+  position: relative; container-type: size;
 }
-.cafe-shelf {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) 16% 23%;
-  justify-items: center;
-  align-items: center;
-  border: 1px solid #d5a555;
-  border-radius: 4cqw;
-  padding: .5cqh 1.6cqw;
-  background: radial-gradient(ellipse at 50% 37%, #165760, #062c32 78%);
-  box-shadow: inset 0 0 .45rem #e3b35b38, 0 .2rem .3rem #180d07a8;
+.shop-preview .cafe-drink {
+  width: min(45cqh, 46cqw); aspect-ratio: 11 / 20; margin-bottom: 4cqh;
 }
-.cafe-shelf[data-equipped="true"] { border-color: #ffe797; box-shadow: 0 0 .5rem #ffbc37, inset 0 0 .45rem #ffc85a; }
-.cafe-shelf-check {
-  position: absolute;
-  inset: -.7cqh -1cqw auto auto;
-  display: grid;
-  place-items: center;
-  width: 7cqw;
-  aspect-ratio: 1;
-  background: url("/assets/cafegard/ui/gold.webp") center / cover no-repeat, #a16010;
-  border: 1px solid #ffd372;
-  border-radius: 50%;
-  color: #fff0b0;
+.shop-preview .cafe-drink::before {
+  content: ""; position: absolute; inset: 92% -42% -6%;
+  background: radial-gradient(ellipse, #200703 5%, #36100091 34%, transparent 69%);
 }
-.cafe-shelf-check svg { width: 65%; }
-.cafe-product { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.cafe-product-name, .cafe-price-tag {
-  display: grid;
-  place-items: center;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  color: #093e43;
-  text-shadow: none;
-  line-height: 1.05;
-  text-align: center;
-  font-size: min(2.6cqw, 1.65cqh);
+.shop-preview .cafe-glass { filter: saturate(1.45) contrast(1.14) drop-shadow(0 .3rem .4rem #33100380); }
+.shop-name {
+  display: flex; align-items: center; justify-content: center; gap: 2cqw;
+  margin: 0; font-weight: normal; font-size: min(6cqw, 3.4cqh); line-height: 1;
+  text-shadow: 0 2px #5e3106, 0 3px 4px #150600;
 }
-.cafe-product-name {
-  direction: inherit;
-  padding-inline: 5%;
-  border-radius: 1.4cqw;
-  background: #ffe0a2;
-  box-shadow: inset 0 0 0 1px #b27729, inset 0 0 0 2px #fff0c8;
+.shop-name::before, .shop-name::after {
+  content: "✤"; width: 12cqw; color: #ffca65; font-size: .65em; text-align: left;
+  background: linear-gradient(90deg, transparent 30%, #ffd174 31%, transparent) center / 100% 2px no-repeat;
 }
-.cafe-shell[dir="rtl"] .cafe-product-name { direction: rtl; }
-.cafe-shelf-purchase {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1cqw;
+.shop-name::before { transform: scaleX(-1); }
+.shop-buy {
+  position: relative; width: min(62cqw, 30cqh); height: 100%; padding: 0; border: 0;
+  display: flex; align-items: center; justify-content: center; gap: 2cqw;
+  background: url("/assets/cafegard/scenes/warning-confirm.webp") center / 100% 100% no-repeat;
+  color: #002c2e; font-size: min(6.6cqw, 3.6cqh); line-height: 1;
+  cursor: pointer; direction: ltr; filter: drop-shadow(0 3px 4px #160800aa);
 }
-.cafe-price-tag {
-  height: 83%;
-  padding: 0 7%;
-  border-radius: 8cqw;
-  background: #f9bf5b;
-  box-shadow: inset 0 0 0 1px #a36624, inset 0 0 0 2px #ffdfa0;
+.shop-buy[data-coins="true"] {
+  box-sizing: border-box; background: none; padding-right: min(13cqw, 6cqh); color: #ffe5ad; text-shadow: 0 2px 3px #401500;
 }
-.cafe-shell .cafe-shelf-purchase .icon-control { width: min(6.7cqw, 3.4cqh); }
-.cafe-shell .cafe-basket, .cafe-shell .cafe-basket:disabled {
-  border: 0;
-  background: url("/assets/cafegard/scenes/shop-basket.webp") center / contain no-repeat;
+.shop-buy[data-coins="true"]::before {
+  /* Match the gold frame by compensating for the coin artwork's transparent margins. */
+  --coin-pixel: min(.123cqw, .063cqh);
+  content: ""; position: absolute; z-index: -1;
+  inset: -19.18% calc(-12 * var(--coin-pixel)) -21.23% calc(-10 * var(--coin-pixel));
+  border-image: url("/assets/cafegard/scenes/extra-glass-coin.png") 0 170 0 98 fill /
+    0 calc(170 * var(--coin-pixel)) 0 calc(98 * var(--coin-pixel));
 }
-.cafe-basket:disabled { filter: brightness(.82) saturate(.72); }
-.cafe-shop-status {
-  position: absolute;
-  inset: auto 13% 13%;
-  margin: 0;
-  text-align: center;
-  color: #fff0c8;
-  text-shadow: 0 1px 3px #201208;
-  font-size: min(2.9cqw, 1.6cqh);
+.shop-buy:disabled { cursor: default; }
+.shop-buy .cafe-icon { width: 1.1em; }
+.shop-gallery {
+  display: grid; grid-template: repeat(2,minmax(0,1fr))/repeat(5,minmax(0,1fr));
+  width: 100%; height: 100%; gap: 1.65cqw; padding-top: 1cqh; direction: ltr;
 }
-.cafe-shop-pages { position: absolute; inset: auto 0 17.9%; display: flex; justify-content: center; gap: 1cqw; direction: ltr; }
-.cafe-shop-pages button { border: 0; background: transparent; padding: 0; width: 7cqw; height: 3cqh; display: grid; place-items: center; }
-.cafe-shop-pages button::before { content: ""; width: 2.6cqw; aspect-ratio: 1; border: 1px solid #ffc657; border-radius: 50%; }
-.cafe-shop-pages button[aria-current="page"]::before { background: #f8b42d; box-shadow: 0 0 .4rem #ffb532; }
+.shop-gallery button {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0;
+  padding: 12% 9%; border: 1px solid #5b9794; border-radius: 3cqw;
+  background: radial-gradient(ellipse at 50% 40%,#237278,#063b43 85%);
+  box-shadow: inset 0 1px 2px #c6fff73d, 0 3px 5px #00141c85; cursor: pointer;
+}
+.shop-gallery button[aria-pressed="true"] {
+  border-color: #ffe299; box-shadow: inset 0 0 0 1px #ffc44d, 0 0 2cqw #ffa00080;
+  background: radial-gradient(ellipse,#189c96,#045058);
+}
+.shop-gallery .cafe-glass { position: absolute; inset: 8% 10%; width: 80%; height: 84%; filter: brightness(1.5); }
+.shop-gallery .cafe-icon {
+  position: absolute; top: -.5cqw; right: -.5cqw; width: 5cqw; height: 5cqw;
+  border-radius: 50%; padding: .6cqw; background: #ffd676; color: #00383c;
+}
+.shop-gallery button:active, .shop-buy:enabled:active { transform: scale(.96); }
 .cafe-result { position: absolute; inset: 0; background-position: center; background-size: cover; }
 .cafe-result-win { background-image: url("/assets/cafegard/scenes/win.webp"); }
 .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss.webp"); }

@@ -32,6 +32,9 @@ export function boardForStage(level: number) {
 }
 
 export type Progress = {
+  coins: number;
+  adDay: string;
+  adsClaimed: number;
   stars: Record<number, number>;
   muted: boolean;
   reducedMotion: boolean;
@@ -42,7 +45,7 @@ export type Progress = {
   equippedGlassSet: GlassSet;
 };
 
-export const emptyProgress: Progress = { stars: {}, muted: false, reducedMotion: false, vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic" };
+export const emptyProgress: Progress = { coins: 0, adDay: "", adsClaimed: 0, stars: {}, muted: false, reducedMotion: false, vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic" };
 
 export function readProgress(key: string): Progress {
   const defaultProgress = { ...emptyProgress, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches };
@@ -66,6 +69,9 @@ export function readProgress(key: string): Progress {
     const arrivedCity = typeof savedCity === "number" && Number.isInteger(savedCity)
       ? Math.max(0, Math.min(savedCity, unlockedCity)) : unlockedCity;
     return {
+      coins: Number.isSafeInteger(saved.coins) && saved.coins! >= 0 ? saved.coins! : 0,
+      adDay: typeof saved.adDay === "string" ? saved.adDay : "",
+      adsClaimed: Number.isSafeInteger(saved.adsClaimed) ? Math.max(0, saved.adsClaimed!) : 0,
       stars,
       arrivedCity,
       finalSeen: saved.finalSeen === true,
