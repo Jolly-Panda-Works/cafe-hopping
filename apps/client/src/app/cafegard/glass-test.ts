@@ -12,10 +12,10 @@ export const glassSetPath = (set: GlassSet) => `/assets/cafegard/glass-sets/${se
 
 // Interior half-widths relative to the visible sprite, sampled from rim toward the foot.
 const interiors: Record<GlassSet, readonly [number, number, number, number]> = {
-  classic: [.45,.40,.35,.96], tea: [.43,.28,.36,.95], cut: [.45,.44,.43,.96],
-  flute: [.43,.42,.41,.96], octagon: [.45,.38,.31,.95], mosaic: [.44,.40,.34,.86],
-  rose: [.44,.38,.32,.95], double: [.41,.39,.34,.92], vintage: [.44,.40,.28,.72],
-  hammered: [.44,.38,.33,.95],
+  classic: [.45,.40,.335,.878], tea: [.43,.28,.402,.91], cut: [.45,.44,.446,.911],
+  flute: [.43,.42,.424,.898], octagon: [.45,.38,.31,.89], mosaic: [.44,.40,.344,.793],
+  rose: [.44,.38,.29,.885], double: [.41,.39,.286,.86], vintage: [.44,.40,.252,.676],
+  hammered: [.44,.38,.336,.866],
 };
 const images = new Map<GlassSet, HTMLImageElement>();
 export function getTestGlass(set: GlassSet) {
@@ -72,7 +72,14 @@ export function glassGeometry(size: { width: number; height: number }, set: Glas
   const [rim, waist, foot, bottom] = interiors[set];
   const depth = tray ? .115 : .16;
   const mouth = w * depth / 2;
-  const base = bottom * h;
+  // Project the inner floor through the same vertical mapping as the glass artwork.
+  const [lip, footWidth] = profiles[set];
+  const src = [0, lip, .90, 1] as const;
+  const dst = [0, mouth * 2, h - w * footWidth * (depth + .055), h] as const;
+  const band = bottom < .90 ? 1 : 2;
+  const base = dst[band] + (bottom - src[band]) / (src[band + 1]! - src[band]) *
+    (dst[band + 1]! - dst[band]);
+  const floorDepth = foot * w * (depth + .025);
   const radius = rim * w;
   const wall = (y: number) => {
     const t = Math.max(0, Math.min(1, (y - mouth) / (base - mouth)));
@@ -117,12 +124,57 @@ export function glassGeometry(size: { width: number; height: number }, set: Glas
     const slope = Math.tan(angle);
     return volume(mouth + slope * radius, slope) - amount * unit;
   });
-  return { w, h, top: size.height - h, radius, mouth, base, wall, surface, tip, depth };
+  return { w, h, top: size.height - h, radius, mouth, base, wall, surface, tip, depth, floorDepth, src, dst };
+}
+
+// Trace the actual sprite silhouette once, including stems, feet and waists.
+const extraTextures = new Map<GlassSet, HTMLCanvasElement>();
+function goldenGlass(set: GlassSet, image: HTMLImageElement) {
+  const cached = extraTextures.get(set);
+  if (cached) return cached;
+  const clear = clearGlass(set, image);
+  const canvas = document.createElement("canvas");
+  const w = canvas.width = clear.width;
+  const h = canvas.height = clear.height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(image, 0, 0, w, h);
+  const pixels = ctx.getImageData(0, 0, w, h).data;
+  const outline = new Path2D();
+  for (const dir of [1, -1]) {
+    for (let i = 0; i < h; i++) {
+      const y = dir === 1 ? i : h - 1 - i;
+      for (let x = dir === 1 ? 0 : w - 1; x >= 0 && x < w; x += dir) {
+        if (pixels[(y * w + x) * 4 + 3]! < 96) continue;
+        outline.lineTo(x, y);
+        break;
+      }
+    }
+  }
+  outline.closePath();
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(clear, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = "#ffda79";
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.lineJoin = "round";
+  ctx.fillStyle = "#ffa80019";
+  ctx.fill(outline);
+  ctx.shadowColor = "#ff9200";
+  ctx.shadowBlur = w * .045;
+  ctx.lineWidth = w * .046;
+  ctx.strokeStyle = "#ffae25";
+  ctx.stroke(outline);
+  ctx.lineWidth = w * .021;
+  ctx.strokeStyle = "#fff4ad";
+  ctx.stroke(outline);
+  extraTextures.set(set, canvas);
+  return canvas;
 }
 
 export function paintTestGlass(ctx: CanvasRenderingContext2D, size: { width: number; height: number },
   fill: readonly { color: Color; amount: number }[], set: GlassSet, tilt: number,
-  geometry = glassGeometry(size, set)) {
+  geometry = glassGeometry(size, set), extra = false) {
   const art = getTestGlass(set);
   if (!art.complete || !art.naturalWidth) return false;
   const { w, h, top, radius, mouth, base, wall, surface } = geometry;
@@ -136,6 +188,8 @@ export function paintTestGlass(ctx: CanvasRenderingContext2D, size: { width: num
       const y = mouth + (base - mouth) * (sign < 0 ? i : 40 - i) / 40;
       ctx.lineTo(sign * wall(y), y);
     }
+    // Join the walls along the visible front half of the inner floor.
+    if (sign < 0) ctx.ellipse(0, base, wall(base), geometry.floorDepth, 0, Math.PI, 0, true);
   }
   ctx.closePath();
   ctx.clip();
@@ -143,10 +197,8 @@ export function paintTestGlass(ctx: CanvasRenderingContext2D, size: { width: num
   paintGlassLiquid(ctx, radius, h + radius * Math.abs(slope), fill, tilt, amount => surface(amount, slope), wall, geometry.depth / 2);
   ctx.restore();
   // Match the projected ellipses to the viewing angle without stretching the entire glass.
-  const texture = clearGlass(set, art);
-  const [lip, footWidth] = profiles[set];
-  const src = [0, lip, .90, 1];
-  const dst = [0, mouth * 2, h - w * footWidth * (geometry.depth + .055), h];
+  const texture = extra ? goldenGlass(set, art) : clearGlass(set, art);
+  const { src, dst } = geometry;
   for (let i = 0; i < 3; i++) {
     ctx.drawImage(texture, 0, src[i]! * texture.height, texture.width,
       (src[i+1]! - src[i]!) * texture.height, x - w / 2, top + dst[i]!,
@@ -187,6 +239,28 @@ export function paintTestGlass(ctx: CanvasRenderingContext2D, size: { width: num
   ctx.beginPath();
   ctx.ellipse(0, mouth, radius, mouth * .88, 0, .23, 2.92);
   ctx.stroke();
+  if (extra) {
+    ctx.strokeStyle = "#ffe778";
+    ctx.lineWidth = Math.max(1, w * .018);
+    ctx.stroke();
+    const cy = (mouth + base) / 2;
+    const r = Math.min(wall(cy) * .68, w * .21, h * .14);
+    ctx.beginPath();
+    ctx.moveTo(-r, cy);
+    ctx.lineTo(r, cy);
+    ctx.moveTo(0, cy - r);
+    ctx.lineTo(0, cy + r);
+    ctx.lineCap = "round";
+    ctx.shadowColor = "#ff9d00";
+    ctx.shadowBlur = r * .55;
+    ctx.strokeStyle = "#fff7bd";
+    ctx.lineWidth = r * .57;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ffb320";
+    ctx.lineWidth = r * .37;
+    ctx.stroke();
+  }
   ctx.restore();
   return true;
 }

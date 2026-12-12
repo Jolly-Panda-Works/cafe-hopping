@@ -9,8 +9,8 @@ import {
 import { getTestGlass, paintTestGlass, glassGeometry, type GlassSet } from "./glass-test";
 
 export function Glass({
-  layers, added = 0, removed = 0, moving = false, tray = false, reducedMotion = false, glassSet,
-}: { layers: Color[]; added?: number; removed?: number; moving?: boolean; tray?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
+  layers, added = 0, removed = 0, moving = false, extra = false, tray = false, reducedMotion = false, glassSet,
+}: { layers: Color[]; added?: number; removed?: number; moving?: boolean; extra?: boolean; tray?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
   const drawing = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function Glass({
       const transform = moving ? getComputedStyle(canvas!.parentElement!).transform : "none";
       const matrix = transform === "none" ? null : new DOMMatrixReadOnly(transform);
       const tilt = matrix ? Math.atan2(matrix.b, matrix.a) : 0;
-      if (!glassSet || !paintTestGlass(context!, { width, height }, fill, glassSet, tilt, glassGeometry({ width, height }, glassSet, tray))) {
+      if (!glassSet || !paintTestGlass(context!, { width, height }, fill, glassSet, tilt, glassGeometry({ width, height }, glassSet, tray), extra)) {
         paintSingleGlass(context!, { width, height }, fill, tilt);
       }
     }
@@ -63,7 +63,7 @@ export function Glass({
       resize.disconnect();
       art.removeEventListener("load", repaint);
     };
-  }, [layers, added, removed, moving, tray, reducedMotion, glassSet]);
+  }, [layers, added, removed, moving, extra, tray, reducedMotion, glassSet]);
 
   return <canvas ref={drawing} className="cafe-glass" aria-hidden="true" />;
 }

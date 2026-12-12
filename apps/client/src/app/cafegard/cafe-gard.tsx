@@ -30,7 +30,7 @@ const glassNamesEn = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", 
 const shopPageSize = 6;
 const cityCafeArt = (index: number) => art + "/ui/city-" + (index + 1) + ".webp";
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
-const garnish = (color: Color | "extra") => "/assets/cafegard/garnish/" + color + ".webp";
+const garnish = (color: Color) => "/assets/cafegard/garnish/" + color + ".webp";
 const garnishColors: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
 
 function Fruit({ color, set }: { color: Color; set: GlassSet }) {
@@ -183,7 +183,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     }, 30000);
     const jobs = [
       ...images.map(preload),
-      ...garnishColors.map(color => preload(garnish(color))), preload(garnish("extra")),
+      ...garnishColors.map(color => preload(garnish(color))),
       getTubeArt().decode(),
       ...glassSets.map(([set]) => getTestGlass(set).decode()),
       document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
@@ -553,7 +553,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                     {row === 1 && !addedGlass && (
                       <button type="button" className="cafe-cup cafe-extra-slot" aria-label={ui.extra}
                         aria-haspopup="dialog" disabled={lockedControls} onClick={openHelp}>
-                        <img className="cafe-gold-glass" src={garnish("extra")} alt="" />
+                        <Glass layers={[]} glassSet={activeGlassSet} extra />
                       </button>
                     )}
                   </div>

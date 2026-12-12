@@ -4,7 +4,19 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  unicode-range: U+0020-007E, U+00A0-024F, U+0660-066C, U+06F0-06F9, U+2000-206F;
+  unicode-range: U+0020-007E, U+00A0-024F, U+2000-206F;
+}
+
+/* Match the rounded strokes of SH Blabeloo without changing Latin text. */
+@font-face {
+  font-family: "Mikhak";
+  src: url("/fonts/Mikhak-VF.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-variation-settings: "wght" 800;
+  size-adjust: 96%;
+  font-display: swap;
+  unicode-range: U+0660-066C, U+06F0-06F9;
 }
 
 html:has(.cafe-shell), body:has(.cafe-shell) {
@@ -488,6 +500,18 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss.webp"); }
 .cafe-result-actions { position: absolute; inset: auto 10% calc(4.5% + var(--cafe-bottom-safe)); display: flex; align-items: center; justify-content: center; gap: 8cqw; }
 .cafe-result-win .cafe-result-actions { direction: ltr; }
+.cafe-result-win .cafe-result-actions .primary-icon {
+  width: min(27cqw, 14cqh, 7.75rem);
+}
+@keyframes cafe-next-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.10; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cafe-shell[data-reduced-motion="false"] .cafe-result-win .primary-icon:not(:active):enabled {
+    animation: cafe-next-pulse 1.6s ease-in-out infinite;
+  }
+}
 .cafe-result-actions .icon-control { width: min(17cqw, 5rem); }
 .cafe-result-actions .primary-icon {
   width: min(21cqw, 6rem);
@@ -536,8 +560,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 .cafe-cup:disabled { cursor: default; }
 .cafe-drink { position: relative; display: block; }
-.cafe-cup .cafe-drink, .cafe-gold-glass { width: var(--glass-width); height: var(--glass-height); }
-.cafe-gold-glass { object-fit: contain; pointer-events: none; filter: drop-shadow(0 0 .18rem #ffa60080); }
+.cafe-cup .cafe-drink { width: var(--glass-width); height: var(--glass-height); }
 .cafe-fruit {
   position: absolute; pointer-events: none; transform: translate(-50%, -64%);
   height: auto; max-height: 34%; object-fit: contain;
@@ -557,7 +580,8 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border-radius: .65rem;
 }
 .cafe-glass-test select { min-width: 0; color: #133d43; background: #fff0c6; border-radius: .3rem; padding: .35rem; }
-.cafe-extra-slot:active .cafe-gold-glass { transform: scale(.96); }
+.cafe-cup.cafe-extra-slot .cafe-glass { filter: drop-shadow(0 0 .18rem #ffa600ac); }
+.cafe-extra-slot:active .cafe-glass { transform: scale(.96); }
 .cafe-glass { display: block; width: var(--glass-width, 100%); height: var(--glass-height, 100%); filter: drop-shadow(0 .22rem .2rem #160d0a8c); transition: filter .18s, transform .18s; }
 .cafe-cup .cafe-glass { position: relative; filter: none; }
 .cafe-cup:not(.is-in-flight)::before {
