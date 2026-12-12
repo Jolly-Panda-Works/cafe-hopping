@@ -1,6 +1,6 @@
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
-import { glassLiquidColor, glassLiquidSurface } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
+import { glassLiquidSurface, paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
 export const glassSets = [
   ["classic", "کلاسیک"], ["tea", "کمرباریک"], ["cut", "کریستال تراش‌دار"],
@@ -62,21 +62,15 @@ export function paintTestGlass(ctx: CanvasRenderingContext2D, size: { width: num
   ctx.bezierCurveTo(x + w * waist, top + h * .58, x + w * waist, top + h * .43, x + w * rim, top + h * .09);
   ctx.closePath();
   ctx.clip();
-  const slope = -Math.tan(tilt) * width / 2;
-  let amount = 0;
-  for (const layer of fill) {
-    if (layer.amount <= 0) continue;
-    const from = top + liquidSurface(h, amount, set);
-    amount += layer.amount;
-    const to = top + liquidSurface(h, amount, set);
-    ctx.fillStyle = glassLiquidColor(layer.color);
-    ctx.beginPath();
-    ctx.moveTo(0, from - slope);
-    ctx.lineTo(width, from + slope);
-    ctx.lineTo(width, to + slope);
-    ctx.lineTo(0, to - slope);
-    ctx.fill();
-  }
+  ctx.translate(x, top);
+  paintGlassLiquid(ctx, w * Math.max(rim, waist, foot), h, fill, tilt,
+    amount => liquidSurface(h, amount, set),
+    y => {
+      const t = Math.max(0, Math.min(1, (y / h - .09) / (bottom - .09)));
+      const u = 1 - t;
+      return w * (u ** 3 * rim + 3 * t * u * waist + t ** 3 * foot);
+    },
+  );
   ctx.restore();
   ctx.drawImage(art, left, top, w, h);
   return true;

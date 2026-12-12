@@ -88,7 +88,9 @@ function surface(width: number, height: number, amount: number, slope: number) {
   return (low + high) / 2;
 }
 
-function contactRange(half: number, height: number, y: number, slope: number) {
+function contactRange(half: number, height: number, y: number, slope: number,
+  wallAt = (localY: number) => half * (1 - taper * localY / height),
+) {
   // Find where this fluid plane meets the tapered interior walls.
   const leftWall = -half;
   const rightWall = half;
@@ -98,7 +100,7 @@ function contactRange(half: number, height: number, y: number, slope: number) {
     const x = mix(leftWall, rightWall, step / 28);
     const localY = y - slope * x;
     if (localY < 0 || localY > height) continue;
-    const wall = half * (1 - taper * localY / height);
+    const wall = wallAt(localY);
     if (Math.abs(x) <= wall) {
       first = Math.min(first, x);
       last = Math.max(last, x);
@@ -196,10 +198,10 @@ function drawLiquidBand(context: CanvasRenderingContext2D, half: number, height:
   context.restore();
 }
 
-function drawLiquid(context: CanvasRenderingContext2D, w: number, h: number, layers: readonly Layer[], liquidAngle: number, wave: number, phase: number) {
-  const width = w * .953;
-  const half = width / 2;
-  const slope = Math.tan(liquidAngle);
+function drawLiquidLayers(context: CanvasRenderingContext2D, half: number, h: number, layers: readonly Layer[],
+  liquidAngle: number, wave: number, phase: number, surfaceAt: (level: number) => number,
+  contactAt: (y: number) => { left: number; right: number },
+) {
   const groups: { color: LayerColor; clarity: number; level: number }[] = [];
   let level = 0;
   for (const layer of layers) {
@@ -211,22 +213,14 @@ function drawLiquid(context: CanvasRenderingContext2D, w: number, h: number, lay
   }
   if (groups.length === 0) return;
 
-  context.save();
-  const shoulder = h * .025;
-  const cavityHeight = h * liquidBase - shoulder;
-  context.translate(0, shoulder);
-  vessel(context, width, cavityHeight);
-  context.clip();
-  // Shear the liquid surfaces under the glass mask so their depth and ripples follow gravity.
-  context.transform(1, -slope, 0, 1, 0, 0);
-  const heights = groups.map(group => surface(width, h, group.level, slope) - shoulder);
-  const baseHeight = surface(width, h, 0, slope) - shoulder;
+  const heights = groups.map(group => surfaceAt(group.level));
+  const baseHeight = surfaceAt(0);
   const edges = heights.map((y, index) => {
     const free = index === heights.length - 1;
     const roomBelow = (heights[index - 1] ?? baseHeight) - y;
     const roomAbove = y - (heights[index + 1] ?? -Infinity);
     const room = Math.max(0, Math.min(roomBelow, roomAbove));
-    const contact = contactRange(half, cavityHeight, y, slope);
+    const contact = contactAt(y);
     const spread = contact.right - contact.left;
     const viewDepth = spread * (free ? .096 : .08);
     return {
@@ -243,8 +237,40 @@ function drawLiquid(context: CanvasRenderingContext2D, w: number, h: number, lay
     drawLiquidBand(context, half, h, edges[index]!, edges[index - 1], groups[index]!);
   }
 
-  if (hasTubeArt()) {
-    const top = edges.at(-1)!;
+  return edges.at(-1);
+}
+
+// The caller sets the vessel clip and places the origin on its center line.
+export function paintGlassLiquid(context: CanvasRenderingContext2D, half: number, height: number,
+  layers: readonly Layer[], angle: number, surfaceAt: (level: number) => number,
+  wallAt: (y: number) => number,
+) {
+  const slope = Math.tan(angle);
+  context.save();
+  context.transform(1, -slope, 0, 1, 0, 0);
+  drawLiquidLayers(context, half, height, layers, angle, 0, 0, surfaceAt,
+    y => contactRange(half, height, y, slope, wallAt),
+  );
+  context.restore();
+}
+
+function drawLiquid(context: CanvasRenderingContext2D, w: number, h: number, layers: readonly Layer[], liquidAngle: number, wave: number, phase: number) {
+  const width = w * .953;
+  const half = width / 2;
+  const slope = Math.tan(liquidAngle);
+  context.save();
+  const shoulder = h * .025;
+  const cavityHeight = h * liquidBase - shoulder;
+  context.translate(0, shoulder);
+  vessel(context, width, cavityHeight);
+  context.clip();
+  // Shear the liquid surfaces under the glass mask so their depth and ripples follow gravity.
+  context.transform(1, -slope, 0, 1, 0, 0);
+  const top = drawLiquidLayers(context, half, h, layers, liquidAngle, wave, phase,
+    level => surface(width, h, level, slope) - shoulder,
+    y => contactRange(half, cavityHeight, y, slope),
+  );
+  if (top && hasTubeArt()) {
     context.beginPath();
     traceSurface(context, half, top, -1, false, true);
     context.lineTo(half, h * 2);
