@@ -3,29 +3,36 @@ import { cities } from "./journey";
 import "./city-scenes.css";
 
 const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
-const decor = { room:"room", kitchen:"kitchen", host:"host", stool:"stool", curtain:"curtain",
-  lamp:"lamp", cushion:"cushion", table:"table", tea:"tea", flowers:"flowers" };
-type Decor = keyof typeof decor;
 const paintings = cities.map(([, , id]) => ({
   view: art("view-" + id), medal: art("medal-" + id), mirror: art("view-" + id)
 }));
-export const cityAssets = [...new Set([...Object.values(decor).map(art), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.flatMap(p => Object.values(p))])];
 
-export function LobbyInterior({ city, items = {}, tableHue = 0 }: {
-  city: number; items?: Partial<Record<Decor, string>>; tableHue?: number;
-}) {
-  const part = (name: Decor) => <img className={"room-" + name} src={items[name] ?? art(decor[name])} alt=""
-    style={name === "table" ? { filter: "hue-rotate(" + tableHue + "deg)" } : undefined} />;
-  return <div className="room-layers" aria-hidden="true">
-    {part("room")}
-    <div className="room-window"><img src={paintings[city]!.view} alt="" /></div>
-    {part("kitchen")}{part("host")}{part("stool")}{part("curtain")}{part("lamp")}
-    {part("cushion")}{part("table")}{part("flowers")}{part("tea")}
-    <svg className="room-steam" viewBox="0 0 100 160">
-      {[30,50,70].map(x => <path key={x} d={`M${x} 160 q-22 -32 0 -62 t0 -64`} />)}
-    </svg>
-  </div>;
+export function LobbyInterior({ city }: { city: number }) {
+  const uid = useId().replace(/:/g, "");
+  return <>{[false, true].map(phone => {
+    const id = uid + (phone ? "tall" : "regular");
+    const height = phone ? 1000 : 800;
+    const offset = phone ? 156 : 0;
+    return <svg key={id} className={phone ? "lobby-interior tall" : "lobby-interior regular"}
+      viewBox={`0 0 450 ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <image href={art(phone ? "lobby-phone" : "lobby")} width="450" height={height} preserveAspectRatio="none"/>
+      <g transform={`translate(0 ${offset})`}>
+        {city !== 0 && <>
+          <defs><clipPath id={id}>
+            <path d="M288 279V130L359 99V278Z M370 94L419 72V277H370Z M430 68L450 60V276H431Z
+              M292 117Q310 52 358 10V87Z M370 82V2Q394 -16 418 -23V61Z M430 55V-27L450 -32V46Z"/>
+          </clipPath></defs>
+          <image href={paintings[city]!.view} x="284" y="-33" width="170" height="313"
+            preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>
+        </>}
+        <g className="room-steam">
+          {[78,90,101].map(x => <path key={x} d={`M${x} 376 q14 -16 0 -32 t2 -36`}/>)}
+        </g>
+      </g>
+    </svg>;
+  })}</>;
 }
 
 // Coordinates follow the two 887 x 1774 reference plates. Foreground hands, window rails
