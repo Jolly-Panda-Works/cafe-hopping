@@ -98,9 +98,12 @@ jobs:
             test "$(git rev-list -n 1 "$tag")" = "$GITHUB_SHA"
             test "$(git for-each-ref --format='%(contents:subject)' "refs/tags/$tag")" = "android-build-run:$GITHUB_RUN_ID"
           else
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              tag -a "$tag" "$GITHUB_SHA" -m "android-build-run:$GITHUB_RUN_ID"
-            git push origin "refs/tags/$tag"
+            tag_sha=$(gh api --method POST "repos/$GITHUB_REPOSITORY/git/tags" \
+              -f tag="$tag" -f message="android-build-run:$GITHUB_RUN_ID" \
+              -f object="$GITHUB_SHA" -f type=commit --jq .sha)
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/$tag" -f sha="$tag_sha" --silent
+            git fetch origin "refs/tags/$tag:refs/tags/$tag"
           fi
           if ! gh release view "$tag" --json isDraft > /dev/null 2>&1; then
             gh release create "$tag" --verify-tag --draft --title "Café Hopping $tag" --generate-notes
