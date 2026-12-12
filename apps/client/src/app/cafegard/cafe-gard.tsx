@@ -174,6 +174,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       getTubeArt().decode(),
       ...glassSets.map(([set]) => getTestGlass(set).decode()),
       document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
+      document.fonts.load('400 24px "Mikhak"', "Cafe 0123456789 ۰۱۲۳۴۵۶۷۸۹"),
       ...[party, ...Object.values(sounds).map(file => `${audio}/${file}`)]
         .map(async path => {
           const blob = await preloadAudio(path, downloads.signal);

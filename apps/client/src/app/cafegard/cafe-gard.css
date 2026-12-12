@@ -1,3 +1,12 @@
+@font-face {
+  font-family: "Mikhak";
+  src: url("/fonts/Mikhak-VF.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-024F, U+0660-066C, U+06F0-06F9, U+2000-206F;
+}
+
 html:has(.cafe-shell), body:has(.cafe-shell) {
   overflow: clip;
   overscroll-behavior: none;
@@ -12,6 +21,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   color: #fff3d4;
 }
 .cafe-shell {
+  font-family: "Mikhak", var(--font-app);
   position: relative;
   isolation: isolate;
   width: min(100cqw, 56.25cqh);
