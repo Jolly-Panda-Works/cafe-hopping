@@ -151,7 +151,11 @@ function goldenGlass(set: GlassSet, image: HTMLImageElement) {
     }
   }
   outline.closePath();
-  ctx.clearRect(0, 0, w, h);
+  // Leave room outside the silhouette for the full gold stroke.
+  const pad = Math.ceil(w * .04);
+  canvas.width = w + pad * 2;
+  canvas.height = h + pad * 2;
+  ctx.translate(pad, pad);
   ctx.drawImage(clear, 0, 0);
   ctx.globalCompositeOperation = "source-in";
   ctx.fillStyle = "#ffda79";
@@ -160,8 +164,6 @@ function goldenGlass(set: GlassSet, image: HTMLImageElement) {
   ctx.lineJoin = "round";
   ctx.fillStyle = "#ffa80019";
   ctx.fill(outline);
-  ctx.shadowColor = "#ff9200";
-  ctx.shadowBlur = w * .045;
   ctx.lineWidth = w * .046;
   ctx.strokeStyle = "#ffae25";
   ctx.stroke(outline);
@@ -197,15 +199,20 @@ export function paintTestGlass(ctx: CanvasRenderingContext2D, size: { width: num
   paintGlassLiquid(ctx, radius, h + radius * Math.abs(slope), fill, tilt, amount => surface(amount, slope), wall, geometry.depth / 2);
   ctx.restore();
   // Match the projected ellipses to the viewing angle without stretching the entire glass.
-  const texture = extra ? goldenGlass(set, art) : clearGlass(set, art);
+  const clear = clearGlass(set, art);
+  const texture = extra ? goldenGlass(set, art) : clear;
   const { src, dst } = geometry;
+  const pad = (texture.width - clear.width) / 2;
+  const bleed = pad * w / clear.width;
   for (let i = 0; i < 3; i++) {
-    ctx.drawImage(texture, 0, src[i]! * texture.height, texture.width,
-      (src[i+1]! - src[i]!) * texture.height, x - w / 2, top + dst[i]!,
-      w, dst[i+1]! - dst[i]!);
+    const above = i === 0 ? pad : 0;
+    const below = i === 2 ? pad : 0;
+    const band = (src[i+1]! - src[i]!) * clear.height;
+    const ratio = (dst[i+1]! - dst[i]!) / band;
+    ctx.drawImage(texture, 0, pad + src[i]! * clear.height - above, texture.width,
+      band + above + below, x - w / 2 - bleed, top + dst[i]! - above * ratio,
+      w + 2 * bleed, (band + above + below) * ratio);
   }
-
-  // Window reflections follow the curved walls, leaving the center clear.
   ctx.save();
   ctx.translate(x, top);
   const windowLight = ctx.createLinearGradient(0, mouth, 0, base);

@@ -27,12 +27,15 @@ export function Glass({
     function paint(now: number) {
       const width = canvas!.clientWidth;
       const height = canvas!.clientHeight;
+      const margin = extra ? width * .09 : 0;
       const scale = window.devicePixelRatio || 1;
-      const pixelWidth = Math.round(width * scale);
-      const pixelHeight = Math.round(height * scale);
+      if (extra) canvas!.style.scale = `${1 + 2 * margin / width} ${1 + 2 * margin / height}`;
+      const pixelWidth = Math.round((width + 2 * margin) * scale);
+      const pixelHeight = Math.round((height + 2 * margin) * scale);
       if (canvas!.width !== pixelWidth) canvas!.width = pixelWidth;
       if (canvas!.height !== pixelHeight) canvas!.height = pixelHeight;
-      context!.setTransform(scale, 0, 0, scale, 0, 0);
+      context!.setTransform(scale, 0, 0, scale, margin * scale, margin * scale);
+      if (extra) context!.clearRect(-margin, -margin, width + 2 * margin, height + 2 * margin);
 
       const progress = duration ? Math.min(1, (now - start) / duration) : 1;
       const eased = 1 - (1 - progress) ** 2;
@@ -82,10 +85,9 @@ export type Pour = {
 type Props = {
   glassSet?: GlassSet;
   move: Pour;
-  transferred: boolean;
   reducedMotion: boolean;
   onTransfer: () => void;
-  onFinish: () => void;
+  onFinish: (move: Pour) => void;
 };
 
 export function PourAnimation({ move, reducedMotion, onTransfer, onFinish, glassSet = "classic" }: Props) {
@@ -102,7 +104,7 @@ export function PourAnimation({ move, reducedMotion, onTransfer, onFinish, glass
     const to = before[move.destination]!;
     let frame = 0;
     if (reducedMotion || !getTestGlass(glassSet).naturalWidth) {
-      frame = requestAnimationFrame(() => { onTransfer(); onFinish(); });
+      frame = requestAnimationFrame(() => { onTransfer(); onFinish(move); });
       return () => cancelAnimationFrame(frame);
     }
     function prepare(canvas: HTMLCanvasElement, box: Pour["origin"]) {
@@ -156,7 +158,7 @@ export function PourAnimation({ move, reducedMotion, onTransfer, onFinish, glass
       jet.style.height = `${distance * (head ** 2 - tail ** 2)}px`;
       jet.style.width = `${g.w * .085 * Math.min(1, head * 3, (1 - tail) * 3)}px`;
       jet.style.opacity = head > tail ? "1" : "0";
-      if (back >= lift) onFinish();
+      if (back >= lift) onFinish(move);
       else frame = requestAnimationFrame(tick);
     }
     tick(start);

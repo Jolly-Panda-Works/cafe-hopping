@@ -96,14 +96,15 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [attempt, setAttempt] = useState(0);
   const [tubes, setTubes] = useState(initialBoard);
   const [selected, setSelected] = useState<number | null>(null);
-  const [move, setMove] = useState<Pour | null>(null);
-  const [transferred, setTransferred] = useState(false);
+  const [pours, setPours] = useState<Pour[]>([]);
+  // Keep the latest logical board even when animations land out of order.
+  const batch = useRef({ active: new Set<Pour>(), board: initialBoard, count: 0 });
   const [invalid, setInvalid] = useState<{ index: number; count: number } | null>(null);
   const [message, setMessage] = useState(copy.guide);
-  const [moves, setMoves] = useState(0);
   const [addedGlass, setAddedGlass] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [storeOrigin, setStoreOrigin] = useState<Screen>("lobby");
   const [coinShop, setCoinShop] = useState(false);
   const [reward, setReward] = useState(0);
   const [today, setToday] = useState(dayKey);
@@ -184,7 +185,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
-      ...cityAssets, ...packs.map((_, i) => coinArt(i)),
+      sceneArt("wallet"), sceneArt("coin-panel"), sceneArt("coin-banner"), ...cityAssets, ...packs.map((_, i) => coinArt(i)),
     ];
     let active = true;
     setLoaded(0);
@@ -286,14 +287,13 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setLevel(next);
       setTubes(next === 1 ? initialBoard : boardForStage(next));
       setSelected(null);
-      setMove(null);
-      setTransferred(false);
+      batch.current = { active: new Set(), board: initialBoard, count: 0 };
+      setPours([]);
       setInvalid(null);
       setAttempt(value => value + 1);
       setBoardMotion("enter");
       setAddedGlass(false);
       setMessage(copy.guide);
-      setMoves(0);
       setDialog(null);
       setScreen("play");
     });
@@ -302,20 +302,16 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }
 
   const transfer = useCallback(() => {
-    setTransferred(true);
     sound("pour");
   }, [sound]);
 
-  const finish = useCallback(() => {
-    if (!move) return;
-    const next = move.after;
-    const count = moves + 1;
-    setTubes(next);
-    setMoves(count);
-    setMove(null);
-    setTransferred(false);
+  const finish = useCallback((move: Pour) => {
+    const { active, board: next, count } = batch.current;
+    if (!active.delete(move)) return;
+    setPours([...active]);
     const filled = isSortedTube(next[move.destination]!);
     sound(filled ? "filled" : "land");
+    if (active.size) return;
     if (isWon(next)) {
       const colors = next.filter(tube => tube.length).length;
       const stars = count <= colors + 2 ? 3 : count <= colors * 3 ? 2 : 1;
@@ -329,7 +325,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     } else {
       setMessage(filled ? copy.glassComplete : copy.guide);
     }
-  }, [changeScene, copy, level, move, moves, progress.stars, sound]);
+  }, [changeScene, copy, level, progress.stars, sound]);
 
   function reject(index: number, hint: string) {
     if (progress.vibration) navigator.vibrate?.(35);
@@ -339,7 +335,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }
 
   function choose(index: number) {
-    if (move || dialog || boardMotion || screen !== "play") return;
+    if (busy || occupied(index) || dialog || boardMotion || screen !== "play") return;
     if (index === selected) {
       setSelected(null);
       setInvalid(null);
@@ -368,11 +364,16 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       const { x, y, width, height } = element.getBoundingClientRect();
       return { x: x - bounds.x, y: y - bounds.y, width, height };
     };
-    setMove({
+    const move: Pour = {
       source: selected, destination: index, amount: next[index]!.length - tube.length,
       color: tubes[selected]!.at(-1)!, before: tubes, after: next,
       origin: localRect(source), target: localRect(target),
-    });
+    };
+    batch.current.active.add(move);
+    batch.current.board = next;
+    batch.current.count++;
+    setTubes(next);
+    setPours([...batch.current.active]);
     setInvalid(null);
     setSelected(null);
     setMessage(copy.pouring);
@@ -386,7 +387,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }
 
   function openHelp() {
-    if (move || boardMotion || addedGlass) return;
+    if (pours.length || boardMotion || addedGlass) return;
     setNotice("");
     setDialog("help");
   }
@@ -423,11 +424,14 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     }, method === "video" ? ui.adFailed : ui.purchaseFailed);
   }
 
-  function openStore() {
-    if (screen === "store") return;
+  function openStore(showCoins = false) {
+    setToday(dayKey());
+    setNotice("");
+    if (screen === "store") { setCoinShop(true); return; }
+    setStoreOrigin(screen);
     changeScene(() => {
       setNotice("");
-      setCoinShop(false);
+      setCoinShop(showCoins);
       setOffers([]);
       setOffer(null);
       setPreviewSet(activeGlassSet);
@@ -490,10 +494,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     setProgress(state => ({ ...state, muted: !state.muted }));
   }
 
-  const shownTubes = move && transferred ? move.after : tubes;
+  const shownTubes = tubes;
+  const occupied = (index: number) => pours.find(p => p.source === index || p.destination === index);
   const visibleCity = progress.arrivedCity;
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
-  const lockedControls = busy || !!move || !!boardMotion;
+  const lockedControls = busy || pours.length > 0 || !!boardMotion;
   const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
   const finishedGlasses = screen === "win" ? tubes.filter(isSortedTube) : [];
   const previewIndex = glassSets.findIndex(([set]) => set === previewSet);
@@ -536,7 +541,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
             <LobbyInterior city={visibleCity} />
-            <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop" aria-label={ui.store} onClick={openStore} />
+            <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()} />
             <section className="cafe-order-ticket"
               style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
               <div><h2>{city(visibleCity)}</h2><p>{ui.level(n(playStage))}</p></div>
@@ -573,7 +578,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             style={{ "--entry-duration": `${entryDuration}ms`, "--exit-duration": `${exitDuration}ms` } as CSSProperties}>
             <div className="cafe-counter-scene" aria-hidden="true" />
             <header className="cafe-hud">
-              <DecorButton tone="teal" icon="home" className="icon-control" onClick={leaveGame} disabled={lockedControls} aria-label={ui.home} />
               <div className="cafe-stage"><strong>{ui.level(n(level))}</strong></div>
               <DecorButton tone="teal" icon="gear" className="icon-control"
                 onClick={() => setDialog("settings")} disabled={lockedControls} aria-label={ui.settings} />
@@ -587,15 +591,15 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                     {shownTubes.slice(row === 0 ? 0 : split, row === 0 ? split : undefined).map((tube, offset) => {
                       const index = row * split + offset;
                       const filled = isSortedTube(tube);
-                      const changed = transferred && move?.destination === index;
+                      const move = occupied(index);
                       return (
                         <button key={index} type="button" data-glass={index}
                           className={`cafe-cup${selected === index ? " is-selected" : ""}${filled ? " is-filled" : ""}${(move?.source === index || move?.destination === index) ? " is-in-flight" : ""}${move?.destination === index ? " is-destination" : ""}`}
                           aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), [...tube].reverse().map(layer => copy.colors[layer]).join(copy.separator) || copy.empty].join(copy.separator)}
-                          aria-pressed={selected === index} disabled={lockedControls || filled} onClick={() => choose(index)}>
+                          aria-pressed={selected === index} disabled={busy || !!boardMotion || !!move || filled} onClick={() => choose(index)}>
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
-                            <Glass layers={tube} added={changed ? move.amount : 0} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
+                            <Glass layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
                             {filled && move?.destination !== index && <Fruit color={tube[0]!} set={activeGlassSet} />}
                           </span>
                         </button>
@@ -622,17 +626,16 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                 {glassSets.map(([set, name]) => <option key={set} value={set}>{name}</option>)}
               </select>
             </label>}
-            {move && <PourAnimation move={move} transferred={transferred} reducedMotion={reducedMotion} onTransfer={transfer} onFinish={finish} glassSet={activeGlassSet} />}
+            {pours.map(move => <PourAnimation key={move.source} move={move} reducedMotion={reducedMotion} onTransfer={transfer} onFinish={finish} glassSet={activeGlassSet} />)}
           </div>
         )}
         {screen === "store" && (
           <div className="cafe-entry cafe-store">
-            <DecorButton tone="teal" icon="home" className="icon-control cafe-store-home" aria-label={ui.home} onClick={leaveGame} />
-            <button type="button" className="wallet" disabled={busy}
-              aria-label={coins(progress.coins) + (coinShop ? (fa ? "، لیوان‌ها" : ", glasses") : (fa ? "، خرید سکه" : ", buy coins"))}
-              onClick={() => { setToday(dayKey()); setNotice(""); setCoinShop(!coinShop); }}>
-              <img src={coinArt(0)} alt="" />{n(progress.coins)}<span>{coinShop ? (fa ? "لیوان‌ها" : "Glasses") : "+"}</span>
-            </button>
+            <DecorButton tone="teal" icon="home" className="icon-control cafe-store-home" disabled={busy}
+              aria-label={storeOrigin === "lobby" ? ui.home : ui.back}
+              onClick={() => changeScene(() => { setCoinShop(false); setScreen(storeOrigin); })} />
+            {coinShop && <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop coin-switch"
+              aria-label={fa ? "لیوان‌ها" : "Glasses"} disabled={busy} onClick={() => { setNotice(""); setCoinShop(false); }} />}
             {coinShop ? <section className="coin-shop">
               <h2>{fa ? "فروشگاه سکه" : "Coin shop"}</h2>
               <div className="coin-packs">{packs.map((amount,i) => {
@@ -645,7 +648,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                 }}>
                   <img src={coinArt(i)} alt="" />
                   <b>{coins(amount)}</b>
-                  <span>{pack?.formattedPrice ?? (fa ? "خرید" : "Buy")}</span>
+                  <span className={pack ? "pack-price" : undefined}>{pack?.formattedPrice ?? (fa ? "خرید" : "Buy")}</span>
                 </button>;
               })}</div>
               <button type="button" className="coin-video" onClick={watchAd} disabled={busy || !remainingAds(progress,today)}>
@@ -788,6 +791,12 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </Modal>
         )}
         </div>
+        {screen !== "intro" && screen !== "loading" && (
+          <button type="button" className="wallet" disabled={lockedControls || !!dialog || (screen === "store" && coinShop)}
+            aria-label={coins(progress.coins) + (fa ? "، خرید سکه" : ", buy coins")} onClick={() => openStore(true)}>
+            <bdi dir="ltr" style={{ fontSize: Math.min(5, 29 / n(progress.coins).length) + "cqw" }}>{n(progress.coins)}</bdi>
+          </button>
+        )}
         <div ref={sceneOverlay} className="cafe-transition-overlay" aria-hidden="true" />
         <svg className="cafe-transition-filters" aria-hidden="true">
           <filter id={whipFilter} x="-12%" y="-6%" width="124%" height="112%" colorInterpolationFilters="sRGB">

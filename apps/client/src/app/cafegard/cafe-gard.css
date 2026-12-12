@@ -532,7 +532,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border-radius: .65rem;
 }
 .cafe-glass-test select { min-width: 0; color: #133d43; background: #fff0c6; border-radius: .3rem; padding: .35rem; }
-.cafe-cup.cafe-extra-slot .cafe-glass { filter: drop-shadow(0 0 .18rem #ffa600ac); }
+.cafe-cup.cafe-extra-slot .cafe-glass { filter: drop-shadow(0 0 .28cqw #ffb000) drop-shadow(0 0 1cqw #ff9200cc); }
 .cafe-extra-slot:active .cafe-glass { transform: scale(.96); }
 .cafe-glass { display: block; width: var(--glass-width, 100%); height: var(--glass-height, 100%); filter: drop-shadow(0 .22rem .2rem #160d0a8c); transition: filter .18s, transform .18s; }
 .cafe-cup .cafe-glass { position: relative; filter: none; }
