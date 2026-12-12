@@ -182,7 +182,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     ];
     let count = 0;
     const min = new Promise(resolve => window.setTimeout(resolve, 950));
-    let finishTimer: ReturnType<typeof window.setTimeout> | undefined;
+    let finishTimer: number | undefined;
     void Promise.all([
       Promise.all(jobs.map(async job => {
         await job;
