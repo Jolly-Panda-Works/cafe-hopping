@@ -6,7 +6,7 @@ const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
 const paintings = cities.map(([, , id]) => ({
   view: art("view-" + id), medal: art("medal-" + id), mirror: art("view-" + id)
 }));
-export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.flatMap(p => Object.values(p))])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
@@ -38,35 +38,112 @@ function RainAudio({ muted }: { muted: boolean }) {
   return <audio ref={player} loop preload="none" src="/assets/cafegard/scenes/window-rain.mp3" />;
 }
 
-// 8 columns, 10 rows. The last two rows lower the cup directly from the smile.
-const sequence: Keyframe[] = [];
-function playFrames(from: number, to: number) {
-  const step = Math.sign(to - from);
-  for (let frame = from; frame !== to; frame += step) {
-    const x = (frame % 8) * 88;
-    const y = Math.floor(frame / 8) * 88;
-    sequence.push({ transform: `translate(-${x}px, -${y}px)`, easing: "steps(1, end)" });
-  }
-}
-playFrames(0, 9);
-playFrames(9, 0);
-playFrames(0, 46);
-playFrames(45, 64);
-playFrames(63, 80);
-playFrames(27, -1);
+// Both sheets have eight columns. The second sheet starts below the 12 action rows.
+const cell = 88;
+const coffee = 96;
+const fps = 24;
+const random = (min: number, max: number) => min + Math.random() * (max - min);
+const range = (start: number, end: number) =>
+  Array.from({ length: Math.abs(end - start) + 1 }, (_, i) => start + i * Math.sign(end - start));
+const hold = (frame: number, count: number) => Array<number>(count).fill(frame);
+const tasks = {
+  greet: () => [...range(0, 28), ...range(27, 21), ...range(22, 28), ...range(27, 0)],
+  pour: () => [...range(64, 92), ...hold(92, 12), ...range(91, 64)],
+  taste: () => [...range(coffee, coffee + 45), ...hold(coffee + 45, 9),
+    ...range(coffee + 46, coffee + 79), ...range(coffee + 27, coffee)],
+  stir: () => [...range(coffee, coffee + 12), ...range(coffee + 11, coffee),
+    ...range(coffee + 1, coffee + 15), ...range(coffee + 14, coffee)],
+  glance: () => [...range(0, 12), ...hold(12, 8), ...range(11, 0)],
+};
 
 function Barista({ reduced }: { reduced: boolean }) {
-  const sprite = useRef<SVGImageElement>(null);
+  const actor = useRef<SVGGElement>(null);
+  const sheet = useRef<SVGGElement>(null);
   useEffect(() => {
-    if (reduced || !sprite.current?.animate) return;
-    const animation = sprite.current.animate(sequence, {
-      id: "brew-coffee", duration: (sequence.length - 1) * 1000 / 24, iterations: Infinity,
-    });
-    return () => animation.cancel();
+    const body = actor.current;
+    const sprite = sheet.current;
+    if (reduced || !body?.animate || !sprite) return;
+
+    let x = 8;
+    let last: keyof typeof tasks | undefined;
+    let returning = false;
+    let movement: Animation;
+    let poses: Animation;
+
+    function visit() {
+      const positions: Keyframe[] = [];
+      const frames: Keyframe[] = [];
+      function frame(index: number, y = 0, facingLeft = false) {
+        const flip = facingLeft ? " translateX(88px) scaleX(-1)" : "";
+        positions.push({ transform: `translate(${x}px,${y}px)${flip}` });
+        frames.push({
+          transform: `translate(-${index % 8 * cell}px,-${Math.floor(index / 8) * cell}px)`,
+          easing: "steps(1,end)",
+        });
+      }
+      function walk(to: number, entering: boolean) {
+        const from = x;
+        const steps = Math.ceil(Math.abs(to - from) / 4);
+        for (let i = 0; i <= steps; i++) {
+          const phase = i / steps * Math.PI * 4;
+          x = from + (to - from) * i / steps;
+          frame(56 + Math.round(4 * Math.sin(phase)), 1.6 * Math.sin(phase * 2), entering);
+        }
+      }
+
+      if (returning) {
+        walk(random(7, 42), true);
+        // The mirrored walking pose faces the espresso machine on arrival.
+        for (const i of range(0, 6)) frame(0, 1.5 * Math.sin(i * Math.PI / 6));
+      }
+      returning = true;
+      const choices = Object.keys(tasks) as (keyof typeof tasks)[];
+      const count = Math.random() < .5 ? 2 : 3;
+      for (let j = 0; j < count; j++) {
+        const available = choices.filter(name => name !== last &&
+          !(last === "taste" && name === "stir") && !(last === "stir" && name === "taste"));
+        const task = available[Math.floor(Math.random() * available.length)]!;
+        choices.splice(choices.indexOf(task), 1);
+        last = task;
+        const action = tasks[task]();
+        const from = x;
+        const target = task === "pour" ? 41 : random(5, 34);
+        const pause = Math.round(random(8, 24));
+        for (let i = 0; i < pause; i++) frame(0, Math.sin(i / pause * Math.PI) * 2);
+        action.forEach((pose, i) => {
+          const t = Math.min(1, i / 20);
+          x = from + (target - from) * t * t * (3 - 2 * t);
+          frame(pose, Math.sin(i / action.length * Math.PI * 2) * 1.2);
+        });
+      }
+      for (const i of range(32, 55)) frame(i);
+      walk(-96, false);
+      for (let i = Math.round(random(32, 74)); i > 0; i--) frame(56);
+
+      const duration = (frames.length - 1) * 1000 / fps;
+      movement?.cancel();
+      poses?.cancel();
+      movement = body!.animate(positions, { duration, id: "barista-walk", fill: "both" });
+      poses = sprite!.animate(frames, { duration, id: "barista-actions", fill: "both" });
+      poses.onfinish = visit;
+    }
+    visit();
+    return () => {
+      poses.onfinish = null;
+      poses.cancel();
+      movement.cancel();
+    };
   }, [reduced]);
 
-  return <svg x="8" y="207" width="88" height="79" overflow="hidden">
-    <image ref={sprite} href={art("barista-poses")} width="704" height="880" />
+  return <svg x="0" y="202" width="144" height="84" overflow="hidden">
+    <g ref={actor} transform="translate(8 0)">
+      <svg y="5" width="88" height="82" overflow="hidden">
+        <g ref={sheet}>
+          <image href={art("barista-actions")} width="704" height="1056" />
+          <image href={art("barista-poses")} y="1056" width="704" height="880" />
+        </g>
+      </svg>
+    </g>
   </svg>;
 }
 
