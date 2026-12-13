@@ -32,10 +32,10 @@
   position:relative; width:min(73cqw,40cqh); aspect-ratio:640/146; padding:0; border:0;
   background:url("/assets/cafegard/scenes/warning-confirm.webp") center / contain no-repeat;
   color:#00393b; font-size:6cqw; margin-bottom:calc(3cqh + var(--cafe-bottom-safe));
-  cursor:pointer; animation:cafe-depart-reveal .38s .25s both;
+  cursor:pointer;
 }
 .cafe-journey .journey-cta:active { scale:.96; }
-[data-reduced-motion="true"] :is(.room-steam path,.journey-cta) { animation:none; }
+[data-reduced-motion="true"] .room-steam path { animation:none; }
 [data-reduced-motion="true"] .room-steam { opacity:.65; }
 
 .window-rain { fill:none; stroke:#d4f3ff; stroke-linecap:round; }

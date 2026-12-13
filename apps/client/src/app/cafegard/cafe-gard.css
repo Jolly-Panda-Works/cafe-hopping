@@ -284,9 +284,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   right: 5cqw;
 }
 .cafe-lobby-shop { --button-illustration: url("/assets/cafegard/scenes/nav-shop.webp"); }
-@keyframes cafe-depart-reveal {
-  from { opacity: 0; transform: translateY(1.25rem) scale(.9); }
-}
 @keyframes cafe-pin-drop {
   from { opacity: 0; transform: translateY(-2rem) scale(1.25); }
 }

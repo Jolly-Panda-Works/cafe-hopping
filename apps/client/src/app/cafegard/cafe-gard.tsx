@@ -15,6 +15,7 @@ import { WarningPopup, DecorButton, Icon, Modal, Title } from "./interface";
 import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgress, stagesPerCity, totalStages, unlockedStage } from "./journey";
 import { cafeMessages, cafeNumbers, type CafeLanguage } from "./messages";
 import { Glass, PourAnimation, type Pour } from "./pour-animation";
+import { openPanel, preparePanelMotion } from "./panel-motion";
 import { SceneTransitionManager } from "./scene-transition-manager";
 import { getTestGlass, glassSets, prepareGlassTextures, type GlassSet } from "./glass-test";
 import type { CafeOffer } from "./services";
@@ -276,6 +277,20 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     clip.onended = clip.onerror = release;
     void clip.play().catch(release);
   }, [progress.muted]);
+
+  useEffect(() => {
+    if (!reducedMotion) void preparePanelMotion();
+  }, [reducedMotion]);
+
+  useLayoutEffect(() => {
+    if (reducedMotion) return;
+    const elements = sceneLayer.current?.querySelectorAll(
+      ".game-header, .cafe-order-ticket, .cafe-lobby-shop, .result-body, .cafe-journey h1, .journey-cta, .cafe-loading-status"
+    );
+    const animations = Array.from(elements ?? [], (node, i) =>
+      openPanel(node, node.matches(".game-header, .result-body") ? .35 : .8, i * 35));
+    return () => animations.forEach(animation => animation?.cancel());
+  }, [screen, reducedMotion]);
 
   const changeScene = useCallback((commit: () => void) => {
     const manager = transitionManager.current;
