@@ -426,8 +426,15 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   gap: 1cqw;
 }
 .result-actions button:last-child img { width: min(23cqw, 11.5cqh); }
-.result-next:lang(en) { transform: scaleX(-1); }
-.result-actions button:has(.result-next):lang(en) { flex-direction: row-reverse; }
+.result-actions button.result-next {
+  direction: ltr; gap: 3cqw; width: 60cqw; height: min(16cqw, 8.5cqh);
+  background: url("/assets/cafegard/shop/controls/gold.webp") center / 100% 100% no-repeat;
+  color: #003434; text-shadow: 0 1px 0 #fff6ae;
+  border-radius: 999px; filter: drop-shadow(0 3px 3px #001516aa);
+}
+.result-next svg {
+  width: 1.18em; flex: none; filter: drop-shadow(0 1px 0 #fff1a1);
+}
 @container (aspect-ratio > 3/5) {
   .result-portrait { background: #0c2027; }
   .result-portrait img { object-fit: contain; }

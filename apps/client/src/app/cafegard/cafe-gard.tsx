@@ -196,7 +196,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const images = [
       ...["loading", "loading-plaque", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-shop",
-        "barista-win", "barista-loss", "result-next", "result-retry", "result-plus", "bundle"].map(sceneArt),
+        "barista-win", "barista-loss", "result-retry", "result-plus", "bundle"].map(sceneArt),
       ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
       ...["frame", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
@@ -774,9 +774,12 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   ? <button type="button" onClick={() => start()}>
                       <img src={sceneArt("result-retry")} alt="" />{ui.retry}
                     </button>
-                  : <button type="button" onClick={() => level < totalStages && !travelPending ? start(level + 1) : leaveGame()}>
-                      <img className="result-next" src={sceneArt("result-next")} alt="" />
-                      {travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}
+                  : <button type="button" className="result-next" onClick={() => level < totalStages && !travelPending ? start(level + 1) : leaveGame()}>
+                      <bdi>{travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
+                      <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+                        strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 16h21M17 6l10 10-10 10" />
+                      </svg>
                     </button>}
               </div>
             </div>
