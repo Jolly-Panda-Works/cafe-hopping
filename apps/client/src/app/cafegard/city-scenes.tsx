@@ -64,7 +64,7 @@ function Barista({ reduced }: { reduced: boolean }) {
     const sprite = sheet.current;
     if (reduced || !body?.animate || !sprite) return;
 
-    let x = 8;
+    let x = 2;
     let last: keyof typeof tasks | undefined;
     let returning = false;
     let movement: Animation;
@@ -92,7 +92,7 @@ function Barista({ reduced }: { reduced: boolean }) {
       }
 
       if (returning) {
-        walk(random(7, 42), true);
+        walk(random(-4, 7), true);
         // The mirrored walking pose faces the espresso machine on arrival.
         for (const i of range(0, 6)) frame(0, 1.5 * Math.sin(i * Math.PI / 6));
       }
@@ -107,7 +107,7 @@ function Barista({ reduced }: { reduced: boolean }) {
         last = task;
         const action = tasks[task]();
         const from = x;
-        const target = task === "pour" ? 41 : random(5, 34);
+        const target = task === "pour" ? 7 : random(-4, 7);
         const pause = Math.round(random(8, 24));
         for (let i = 0; i < pause; i++) frame(0, Math.sin(i / pause * Math.PI) * 2);
         action.forEach((pose, i) => {
@@ -136,7 +136,7 @@ function Barista({ reduced }: { reduced: boolean }) {
   }, [reduced]);
 
   return <svg x="0" y="202" width="144" height="84" overflow="hidden">
-    <g ref={actor} transform="translate(8 0)">
+    <g ref={actor} transform="translate(2 0)">
       <svg y="5" width="88" height="82" overflow="hidden">
         <g ref={sheet}>
           <image href={art("barista-actions")} width="704" height="1056" />
