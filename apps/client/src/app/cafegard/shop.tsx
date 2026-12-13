@@ -1,0 +1,112 @@
+import { useRef, useState } from "react";
+import { decor, tables, shopArt, type Cosmetic } from "./catalog";
+import { adReward, adLimit, glassPrices, packs, remainingAds } from "./economy";
+import type { ShopTab } from "./game-header";
+import { glassSets, type GlassSet } from "./glass-test";
+import { Icon } from "./interface";
+import type { Progress } from "./journey";
+import type { CafeOffer } from "./services";
+import "./shop.css";
+
+const glassNames = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", "Blue tile", "Rose", "Double wall", "Stemmed", "Hammered"];
+const coin = "/assets/cafegard/header/coin.webp";
+type Item = {
+  id: string; name: string; image: string; price: number; owned: boolean;
+  glass?: GlassSet; cosmetic?: Cosmetic; pack?: number; lock?: number;
+};
+
+type Props = {
+  tab: ShopTab; fa: boolean; progress: Progress; glass: GlassSet;
+  n: (value: number) => string; busy: boolean; notice: string; today: string;
+  offers: CafeOffer[]; onAd: () => void; clearNotice: () => void;
+  choose: (item: Item, pack?: CafeOffer) => void;
+};
+
+export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers, onAd, clearNotice, choose }: Props) {
+  const money = tab === "coins";
+  const active = tab === "tables" ? progress.equippedTable : tab === "decor" ? progress.equippedDecor : glass;
+  const items: Item[] = money ? packs.map(amount => ({
+    id: String(amount), name: n(amount) + (fa ? " سکه" : " coins"), price: amount, pack: amount,
+    image: shopArt("pack-" + amount), owned: false
+  })) : tab === "glasses" ? glassSets.map(([id, name], i) => ({
+    id, name: fa ? name : glassNames[i]!, price: glassPrices[id], image: shopArt("empty-" + id),
+    owned: progress.ownedGlassSets.includes(id), glass: id
+  })) : (tab === "tables" ? tables : decor).map((cosmetic: Cosmetic) => {
+    const [id, persian, english, price, level] = cosmetic;
+    return { id, name: fa ? persian : english, price, cosmetic,
+      image: id === "fruit" ? "/assets/cafegard/garnish/orange.webp" : shopArt(id),
+      owned: [...progress.ownedDecor, ...progress.ownedTables].includes(id),
+      lock: level && !progress.stars[level] ? level : undefined };
+  });
+  const [mine, setMine] = useState(false);
+  const [selection, select] = useState<string>(money ? String(packs[1]) : active);
+  const swipe = useRef(0);
+  const list = mine ? items.filter(x => x.owned) : items;
+  const selected = list.find(x => x.id === selection) ?? list[0]!;
+  const page = Math.floor(list.indexOf(selected) / 8);
+  const pages = Math.ceil(list.length / 8);
+  const pack = money ? offers.find(o => o.coinAmount === selected.pack) : undefined;
+  const equipped = !money && selected.id === active;
+  const left = remainingAds(progress, today);
+  function show(id: string) { clearNotice(); select(id); }
+  function turn(index: number) {
+    const next = list[index * 8];
+    if (next) show(next.id);
+  }
+  const status = (item: Item) => item.id === active ? (fa ? "فعال" : "Active")
+    : item.owned ? (fa ? "دارایی من" : "Owned")
+    : item.lock ? (fa ? "تکمیل مرحله " : "Finish level ") + n(item.lock)
+    : n(item.price) + (fa ? " سکه" : " coins");
+
+  return <section className="boutique" data-tab={tab} aria-label={fa ? "فروشگاه" : "Shop"}>
+    <div className="display-shelf">
+      {money ? <img className="pack-preview" alt="" src={selected.image} /> :
+        tab === "tables" ? <img alt="" className="table-sample" src={shopArt("table-" + selected.id)} /> :
+        <div className="sample-cup">
+          <img className="drink-art" alt="" src={shopArt("drink-" + (selected.glass ?? glass))} />
+          {tab === "decor" && <img className="sample-decor" data-id={selected.id} src={selected.image} alt="" />}
+        </div>}
+    </div>
+    <h2 aria-live="polite">{selected.name}</h2>
+    <button className="shop-action" disabled={busy || equipped || !!selected.lock}
+      onClick={() => choose(selected, pack)}>
+      {equipped ? <><Icon name="tick" />{status(selected)}</> :
+        selected.lock ? <><Icon name="lock" />{status(selected)}</> :
+        selected.owned ? (fa ? "انتخاب" : "Equip") :
+        money ? pack?.formattedPrice ?? (fa ? "خرید" : "Buy") :
+        <>{fa ? "خرید" : "Buy"} {n(selected.price)} <img src={coin} alt="" /></>}
+    </button>
+    <div className="shop-filter">
+      {money ? <span role="status">{notice}</span> : [false,true].map(value =>
+        <button key={String(value)} aria-pressed={mine === value}
+          onClick={() => { setMine(value); show(selected.owned ? selected.id : active); }}>
+          {value ? (fa ? "دارایی‌های من" : "My items") : (fa ? "همه" : "All")}
+        </button>)}
+    </div>
+    <div className="shop-grid" dir="ltr"
+      onTouchStart={e => { swipe.current = e.touches[0]!.clientX; }}
+      onTouchEnd={e => {
+        const dx = swipe.current - e.changedTouches[0]!.clientX;
+        if (Math.abs(dx) > 40) {
+          if (e.cancelable) e.preventDefault();
+          turn(page + Math.sign(dx));
+        }
+      }}>
+      {list.slice(page*8, page*8+8).map(item =>
+        <button key={item.id} aria-pressed={item === selected} disabled={busy}
+          aria-label={money ? item.name : item.name + ", " + status(item)} onClick={() => show(item.id)}>
+          <img className="shop-thumb" src={item.image} alt="" />
+          {item.owned ? <span className="shop-check" data-active={item.id === active}><Icon name="tick" /></span> :
+            <span className="shop-price">{item.lock ? <Icon name="lock" /> : <>{n(item.price)}<img src={coin} alt="" /></>}</span>}
+        </button>)}
+    </div>
+    {money ? <button className="shop-ad" disabled={busy || !left} onClick={onAd}>
+      <span className="ad-play"><Icon name="play" /></span>{fa ? "تماشای ویدیو" : "Watch video"}
+      <bdi>{n(adReward)} {fa ? "سکه" : "coins"} <img src={coin} alt="" /></bdi>
+      <small>{fa ? "باقی‌مانده" : "Left"} <bdi dir="ltr">{n(left)}/{n(adLimit)}</bdi></small>
+    </button> : pages > 1 && <div className="shop-pages" dir="ltr">
+      {Array.from({ length: pages }, (_, i) =>
+        <button key={i} aria-label={(fa ? "صفحه " : "Page ") + n(i+1)} aria-pressed={page === i} onClick={() => turn(i)} />)}
+    </div>}
+  </section>;
+}

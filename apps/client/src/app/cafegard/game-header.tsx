@@ -5,6 +5,7 @@ export const headerImages = ["settings", "back", "coin", "plus"].map(name => art
 const tabs = [
   ["glasses", "لیوان‌ها", "Glasses"],
   ["decor", "تزئینات", "Decor"],
+  ["tables", "میزها", "Tables"],
   ["coins", "سکه‌ها", "Coins"],
 ] as const;
 export type ShopTab = typeof tabs[number][0];

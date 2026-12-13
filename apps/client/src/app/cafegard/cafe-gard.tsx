@@ -20,16 +20,16 @@ import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
 
-import { packs, adLimit, adReward, dayKey, remainingAds, creditAd, winStage, stageReward, equipSet, glassPrices } from "./economy";
+import { packs, adReward, dayKey, remainingAds, creditAd, winStage, stageReward, equipSet, equipCosmetic, glassPrices } from "./economy";
 import "./coins.css";
+import { Shop } from "./shop";
+import { shopArt, type Cosmetic } from "./catalog";
 import { GameHeader, headerImages, type ShopTab } from "./game-header";
 
 const art = "/assets/cafegard";
 const sceneArt = (name: string) => `${art}/scenes/${name}.webp`;
 const settingsArt = (name: string) => `${art}/scenes/settings-${name}.png`;
 const extraGlassCost = 50;
-const coinArt = (index: number) => sceneArt("coins-" + (index + 1));
-const glassNamesEn = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", "Blue tile", "Rose", "Double wall", "Stemmed", "Hammered"] as const;
 const sampleDrink: Color[] = Array(capacity).fill("apple");
 const emptyDrink: Color[] = [];
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
@@ -107,7 +107,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [notice, setNotice] = useState("");
   const [storeOrigin, setStoreOrigin] = useState<Screen>("lobby");
   const [shopTab, setShopTab] = useState<ShopTab>("glasses");
-  const [fruitPreview, setFruitPreview] = useState<Color>("apple");
   const coinShop = shopTab === "coins";
   const [reward, setReward] = useState(0);
   const [today, setToday] = useState(dayKey);
@@ -120,8 +119,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     return () => window.clearInterval(timer);
   }, [coinShop, screen]);
   const [offers, setOffers] = useState<CafeOffer[]>([]);
-  const [offer, setOffer] = useState<CafeOffer | null>(null);
-  const [previewSet, setPreviewSet] = useState<GlassSet>("classic");
+  const [offer, setOffer] = useState<(CafeOffer & { cosmetic?: Cosmetic }) | null>(null);
 
   const playArea = useRef<HTMLDivElement>(null);
   const sceneLayer = useRef<HTMLDivElement>(null);
@@ -186,7 +184,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
-      ...headerImages, sceneArt("wallet"), sceneArt("coin-panel"), sceneArt("coin-banner"), ...cityAssets, ...packs.map((_, i) => coinArt(i)),
+      ...headerImages, sceneArt("wallet"), shopArt("cafe"), ...cityAssets,
     ];
     let active = true;
     setLoaded(0);
@@ -435,7 +433,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setShopTab(showCoins ? "coins" : "glasses");
       setOffers([]);
       setOffer(null);
-      setPreviewSet(activeGlassSet);
       setDialog(null);
       setScreen("store");
       loadPrices();
@@ -453,6 +450,13 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
 
   function buy() {
     if (!offer) return;
+    if (offer.cosmetic) {
+      const item = offer.cosmetic;
+      if (progress.coins < item[3]) { setNotice(insufficient); return; }
+      setProgress(state => equipCosmetic(state, item));
+      setDialog(null);
+      return;
+    }
     if (offer.glassSet) {
       const set = offer.glassSet;
       if (progress.coins < glassPrices[set]) { setNotice(insufficient); return; }
@@ -501,11 +505,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const lockedControls = busy || pours.length > 0 || !!boardMotion;
   const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
-  const previewIndex = glassSets.findIndex(([set]) => set === previewSet);
-  const previewName = language === "fa" ? glassSets[previewIndex]![1] : glassNamesEn[previewIndex]!;
-  const prize = reward > 0 && <div role="status" className="coin-prize"><img src={coinArt(0)} alt="" />+{coins(reward)}</div>;
-  const owned = progress.ownedGlassSets.includes(previewSet);
-  const equipped = owned && activeGlassSet === previewSet;
+  const prize = reward > 0 && <div role="status" className="coin-prize"><img src={shopArt("pack-500")} alt="" />+{coins(reward)}</div>;
   const canDismissHelp = busy ? undefined : () => setDialog(null);
 
   return (
@@ -592,7 +592,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           <div className="cafe-play" ref={playArea}
             data-motion={boardMotion ?? undefined}
             style={{ "--entry-duration": `${entryDuration}ms`, "--exit-duration": `${exitDuration}ms` } as CSSProperties}>
-            <div className="cafe-counter-scene" aria-hidden="true" />
+            <div className="cafe-counter-scene" data-table={progress.equippedTable} aria-hidden="true"
+              style={{ "--table-art": "url(" + shopArt(progress.equippedTable) + ")" } as CSSProperties} />
             <div key={attempt} className="cafe-board" role="group" aria-label={copy.board}
               style={{ "--columns": columns } as CSSProperties}>
               {[0, 1].map(row => {
@@ -611,7 +612,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
                             <Glass layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
-                            {filled && move?.destination !== index && <Fruit color={tube[0]!} set={activeGlassSet} />}
+                            {filled && move?.destination !== index && (progress.equippedDecor === "fruit"
+                              ? <Fruit color={tube[0]!} set={activeGlassSet} />
+                              : <img alt="" className="cup-decor" src={shopArt(progress.equippedDecor)} />)}
                           </span>
                         </button>
                       );
@@ -641,88 +644,33 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </div>
         )}
         {screen === "store" && (
-          <div className="cafe-entry cafe-store">
-            {coinShop ? <section className="coin-shop">
-              <h2>{fa ? "فروشگاه سکه" : "Coin shop"}</h2>
-              <div className="coin-packs">{packs.map((amount,i) => {
-                const pack = offers.find(o => o.coinAmount === amount);
-                return <button type="button" key={amount} disabled={busy} onClick={() => {
-                  setNotice("");
-                  if (!pack) { setDialog("warning"); return; }
-                  setOffer({ ...pack, glassSet:undefined, title:coins(amount), items:coins(amount) });
-                  setDialog("purchase");
-                }}>
-                  <img src={coinArt(i)} alt="" />
-                  <b>{coins(amount)}</b>
-                  <span className={pack ? "pack-price" : undefined}>{pack?.formattedPrice ?? (fa ? "خرید" : "Buy")}</span>
-                </button>;
-              })}</div>
-              <button type="button" className="coin-video" onClick={watchAd} disabled={busy || !remainingAds(progress,today)}>
-                <img src="/assets/cafegard/scenes/extra-glass-video.png" alt="" />
-                <span>{fa ? "تماشای تبلیغ" : "Watch ad"} · {coins(adReward)}
-                  <small>{fa ? "باقی‌مانده امروز" : "Left today"} {n(remainingAds(progress,today))} / {n(adLimit)}</small>
-                </span>
-              </button>
-              <div role="status">{busy ? ui.waiting : notice}</div>
-            </section> : shopTab === "decor" ? <>
-              <div className="shop-preview">
-                <div className="cafe-drink">
-                  <Glass layers={Array(capacity).fill(fruitPreview)} glassSet={activeGlassSet} reducedMotion />
-                  <Fruit color={fruitPreview} set={activeGlassSet} />
-                </div>
-              </div>
-              <h2 className="shop-name">{fa ? "مجموعهٔ میوه‌ها" : "Fruit set"}</h2>
-              <p className="fruit-caption">{fa ? "فعال · میوه با رنگ نوشیدنی تغییر می‌کند" : "Active · Fruit matches the drink color"}</p>
-              <section className="shop-gallery fruit-gallery" aria-label={fa ? "پیش‌نمایش" : "Preview"}>
-                {garnishColors.map(color => (
-                  <button type="button" key={color} aria-pressed={fruitPreview === color}
-                    aria-label={copy.colors[color]} onClick={() => setFruitPreview(color)}>
-                    <img alt="" src={garnish(color)} />
-                  </button>
-                ))}
-              </section>
-            </> : <>
-            <div className="shop-preview">
-              <div className="cafe-drink" key={previewSet}>
-                <Glass layers={sampleDrink} glassSet={previewSet} reducedMotion />
-                <Fruit color="apple" set={previewSet} />
-              </div>
-            </div>
-            <h2 className="shop-name" aria-live="polite">{previewName}</h2>
-            <button type="button" className="shop-buy" data-coins={!owned} disabled={busy || equipped}
-              onClick={() => {
-                setNotice("");
-                if (owned) {
-                  setProgress(state => ({ ...state, equippedGlassSet: previewSet }));
-                  if (glassTest) setGlassSet(previewSet);
-                } else if (progress.coins < glassPrices[previewSet]) {
-                  setToday(dayKey());
-                  setShopTab("coins");
-                  setNotice(insufficient);
-                } else {
-                  setOffer({ id:previewSet, glassSet:previewSet, title:previewName, items:previewName, formattedPrice:coins(glassPrices[previewSet]) });
-                  setDialog("purchase");
+          <Shop key={shopTab} tab={shopTab} progress={progress} glass={activeGlassSet} fa={fa} n={n}
+            busy={busy} notice={notice} today={today} offers={offers} onAd={watchAd}
+            clearNotice={() => setNotice("")}
+            choose={(item, pack) => {
+              setNotice("");
+              if (item.pack) {
+                if (!pack) { setDialog("warning"); return; }
+                setOffer({ id: pack.id, coinAmount: item.pack, formattedPrice: pack.formattedPrice,
+                  title: item.name, items: item.name });
+              } else if (item.owned) {
+                const { glass, cosmetic } = item;
+                if (glass) {
+                  setProgress(state => equipSet(state, glass));
+                  if (glassTest) setGlassSet(glass);
                 }
-              }}>
-              {busy ? ui.waiting : owned ? (
-                equipped ? <><Icon name="tick" />{language === "fa" ? "فعال" : "Active"}</>
-                  : language === "fa" ? "انتخاب" : "Equip"
-              ) : <>
-                <span className="sr-only">{ui.purchase} </span>
-                <bdi>{n(glassPrices[previewSet])}</bdi>
-              </>}
-            </button>
-            <section className="shop-gallery" aria-label={ui.store}>
-              {glassSets.map(([set, name], i) => (
-                <button key={set} type="button" aria-pressed={previewSet === set}
-                  aria-label={language === "fa" ? name : glassNamesEn[i]}
-                  onClick={() => setPreviewSet(set)}>
-                  <Glass layers={emptyDrink} glassSet={set} reducedMotion />
-                  {activeGlassSet === set && <Icon name="tick" />}
-                </button>
-              ))}
-            </section></>}
-          </div>
+                if (cosmetic) setProgress(state => equipCosmetic(state, cosmetic));
+                return;
+              } else if (progress.coins < item.price) {
+                openStore(true);
+                setNotice(insufficient);
+                return;
+              } else {
+                setOffer({ id: item.id, glassSet: item.glass, cosmetic: item.cosmetic,
+                  title: item.name, items: item.name, formattedPrice: coins(item.price) });
+              }
+              setDialog("purchase");
+            }} />
         )}
         {(screen === "win" || screen === "loss") && (
           <section className="cafe-result" aria-label={ui.level(n(level))}>

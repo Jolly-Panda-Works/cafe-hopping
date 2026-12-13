@@ -53,24 +53,18 @@
 .game-balance bdi { font-weight: 800; line-height: 1; }
 .game-header nav {
   display: flex; gap: 1.6cqw;
-  margin: 3cqw 6% 0;
+  padding: 2cqw; background: #002322; border-bottom: 1px solid #91652b;
 }
 .game-header nav button {
   flex: 1;
   height: 9cqw;
   font-size: 4.1cqw;
   border-radius: 6cqw;
-  border: .45cqw solid #ffca61;
-  background: linear-gradient(#046561,#001d20);
-  box-shadow: inset 0 1px 2px #fff7, inset 0 -2px 3px #0006, 0 2px 5px #0009;
+  border: .45cqw solid transparent;
 }
 .game-header nav button[aria-pressed="true"] {
+  border-color: #ffca61;
+  box-shadow: inset 0 1px 2px #fff7, inset 0 -2px 3px #0006, 0 2px 5px #0009;
   background: linear-gradient(#fff09b,#ffbd25 60%,#e6940a);
   color: #002829; text-shadow: none;
 }
-.cafe-shell .cafe-entry.cafe-store { padding-top: calc(var(--cafe-top-safe) + max(13cqw, 48px) + 15cqw); }
-.cafe-store .coin-shop { padding-top: 0; }
-.fruit-caption { align-self: center; font-size: 4cqw; margin: 0; }
-.shop-gallery.fruit-gallery { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.fruit-gallery button { padding: 0; }
-.fruit-gallery img { position: absolute; width: 80%; height: 80%; object-fit: contain; }

@@ -1,3 +1,4 @@
+import { collection, decor, tables, type Cosmetic } from "./catalog";
 import type { GlassSet } from "./glass-test";
 import type { Progress } from "./journey";
 import { waterLevels } from "@/modules/home/mini-games/color-sort/server/water-levels";
@@ -22,8 +23,12 @@ export function stageReward(level: number) {
 
 export function winStage(state: Progress, level: number, stars: number): Progress {
   const previous = state.stars[level] ?? 0;
-  return { ...state, coins: state.coins + (previous ? 0 : stageReward(level)),
-    stars: { ...state.stars, [level]: Math.max(previous, stars) } };
+  const earned = { ...state.stars, [level]: Math.max(previous, stars) };
+  return { ...state,
+    ownedDecor: collection(decor, state.ownedDecor, earned),
+    ownedTables: collection(tables, state.ownedTables, earned),
+    coins: state.coins + (previous ? 0 : stageReward(level)),
+    stars: earned };
 }
 
 export function equipSet(state: Progress, set: GlassSet): Progress {
@@ -41,4 +46,19 @@ export function creditAd(state: Progress, day: string): Progress {
   const remaining = remainingAds(state, day);
   if (!remaining) return state;
   return { ...state, coins:state.coins + adReward, adDay:day, adsClaimed: adLimit - remaining + 1 };
+}
+
+export function equipCosmetic(state: Progress, item: Cosmetic): Progress {
+  const [id,,,price,level] = item;
+  if (level && !state.stars[level]) return state;
+  const cost = [...state.ownedDecor, ...state.ownedTables].includes(id) ? 0 : price;
+  if (cost > state.coins) return state;
+  const coins = state.coins - cost;
+  const accessory = decor.find(entry => entry[0] === id);
+  if (accessory) return { ...state, coins, equippedDecor: accessory[0],
+    ownedDecor: collection(decor, [...state.ownedDecor, accessory[0]], state.stars) };
+  const table = tables.find(entry => entry[0] === id);
+  if (!table) return state;
+  return { ...state, coins, equippedTable: table[0],
+    ownedTables: collection(tables, [...state.ownedTables, table[0]], state.stars) };
 }

@@ -1,3 +1,4 @@
+import { collection, decor, tables, type Decor, type Table } from "./catalog";
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { newWaterBoard, waterLevels } from "@/modules/home/mini-games/color-sort/server/water-levels";
 
@@ -41,11 +42,19 @@ export type Progress = {
   vibration: boolean;
   arrivedCity: number;
   finalSeen?: boolean;
+  ownedDecor: Decor[];
+  ownedTables: Table[];
+  equippedDecor: Decor;
+  equippedTable: Table;
   ownedGlassSets: GlassSet[];
   equippedGlassSet: GlassSet;
 };
 
-export const emptyProgress: Progress = { coins: 0, adDay: "", adsClaimed: 0, stars: {}, muted: false, reducedMotion: false, vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic" };
+export const emptyProgress: Progress = {
+  coins: 0, adDay: "", adsClaimed: 0, stars: {}, muted: false, reducedMotion: false,
+  vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic",
+  ownedDecor: ["fruit"], equippedDecor: "fruit", ownedTables: ["jade"], equippedTable: "jade",
+};
 
 export function readProgress(key: string): Progress {
   const defaultProgress = { ...emptyProgress, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches };
@@ -64,6 +73,8 @@ export function readProgress(key: string): Progress {
       set === "classic" || (Array.isArray(saved.ownedGlassSets) && saved.ownedGlassSets.includes(set)));
     const equippedGlassSet = saved.equippedGlassSet && ownedGlassSets.includes(saved.equippedGlassSet)
       ? saved.equippedGlassSet : "classic";
+    const ownedDecor = collection(decor, saved.ownedDecor, stars);
+    const ownedTables = collection(tables, saved.ownedTables, stars);
     const unlockedCity = cityIndex(unlockedStage({ ...emptyProgress, stars }));
     const savedCity = saved.arrivedCity;
     const arrivedCity = typeof savedCity === "number" && Number.isInteger(savedCity)
@@ -75,6 +86,9 @@ export function readProgress(key: string): Progress {
       stars,
       arrivedCity,
       finalSeen: saved.finalSeen === true,
+      ownedDecor, ownedTables,
+      equippedDecor: saved.equippedDecor && ownedDecor.includes(saved.equippedDecor) ? saved.equippedDecor : "fruit",
+      equippedTable: saved.equippedTable && ownedTables.includes(saved.equippedTable) ? saved.equippedTable : "jade",
       ownedGlassSets,
       equippedGlassSet,
       muted: typeof saved.muted === "boolean" ? saved.muted : defaultProgress.muted,
