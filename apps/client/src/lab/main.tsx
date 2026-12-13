@@ -27,6 +27,11 @@ function Lab() {
   const ref = useRef<HTMLDialogElement>(null);
   const [id,title,rule] = modes[index]!;
   const review = data[id] ?? {};
+  // Keep the current mode accessible until the tester navigates away.
+  const visible = modes.map((_,i)=>i).filter(i=>i===index || data[modes[i]![0]]?.vote !== "رد");
+  function step(direction:number) {
+    go(visible[(visible.indexOf(index)+direction+visible.length)%visible.length]!);
+  }
   const picked = modes.filter(([key])=>data[key]?.vote===votes[0]);
   useEffect(()=>{
     function navigate() { show(current()); window.scrollTo(0,0); }
@@ -58,21 +63,21 @@ function Lab() {
     </header>
     <div className="layout">
       <aside>
-        <div className="aside-title">حالت‌های بازی <small>{fa(modes.length)} حالت</small></div>
-        <nav>{modes.map(([key,name],i)=><a key={key} href={"#"+key} aria-current={i===index?"page":undefined}>
+        <div className="aside-title">حالت‌های بازی <small>{fa(visible.length)} حالت</small></div>
+        <nav>{modes.map(([key,name],i)=>visible.includes(i) && <a key={key} href={"#"+key} aria-current={i===index?"page":undefined}>
           <span>{fa(i+1)}</span>{name}<em title={data[key]?.vote}>{data[key]?.vote==="انتخاب"?"✓":data[key]?.vote==="رد"?"×":data[key]?.vote?"…":""}</em>
         </a>)}</nav>
         <select aria-label="حالت بازی" value={index} onChange={event=>go(Number(event.target.value))}>
-          {modes.map(([key,name],i)=><option value={i} key={key}>{fa(i+1)} · {name} {data[key]?.vote ? " / "+data[key]?.vote : ""}</option>)}
+          {modes.map(([key,name],i)=>visible.includes(i) && <option value={i} key={key}>{fa(i+1)} · {name} {data[key]?.vote ? " / "+data[key]?.vote : ""}</option>)}
         </select>
       </aside>
       <section>
         <div className="lead">
-          <button aria-label="حالت قبلی" onClick={()=>go(index-1)}><img alt="" src="/assets/cafegard/header/back.webp"/></button>
+          <button aria-label="حالت قبلی" onClick={()=>step(-1)}><img alt="" src="/assets/cafegard/header/back.webp"/></button>
           <div><h1>{title}</h1><p>{rule}</p></div>
-          <button aria-label="حالت بعدی" onClick={()=>go(index+1)}><img alt="" src="/assets/cafegard/header/back.webp"/></button>
+          <button aria-label="حالت بعدی" onClick={()=>step(1)}><img alt="" src="/assets/cafegard/header/back.webp"/></button>
         </div>
-        <Play key={id} mode={id} next={()=>go(index+1)}/>
+        <Play key={id} mode={id} next={()=>step(1)}/>
         <div className="review">
           <div className="votes">
             <strong>نظرت چیه؟</strong>
@@ -87,6 +92,7 @@ function Lab() {
     <dialog ref={ref} aria-label="انتخاب‌های من">
       <div className="dialog-head"><h2>انتخاب‌های من</h2><button aria-label="بستن" onClick={()=>ref.current?.close()}>×</button></div>
       <p>{picked.map(m=>m[1]).join("، ") || "هنوز حالتی انتخاب نکردی."}</p>
+      <small>برای بازبینی هر حالت، حتی موارد ردشده، روی اسمش بزن.</small>
       <div className="list">{modes.map(([key,name],i)=><button key={key} onClick={()=>go(i)}>
         <span>{name}</span><b>{data[key]?.vote ?? "بدون نظر"}</b>
         {data[key]?.note && <small>{data[key]?.note}</small>}
