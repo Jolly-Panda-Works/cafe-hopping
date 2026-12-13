@@ -702,3 +702,9 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   background-image: url("/assets/cafegard/scenes/warning-confirm.webp");
   color: #002c2e; font-size: 7cqw; text-shadow: 0 1px #fff6;
 }
+
+.cafe-warning .warning-close {
+  position:absolute; top:19%; right:8%; width:10cqw; aspect-ratio:1;
+  border:1px solid #fac961; border-radius:50%; color:#ffedc5; background:#003531;
+  font: bold 7cqw/1 sans-serif; padding:0; cursor:pointer;
+}
