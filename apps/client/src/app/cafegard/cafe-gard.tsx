@@ -178,7 +178,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const images = [
       ...["loading", "loading-plaque", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-shop",
-        "barista-win", "barista-loss", "bundle"].map(sceneArt),
+        "barista-win", "barista-loss", "result-next", "result-retry", "result-plus", "bundle"].map(sceneArt),
       ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
       ...["frame", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
@@ -690,19 +690,19 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   </div>
                 ) : !addedGlass && (
                   <button type="button" className="result-extra" onClick={openHelp} aria-haspopup="dialog">
-                    <svg viewBox="0 0 42 32" width="42" height="32" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <ellipse cx="11" cy="4" rx="9" ry="2.5" />
-                      <path d="M2 4l3 24q6 4 12 0l3-24M27 16h13m-6.5-6.5v13" />
-                    </svg>
+                    <img src={sceneArt("result-plus")} alt="" />
                     {ui.extra}
                   </button>
                 )}
               </div>
               <div className="result-actions">
-                <button type="button" aria-label={ui.home} onClick={leaveGame}><Icon name="home" /></button>
+                <button type="button" aria-label={ui.home} onClick={leaveGame}><img src={sceneArt("nav-home")} alt="" /></button>
                 {screen === "loss"
-                  ? <button type="button" onClick={() => start()}>{ui.retry}</button>
+                  ? <button type="button" onClick={() => start()}>
+                      <img src={sceneArt("result-retry")} alt="" />{ui.retry}
+                    </button>
                   : <button type="button" onClick={() => level < totalStages && !travelPending ? start(level + 1) : leaveGame()}>
+                      <img className="result-next" src={sceneArt("result-next")} alt="" />
                       {travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}
                     </button>}
               </div>
