@@ -9,7 +9,7 @@ import { completedGlass, pourVisible, visibleColor } from "./visibility";
 import { canMove, hasMoves } from "@/modules/home/mini-games/color-sort/engine/puzzle";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
-import { RimFruit } from "./rim-fruit";
+import { DrinkDecor, RimFruit } from "./rim-fruit";
 import { LobbyInterior, CityScene, cityAssets } from "./city-scenes";
 import { interfaceCopy } from "./interface-copy";
 import { WarningPopup, DecorButton, Icon, Modal, Title } from "./interface";
@@ -39,13 +39,13 @@ const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
 const garnish = (color: Color) => "/assets/cafegard/garnish/" + color + ".webp";
 const garnishColors: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
 
-function Fruit({ color, set }: { color: Color; set: GlassSet }) {
+function Garnish({ color, set, decorSrc }: { decorSrc?: string; color: Color; set: GlassSet }) {
   const art = getTestGlass(set);
   const ratio = art.naturalWidth / art.naturalHeight || .55;
   const scale = Math.min(1, ratio / .55);
   const top = 1 - Math.min(1, .55 / ratio);
   return <span className="fruit-anchor" style={{ width: scale * 100 + "%", top: top * 100 + "%" }}>
-    <RimFruit src={garnish(color)} cluster={color === "blue" || color === "grapes"} />
+    {decorSrc ? <DrinkDecor src={decorSrc} /> : <RimFruit src={garnish(color)} cluster={color === "blue" || color === "grapes"} />}
   </span>;
 }
 
@@ -718,9 +718,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
                             <Glass layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
-                            {filled && completedGlass(tube) && !move && (progress.equippedDecor === "fruit"
-                              ? <Fruit color={tube[0]!} set={activeGlassSet} />
-                              : <img alt="" className="cup-decor" src={shopArt(progress.equippedDecor)} />)}
+                            {filled && completedGlass(tube) && !move && <Garnish color={tube[0]!} set={activeGlassSet}
+                              decorSrc={progress.equippedDecor === "fruit" ? undefined : shopArt(progress.equippedDecor)} />}
                           </span>
                         </button>
                       );

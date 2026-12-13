@@ -47,3 +47,10 @@ export function RimFruit({ src, preview, cluster }: { src: string; preview?: Gla
     </g>
   </GlassMouth>;
 }
+
+export function DrinkDecor({ src, preview }: { src: string; preview?: GlassSet }) {
+  const size = preview ? 102 : 86;
+  return <GlassMouth preview={preview}>
+    <image className="cup-decor" href={src} x={65-size/2} y={preview ? -54 : -44} width={size} height={size} />
+  </GlassMouth>;
+}

@@ -1,4 +1,4 @@
-import { RimFruit } from "./rim-fruit";
+import { DrinkDecor, RimFruit } from "./rim-fruit";
 import { openPanel } from "./panel-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import { decor, tables, shopArt, type Cosmetic } from "./catalog";
@@ -83,9 +83,7 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
         <div className="sample-cup" data-glass-set={glass}>
           <img className="drink-art" alt="" src={shopArt("drink-" + (selected.glass ?? glass))} />
           {tab === "decor" && (selected.id === "fruit" ? <RimFruit src={selected.image} preview={glass} /> : (
-            <div className="sample-decor" data-id={selected.id}>
-              <img src={selected.image} alt="" />
-            </div>
+            <DrinkDecor src={selected.image} preview={glass} />
           ))}
         </div>}
     </div>
