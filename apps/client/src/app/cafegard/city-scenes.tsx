@@ -38,22 +38,29 @@ function RainAudio({ muted }: { muted: boolean }) {
   return <audio ref={player} loop preload="none" src="/assets/cafegard/scenes/window-rain.mp3" />;
 }
 
-// Both sheets have eight columns. The second sheet starts below the 12 action rows.
+// Both sheets have sixteen columns. The second sheet starts below the 12 action rows.
 const cell = 88;
-const coffee = 96;
-const fps = 24;
+const columns = 16;
+const coffee = 192;
+const fps = 48;
+// Keep even the extended pitcher to the left of the machine controls.
+const counterLimit = 7;
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 const range = (start: number, end: number) =>
   Array.from({ length: Math.abs(end - start) + 1 }, (_, i) => start + i * Math.sign(end - start));
 const hold = (frame: number, count: number) => Array<number>(count).fill(frame);
+// Seven in-between frames connect empty hands to each prop.
+function withProp(first: number, action: number[]) {
+  return [...range(first, first + 6), ...action, ...range(first + 6, first)];
+}
 const tasks = {
-  greet: () => [...range(0, 28), ...range(27, 21), ...range(22, 28), ...range(27, 0)],
-  pour: () => [...range(64, 92), ...hold(92, 12), ...range(91, 64)],
-  taste: () => [...range(coffee, coffee + 45), ...hold(coffee + 45, 9),
-    ...range(coffee + 46, coffee + 79), ...range(coffee + 27, coffee)],
-  stir: () => [...range(coffee, coffee + 12), ...range(coffee + 11, coffee),
-    ...range(coffee + 1, coffee + 15), ...range(coffee + 14, coffee)],
-  glance: () => [...range(0, 12), ...hold(12, 8), ...range(11, 0)],
+  greet: () => [...range(0, 56), ...range(55, 42), ...range(43, 56), ...range(55, 0)],
+  pour: () => withProp(185, [...range(128, 184), ...hold(184, 24), ...range(183, 128)]),
+  taste: () => withProp(57, [...range(coffee, coffee + 90), ...hold(coffee + 90, 18),
+    ...range(coffee + 91, coffee + 159), ...range(coffee + 54, coffee)]),
+  stir: () => withProp(57, [...range(coffee, coffee + 24), ...range(coffee + 23, coffee),
+    ...range(coffee + 1, coffee + 30), ...range(coffee + 29, coffee)]),
+  glance: () => [...range(0, 24), ...hold(24, 16), ...range(23, 0)],
 };
 
 function Barista({ reduced }: { reduced: boolean }) {
@@ -73,28 +80,29 @@ function Barista({ reduced }: { reduced: boolean }) {
     function visit() {
       const positions: Keyframe[] = [];
       const frames: Keyframe[] = [];
-      function frame(index: number, y = 0, facingLeft = false) {
-        const flip = facingLeft ? " translateX(88px) scaleX(-1)" : "";
-        positions.push({ transform: `translate(${x}px,${y}px)${flip}` });
+      function frame(index: number, y = 0) {
+        positions.push({ transform: `translate(${x}px,${y}px)` });
         frames.push({
-          transform: `translate(-${index % 8 * cell}px,-${Math.floor(index / 8) * cell}px)`,
+          transform: `translate(-${index % columns * cell}px,-${Math.floor(index / columns) * cell}px)`,
           easing: "steps(1,end)",
         });
       }
       function walk(to: number, entering: boolean) {
         const from = x;
-        const steps = Math.ceil(Math.abs(to - from) / 4);
+        const steps = Math.ceil(Math.abs(to - from) / 1.8);
         for (let i = 0; i <= steps; i++) {
-          const phase = i / steps * Math.PI * 4;
-          x = from + (to - from) * i / steps;
-          frame(56 + Math.round(4 * Math.sin(phase)), 1.6 * Math.sin(phase * 2), entering);
+          const t = i / steps;
+          const progress = entering ? Math.sin(t * Math.PI / 2) : 1 - Math.cos(t * Math.PI / 2);
+          const phase = progress * Math.PI * 4;
+          x = from + (to - from) * progress;
+          const pose = entering ? 64 + Math.round(4 - 4 * Math.cos(phase)) : 112 + Math.round(8 * Math.sin(phase));
+          frame(pose, 1.1 * Math.sin(phase * 2));
         }
       }
 
       if (returning) {
-        walk(random(-4, 7), true);
-        // The mirrored walking pose faces the espresso machine on arrival.
-        for (const i of range(0, 6)) frame(0, 1.5 * Math.sin(i * Math.PI / 6));
+        walk(random(-4, counterLimit), true);
+        for (const i of range(127, 121)) frame(i);
       }
       returning = true;
       const choices = Object.keys(tasks) as (keyof typeof tasks)[];
@@ -107,18 +115,19 @@ function Barista({ reduced }: { reduced: boolean }) {
         last = task;
         const action = tasks[task]();
         const from = x;
-        const target = task === "pour" ? 7 : random(-4, 7);
-        const pause = Math.round(random(8, 24));
-        for (let i = 0; i < pause; i++) frame(0, Math.sin(i / pause * Math.PI) * 2);
-        action.forEach((pose, i) => {
-          const t = Math.min(1, i / 20);
+        const target = task === "pour" ? counterLimit : random(-4, counterLimit);
+        const pause = Math.round(random(22, 46));
+        for (let i = 1; i <= pause; i++) {
+          const t = i / pause;
           x = from + (target - from) * t * t * (3 - 2 * t);
-          frame(pose, Math.sin(i / action.length * Math.PI * 2) * 1.2);
-        });
+          frame(0, Math.sin(t * Math.PI) * 1.2);
+        }
+        action.forEach((pose, i) => frame(pose, Math.sin(i / (action.length - 1) * Math.PI * 2) * .75));
       }
-      for (const i of range(32, 55)) frame(i);
+      for (const i of range(121, 127)) frame(i);
+      for (const i of range(64, 111)) frame(i);
       walk(-96, false);
-      for (let i = Math.round(random(32, 74)); i > 0; i--) frame(56);
+      for (let i = Math.round(random(64, 148)); i > 0; i--) frame(112);
 
       const duration = (frames.length - 1) * 1000 / fps;
       movement?.cancel();
@@ -139,8 +148,8 @@ function Barista({ reduced }: { reduced: boolean }) {
     <g ref={actor} transform="translate(2 0)">
       <svg y="5" width="88" height="82" overflow="hidden">
         <g ref={sheet}>
-          <image href={art("barista-actions")} width="704" height="1056" />
-          <image href={art("barista-poses")} y="1056" width="704" height="880" />
+          <image href={art("barista-actions")} width="1408" height="1056" />
+          <image href={art("barista-poses")} y="1056" width="1408" height="880" />
         </g>
       </svg>
     </g>
