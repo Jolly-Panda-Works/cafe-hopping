@@ -45,10 +45,10 @@
 .sample-decor:is([data-id=turquoise],[data-id=coral],[data-id=pop]) img {
   width:85%; left:10%; top:24%;
 }
-.sample-decor:is([data-id=fruit],[data-id=butterfly],[data-id=rose],[data-id=fan]) {
+.sample-decor:is([data-id=butterfly],[data-id=rose],[data-id=fan]) {
   mask-image:none;
 }
-.sample-decor:is([data-id=fruit],[data-id=butterfly],[data-id=rose],[data-id=fan]) img {
+.sample-decor:is([data-id=butterfly],[data-id=rose],[data-id=fan]) img {
   top:35.5%; left:36%; width:49%;
 }
 .cafe-cup .cup-decor { width:68%; left:33%; top:-21%; }
