@@ -1,5 +1,6 @@
 "use client";
 
+import { openPanel } from "./panel-motion";
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 type Tone = "gold" | "teal" | "red";
@@ -53,7 +54,8 @@ export function Modal({ title, tone, dismiss, children, className = "" }: {
     const node = dialog.current;
     if (!node) return;
     node.showModal();
-    return () => node.close();
+    const animation = openPanel(node);
+    return () => { animation?.cancel(); node.close(); };
   }, []);
   return (
     <dialog
