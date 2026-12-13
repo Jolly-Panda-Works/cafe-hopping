@@ -1,0 +1,117 @@
+// Lab only. Bottom to top. Lowercase layers are still concealed.
+export const modes = [
+  ["classic", "کلاسیک", "هر رنگ را در یک لیوان جمع کن. روی رنگ یکسان یا داخل لیوان خالی بریز."],
+  ["hidden", "رنگ‌های پنهان", "هر لایه با رسیدن به سطح آشکار می‌شود و بعد از آن همیشه پیداست."],
+  ["fixed", "لیوان چسبیده", "لیوان ۵ به میز چسبیده. فقط می‌توانی داخلش بریزی. آن را هم کامل کن."],
+  ["cloth", "لیوان پارچه‌دار", "یک لیوان قرمز کامل کن تا پارچه از روی لیوان ۳ کنار برود."],
+  ["ice", "یخ‌زده", "لیوان ۳ بعد از سه انتقال موفق از یخ آزاد می‌شود."],
+  ["ring", "حلقهٔ رنگی", "لیوان ۵ فقط آبی می‌پذیرد. از آن برای سرو آبی استفاده کن."],
+  ["key", "کلید و قفل", "لایهٔ کلیددار را از لیوان ۱ بیرون بریز تا قفل لیوان ۳ باز شود."],
+  ["small", "استکان کوچک", "استکان ۵ فقط دو واحد جا دارد. در پایان باید خالی باشد."],
+  ["order", "سفارش مشتری", "اول شربت آلبالو را کامل کن تا ۱۵ سکه انعام بگیری. بقیه را هم سرو کن."],
+  ["pitcher", "پارچ بزرگ", "پارچ ۵ شش واحد از رنگ‌های مختلف را می‌پذیرد. از بالا خالی‌اش کن و خالی تحویل بده."],
+  ["syrup", "شربت غلیظ", "شربت قرمز غلیظ است. هر بار فقط یک واحد قرمز منتقل می‌شود."],
+  ["lid", "دربسته", "لیوان ۲ را تک‌رنگ و پر کن تا درِ لیوان ۳ باز شود."],
+  ["chain", "زنجیر دوتایی", "اول از لیوان ۱ بریز تا ۴ باز شود. سپس از ۴ بریز تا زنجیر هر دو آزاد شود."],
+  ["gold", "مرحلهٔ طلایی", "در پنج حرکت یا کمتر همه را مرتب کن تا ۶۰ سکه بگیری. بازی بعد از پنج حرکت هم ادامه دارد."],
+  ["rush", "ساعت شلوغی", "از اولین انتخاب ۴۵ ثانیه فرصت داری تا همهٔ سفارش‌ها را آماده کنی."],
+] as const;
+export type Mode = typeof modes[number][0];
+export type Board = {
+  mode: Mode; cups: string[]; moves: number; key: boolean; chain: number; tip: boolean | null;
+};
+export const seconds = 45;
+export function initial(mode: Mode): Board {
+  const layouts: Partial<Record<Mode, string[]>> = {
+    hidden: ["rrgG", "ggbB", "bbyY", "yyrR"],
+    key: ["RRBG", "GGBB", "BGYY", "YYRR"],
+    pitcher: ["RGBY", "BYRG", "YRGB", "GBYR"],
+    classic: ["RGRG", "GBGB", "BYBY", "YRYR"],
+    rush: ["RGRG", "GBGB", "BYBY", "YRYR"],
+  };
+  const cups = [...(layouts[mode] ?? ["RRGG", "GGBB", "BBYY", "YYRR"]), "", ""];
+  return { mode, cups, moves: 0, key: false, chain: 0, tip: null };
+}
+export function capacity(b: Board, i: number) {
+  return i === 4 ? b.mode === "small" ? 2 : b.mode === "pitcher" ? 6 : 4 : 4;
+}
+export function served(b: Board, i: number) {
+  return capacity(b,i) === 4 && /^([RGBY])\1{3}$/.test(b.cups[i]!);
+}
+export function won(b: Board) {
+  return b.cups.every((c,i) => !c || served(b,i)) &&
+    (!(b.mode === "fixed" || b.mode === "ring") || served(b,4)) &&
+    b.cups.every((_,i) => !lock(b,i));
+}
+export function lock(b: Board, i: number): string {
+  if (b.mode === "chain" && ((i === 3 && !b.chain) || (i === 0 && b.chain === 1))) return "زنجیر";
+  if (i !== 2) return "";
+  if (b.mode === "cloth" && !b.cups.includes("RRRR")) return "پارچه";
+  if (b.mode === "ice" && b.moves < 3) return "یخ";
+  if (b.mode === "key" && !b.key) return "قفل";
+  if (b.mode === "lid" && !served(b,1)) return "درپوش";
+  return "";
+}
+export function blocked(b: Board, i: number) {
+  if (lock(b,i)) return "این لیوان هنوز آزاد نشده.";
+  if (served(b,i)) return "این نوشیدنی آماده است.";
+  if (b.mode === "fixed" && i === 4) return "لیوان چسبیده را نمی‌شود بلند کرد.";
+  return b.cups[i] ? "" : "اول یک لیوان پر یا نیمه‌پر انتخاب کن.";
+}
+export function pour(b: Board, from: number, to: number): Board | string {
+  const stop = blocked(b,from);
+  if (stop) return stop;
+  if (from === to || lock(b,to)) return "این مقصد در دسترس نیست.";
+  const src = b.cups[from]!, dst = b.cups[to]!, top = src.at(-1)!;
+  const space = capacity(b,to) - dst.length;
+  if (!space || served(b,to)) return "این لیوان پر است.";
+  if (b.mode === "ring" && to === 4 && top !== "B") return "حلقه فقط شربت آبی می‌پذیرد.";
+  const mixed = b.mode === "pitcher" && to === 4;
+  if (!mixed && dst && dst.at(-1) !== top) return "رنگ سطح دو لیوان باید یکی باشد.";
+  let amount = 1;
+  if (b.mode !== "syrup" || top !== "R") {
+    while (amount < space && src.at(-amount - 1) === top) amount++;
+  }
+  const cups = b.cups.slice();
+  cups[from] = src.slice(0,-amount).replace(/.$/, c => c.toUpperCase());
+  cups[to] = dst + top.repeat(amount);
+  const next = { ...b, cups, moves: b.moves + 1 };
+  if (b.mode === "key" && from === 0 && cups[0]!.length <= 2) next.key = true;
+  if (b.mode === "chain" && from === [0,3][b.chain]) next.chain++;
+  if (b.mode === "order" && b.tip === null && served(next,to)) next.tip = top === "R";
+  return next;
+}
+export function bonus(b: Board) {
+  if (b.mode === "order" && b.tip) return 15;
+  if (b.mode === "gold" && b.moves <= 5 && won(b)) return 60;
+  return 0;
+}
+export type Move = [number, number];
+export function choices(b: Board) {
+  const results: [Move, Board][] = [];
+  b.cups.forEach((_,i) => b.cups.forEach((_,j) => {
+    const next = pour(b,i,j);
+    if (typeof next !== "string") results.push([[i,j],next]);
+  }));
+  return results;
+}
+
+// Bound the search so an unsolvable attempt never locks up the playground.
+export function solution(start: Board): Move[] | undefined {
+  const seen = new Set<string>();
+  function search(b: Board, depth: number): Move[] | undefined {
+    if (won(b)) return [];
+    if (!depth || seen.size > 6000) return;
+    const id = [b.cups.join("|"), b.key, b.chain, Math.min(b.moves,3), b.tip].join("/");
+    if (seen.has(id)) return;
+    seen.add(id);
+    const score = ([[i,j],next]: [Move,Board]) =>
+      Number(served(next,j))*8 + Number(!!b.cups[j])*3 + Number(!next.cups[i])
+      + Number(next.tip === true)*12 + Number(next.chain > b.chain || next.key !== b.key)*4;
+    for (const [move,next] of choices(b).sort((a,c) => score(c)-score(a))) {
+      const rest = search(next,depth-1);
+      if (rest) return [move,...rest];
+    }
+  }
+  return search(start,40);
+}
