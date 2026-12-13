@@ -282,8 +282,8 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-lobby-shop {
   position: absolute;
   z-index: 3;
-  top: calc(.6rem + var(--cafe-top-safe));
-  right: .65rem;
+  bottom: calc(3.5cqh + var(--cafe-bottom-safe));
+  right: 5cqw;
 }
 .cafe-lobby-shop { --button-illustration: url("/assets/cafegard/scenes/nav-shop.webp"); }
 @keyframes cafe-depart-reveal {

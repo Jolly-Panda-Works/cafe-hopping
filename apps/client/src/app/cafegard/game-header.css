@@ -38,6 +38,7 @@
 .game-header-row strong:lang(en) { font-size: 4.65cqw; font-weight: 800; }
 .game-header img { display: block; width: 9.5cqw; margin: auto; filter: drop-shadow(0 2px 2px #0008); }
 .game-header .game-balance {
+  grid-column: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -67,7 +68,6 @@
   background: linear-gradient(#fff09b,#ffbd25 60%,#e6940a);
   color: #002829; text-shadow: none;
 }
-.cafe-shell .cafe-lobby-shop { top: calc(var(--cafe-top-safe) + max(13cqw, 48px) + 2cqw); }
 .cafe-shell .cafe-entry.cafe-store { padding-top: calc(var(--cafe-top-safe) + max(13cqw, 48px) + 15cqw); }
 .cafe-store .coin-shop { padding-top: 0; }
 .fruit-caption { align-self: center; font-size: 4cqw; margin: 0; }

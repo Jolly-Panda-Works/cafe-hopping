@@ -11,7 +11,7 @@ export type ShopTab = typeof tabs[number][0];
 
 type Props = {
   fa: boolean;
-  title: string;
+  title?: string;
   balance: string;
   actionLabel: string;
   walletLabel: string;
@@ -29,7 +29,7 @@ export function GameHeader({ fa, title, balance, actionLabel, walletLabel, disab
         <button type="button" disabled={disabled} onClick={onAction} aria-label={actionLabel}>
           <img src={art + (tab ? "/back.webp" : "/settings.webp")} alt="" />
         </button>
-        <strong dir={fa ? "rtl" : "ltr"}>{title}</strong>
+        {title && <strong dir={fa ? "rtl" : "ltr"}>{title}</strong>}
         <button type="button" className="game-balance" aria-label={walletLabel}
           disabled={disabled || tab === "coins"} onClick={onCoins}>
           <img src={art + "/coin.webp"} alt="" />

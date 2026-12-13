@@ -70,7 +70,6 @@
   opacity:1; filter:drop-shadow(0 2px 3px #00131888);
 }
 .wallet:enabled:active { scale:.97; }
-.cafe-shell .cafe-lobby-shop { left:3cqw; right:auto; }
 .cafe-shell .cafe-journey h1 { width:59cqw; margin:var(--cafe-top-safe) auto 0 0; font-size:4cqw; }
 .cafe-shell .cafe-journey:lang(en) h1 { font-size:3cqw; }
 .cafe-result-win .coin-prize {

@@ -541,7 +541,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </div>
         )}
         {(screen === "lobby" || screen === "play" || screen === "store") && (
-          <GameHeader fa={fa} title={screen === "play" ? ui.level(n(level)) : screen === "lobby" ? copy.title : fa ? "فروشگاه" : "Shop"}
+          <GameHeader fa={fa} title={screen === "play" ? ui.level(n(level)) : screen === "lobby" ? undefined : fa ? "فروشگاه" : "Shop"}
             actionLabel={screen === "store" ? ui.back : ui.settings}
             onAction={() => {
               if (screen !== "store") return setDialog("settings");
