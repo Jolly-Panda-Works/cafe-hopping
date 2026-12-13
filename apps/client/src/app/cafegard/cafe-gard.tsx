@@ -47,7 +47,7 @@ function Fruit({ color, set }: { color: Color; set: GlassSet }) {
 }
 
 const audio = "/assets/home/color-sort";
-const party = `${audio}/indoor-party.mp3`;
+const music = `${audio}/cafe-acoustic.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { transition: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
 type Screen = "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
@@ -145,7 +145,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const sceneOverlay = useRef<HTMLDivElement>(null);
   const transitionManager = useRef<SceneTransitionManager | null>(null);
   const effects = useRef(new Set<HTMLAudioElement>());
-  const ambience = useRef<HTMLAudioElement>(null);
+  const musicPlayer = useRef<HTMLAudioElement>(null);
   const audioUrls = useRef(new Map<string, string>());
   const servicePending = useRef(false);
   const currentLevel = unlockedStage(progress);
@@ -219,7 +219,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       }),
       document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
       document.fonts.load('400 24px "Mikhak"', "Cafe 0123456789 ۰۱۲۳۴۵۶۷۸۹"),
-      ...[party, ...Object.values(sounds).map(file => `${audio}/${file}`)]
+      ...[music, ...Object.values(sounds).map(file => `${audio}/${file}`)]
         .map(async path => {
           const blob = await preloadAudio(path, downloads.signal);
           if (active) urls.set(path, URL.createObjectURL(blob));
@@ -286,17 +286,25 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }, [sound]);
 
   useEffect(() => {
-    const clip = ambience.current;
+    const clip = musicPlayer.current;
     if (!clip) return;
     const sync = () => {
-      clip.volume = boardMotion === "exit" ? .19 : .38;
-      if (screen !== "play" || progress.muted || document.hidden) clip.pause();
-      else void clip.play().catch(() => undefined);
+      clip.volume = screen === "play" ? .18 : .23;
+      if (screen === "loading" || screen === "intro" || progress.muted || document.hidden || !clip.src) {
+        clip.pause();
+      } else if (clip.paused) {
+        void clip.play().catch(() => undefined);
+      }
     };
     sync();
+    // Mobile browsers may block playback until the first user gesture.
+    document.addEventListener("pointerup", sync);
     document.addEventListener("visibilitychange", sync);
-    return () => document.removeEventListener("visibilitychange", sync);
-  }, [screen, progress.muted, boardMotion]);
+    return () => {
+      document.removeEventListener("pointerup", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [screen, progress.muted]);
 
   // Only fresh pour completions animate, even when several pours land in one frame.
   useLayoutEffect(() => {
@@ -356,7 +364,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setDialog(null);
       setScreen("play");
     });
-    if (!progress.muted) void ambience.current?.play().catch(() => undefined);
   }
 
   const transfer = useCallback(() => {
@@ -557,11 +564,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   }
 
   function toggleSound() {
-    if (progress.muted) void ambience.current?.play().catch(() => undefined);
+    if (progress.muted) void musicPlayer.current?.play().catch(() => undefined);
     else {
       for (const clip of effects.current) clip.pause();
       effects.current.clear();
-      ambience.current?.pause();
+      musicPlayer.current?.pause();
     }
     setProgress(state => ({ ...state, muted: !state.muted }));
   }
@@ -582,7 +589,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     <div className="cafe-surround">
       <section className={`cafe-shell cafe-screen-${screen}`} lang={language} dir={language === "fa" ? "rtl" : "ltr"}
         aria-label={copy.title} data-screen={screen} data-reduced-motion={reducedMotion}>
-        <audio ref={ambience} src={audioUrls.current.get(party)} loop preload="none" />
+        <audio ref={musicPlayer} src={audioUrls.current.get(music)} loop preload="none" />
         <div ref={sceneLayer} className="cafe-scene-layer">
 
         {showStudioIntro && (
