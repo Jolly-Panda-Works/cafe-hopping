@@ -53,8 +53,8 @@ type Screen = "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "s
 type DialogName = "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
 const multiSelectDelay = 350;
-const entryDuration = 480;
-const exitDuration = 230;
+const entryDuration = 260;
+const exitDuration = 140;
 
 function preload(path: string) {
   const img = new Image();

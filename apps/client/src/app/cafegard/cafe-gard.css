@@ -377,11 +377,9 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 .cafe-play[data-motion="enter"] .cafe-board { animation: cafe-slide-in var(--entry-duration) cubic-bezier(.15,.7,.25,1) both; }
 .cafe-play[data-motion="exit"] .cafe-board { animation: cafe-slide-out var(--exit-duration) cubic-bezier(.43,0,.7,1) both; }
-.cafe-play[data-motion="exit"] .cafe-counter-scene { animation: cafe-pan var(--exit-duration) ease-in-out both; }
 .game-header:has(~ .cafe-play[data-motion="exit"]) { opacity: 0; transition: opacity .25s; }
-@keyframes cafe-slide-in { from { translate: -112cqw 0; } }
-@keyframes cafe-slide-out { to { translate: 112cqw 0; } }
-@keyframes cafe-pan { to { background-position: right center; } }
+@keyframes cafe-slide-in { from { transform: translateY(3cqh); opacity: 0; } }
+@keyframes cafe-slide-out { to { transform: translateY(2cqh); opacity: 0; } }
 .cafe-result {
   position: absolute; inset: 0;
   display: grid; grid-template-rows: clamp(57%, 108cqw, 61%) 1fr;
