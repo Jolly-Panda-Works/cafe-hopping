@@ -3,7 +3,7 @@ export const modes = [
   ["classic", "کلاسیک", "هر رنگ را در یک لیوان جمع کن. روی رنگ یکسان یا داخل لیوان خالی بریز."],
   ["hidden", "رنگ‌های پنهان", "هر لایه با رسیدن به سطح آشکار می‌شود و بعد از آن همیشه پیداست."],
   ["fixed", "لیوان چسبیده", "لیوان ۵ به میز چسبیده. فقط می‌توانی داخلش بریزی. آن را هم کامل کن."],
-  ["cloth", "لیوان پارچه‌دار", "یک لیوان قرمز کامل کن تا پارچه از روی لیوان ۳ کنار برود."],
+  ["cloth", "لیوان پارچه‌دار", "با سه انتقال موفق، پارچه از روی لیوان ۳ بالا می‌رود."],
   ["ice", "یخ‌زده", "لیوان ۳ بعد از سه انتقال موفق از یخ آزاد می‌شود."],
   ["ring", "حلقهٔ رنگی", "لیوان ۵ فقط آبی می‌پذیرد. از آن برای سرو آبی استفاده کن."],
   ["key", "کلید و قفل", "لایهٔ کلیددار را از لیوان ۱ بیرون بریز تا قفل لیوان ۳ باز شود."],
@@ -21,6 +21,7 @@ export type Board = {
   mode: Mode; cups: string[]; moves: number; key: boolean; chain: number; tip: boolean | null;
 };
 export const seconds = 45;
+export const thawMoves = 3;
 export function initial(mode: Mode): Board {
   const layouts: Partial<Record<Mode, string[]>> = {
     hidden: ["rrgG", "ggbB", "bbyY", "yyrR"],
@@ -46,8 +47,8 @@ export function won(b: Board) {
 export function lock(b: Board, i: number): string {
   if (b.mode === "chain" && ((i === 3 && !b.chain) || (i === 0 && b.chain === 1))) return "زنجیر";
   if (i !== 2) return "";
-  if (b.mode === "cloth" && !b.cups.includes("RRRR")) return "پارچه";
-  if (b.mode === "ice" && b.moves < 3) return "یخ";
+  if (b.mode === "cloth" && b.moves < thawMoves) return "پارچه";
+  if (b.mode === "ice" && b.moves < thawMoves) return "یخ";
   if (b.mode === "key" && !b.key) return "قفل";
   if (b.mode === "lid" && !served(b,1)) return "درپوش";
   return "";
@@ -102,7 +103,7 @@ export function solution(start: Board): Move[] | undefined {
   function search(b: Board, depth: number): Move[] | undefined {
     if (won(b)) return [];
     if (!depth || seen.size > 6000) return;
-    const id = [b.cups.join("|"), b.key, b.chain, Math.min(b.moves,3), b.tip].join("/");
+    const id = [b.cups.join("|"), b.key, b.chain, Math.min(b.moves,thawMoves), b.tip].join("/");
     if (seen.has(id)) return;
     seen.add(id);
     const score = ([[i,j],next]: [Move,Board]) =>

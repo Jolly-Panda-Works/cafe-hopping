@@ -3,7 +3,7 @@ import { RimFruit } from "../app/cafegard/rim-fruit";
 import { paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 import type { DisplayColor } from "@/modules/home/mini-games/color-sort/api/dto";
 import { getTestGlass, paintTestGlass } from "../app/cafegard/glass-test";
-import { blocked, bonus, capacity, choices, initial, lock, pour, seconds, served, solution, won, type Board, type Mode, type Move } from "./rules";
+import { blocked, bonus, capacity, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
 const paints = { R:"apple", B:"blue", Y:"pear", G:"lime" } as const;
@@ -67,7 +67,7 @@ function Vessel({ layers, size }: { layers: string; size: number }) {
 
 function mark(b: Board, i: number) {
   const seal = lock(b,i);
-  if (seal) return seal === "یخ" ? "یخ · " + fa(3-b.moves) : seal;
+  if (seal) return seal;
   if (served(b,i)) return "✓ آماده";
   if (b.mode === "key" && !i && !b.key) return "کلید";
   if (b.mode === "chain" && i === [0,3][b.chain]) return "از اینجا";
@@ -81,10 +81,11 @@ function mark(b: Board, i: number) {
   }
 }
 
-function Cup({ b, i, picked, hint, click }: {
-  b: Board; i: number; picked: boolean; hint?: Move; click: () => void;
+function Cup({ b, i, picked, hint, click, previous }: {
+  b: Board; previous?: Board; i: number; picked: boolean; hint?: Move; click: () => void;
 }) {
   const layers = b.cups[i]!, seal = lock(b,i), label = mark(b,i);
+  const opening = previous && !seal ? lock(previous,i) : "";
   const size = capacity(b,i);
   const description = seal === "پارچه" ? "" : Array.from(layers,c => names[c as Shade] ?? "پنهان").reverse().join("، ") || "خالی";
   const guide = hint?.[0] === i ? "مبدأ" : hint?.[1] === i ? "مقصد" : "";
@@ -94,7 +95,11 @@ function Cup({ b, i, picked, hint, click }: {
     <span className="vessel">
       <Vessel layers={layers} size={size}/>
       {seal === "پارچه" && <span className="cloth" />}
-      {seal === "یخ" && <span className="ice" />}
+      {seal === "یخ" && <span key={b.moves} className="ice" data-cracks={b.moves} />}
+      {(seal === "پارچه" || seal === "یخ") && <span key={"counter"+b.moves} className="count"
+        aria-label={fa(thawMoves-b.moves)+" حرکت مانده"}>{fa(thawMoves-b.moves)}</span>}
+      {opening === "پارچه" && <span className="cloth lift-off" />}
+      {opening === "یخ" && <span className="shards" />}
       {seal === "درپوش" && <span className="lid" />}
       {seal === "قفل" && <span className="belt" />}
       {seal === "زنجیر" && <span className="chain" />}
@@ -178,7 +183,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
       {mode === "rush" && <strong data-low={left<=10}>{fa(left)} ثانیه</strong>}
     </div>
     <div className="table">
-      {b.cups.map((_,i) => <Cup key={i} b={b} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
+      {b.cups.map((_,i) => <Cup key={i} b={b} previous={history.at(-2)} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
       {(done || expired) && <div className="outcome" role="status">
         <img className="portrait" alt="" src={"/assets/cafegard/scenes/barista-"+(expired?"loss":"win")+".webp"} />
         <h2>{expired ? "زمان تموم شد!" : "نوشیدنی‌ها آماده‌ان!"}</h2>

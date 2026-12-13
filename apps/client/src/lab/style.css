@@ -50,7 +50,20 @@ canvas{height:100%;width:100%;display:block}
 .vessel>span{position:absolute;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
 .cup[data-seal="پارچه"] canvas{visibility:hidden}
 .cloth{inset:-4% -30% -2%;background-image:url("./art/cloth.webp")}
-.ice{inset:-5% -11% -3%;background-image:url("./art/ice.webp");opacity:.85}
+.ice{inset:-3% -5% -2%;background-image:url("./art/ice.webp");opacity:.9}
+.ice[data-cracks="1"]{background-image:url("./art/ice-crack.webp")}
+.ice[data-cracks="2"]{background-image:url("./art/ice-break.webp")}
+.count{display:grid;place-items:center;top:50%;left:50%;transform:translate(-50%,-50%);width:54%;aspect-ratio:1;border:2px solid #ffdc84;border-radius:50%;background:#003233;color:#fff4cd;box-shadow:0 2px 6px #0009;font:normal clamp(18px,3.3vh,32px)/1 Cafe}
+.shards{inset:0 -40%;background-image:url("./art/shards.webp")}
+.shards,.lift-off{pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .ice:not([data-cracks="0"]),.count{animation:impact .28s ease-out}
+ .lift-off{animation:unveil .65s cubic-bezier(.45,0,.4,1) both}
+ .shards{animation:shatter .56s ease-out both}
+}
+@keyframes impact{0%{scale:1.13}40%{rotate:-4deg}70%{rotate:3deg}}
+@keyframes unveil{0%{opacity:1}50%{opacity:1;translate:0 -47%;scale:.95 1.15}100%{translate:0 -118%;opacity:0}}
+@keyframes shatter{0%{opacity:1;scale:.63;filter:brightness(2)}55%{opacity:1}100%{opacity:0;scale:1.9;rotate:18deg;translate:0 18%}}
 .lid{inset:-16% -4% auto;height:27%;background-image:url("./art/lid.webp")}
 .belt{inset:32% -12% auto;height:36%;background-image:url("./art/lock.webp")}
 .chain{inset:19% -6% 20%;background-image:url("./art/chain.webp")}

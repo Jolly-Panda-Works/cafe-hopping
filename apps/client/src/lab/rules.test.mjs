@@ -46,7 +46,9 @@ test("locks react only to the required action", () => {
     assert.equal(typeof pour(initial(id),2,4),"string");
     assert.equal(typeof pour(initial(id),1,2),"string");
   }
-  assert.equal(lock(move(move(initial("cloth"),0,4),3,0),2),"");
+  const cloth = move(move(initial("cloth"),0,4),3,0);
+  assert.ok(lock(cloth,2));
+  assert.equal(lock(move(cloth,3,5),2),"");
   assert.equal(lock(move(move(initial("lid"),1,4),0,1),2),"");
   const key = move(initial("key"),0,4);
   assert.ok(lock(key,2));
