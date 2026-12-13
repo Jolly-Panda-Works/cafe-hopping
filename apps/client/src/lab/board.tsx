@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from "react";
+import { getTestGlass, paintTestGlass } from "../app/cafegard/glass-test";
+import { blocked, bonus, capacity, choices, initial, lock, pour, seconds, served, solution, won, type Board, type Mode, type Move } from "./rules";
+
+export const fa = (n: number) => n.toLocaleString("fa-IR");
+const paints = { R:"apple", B:"blue", Y:"pear", G:"lime" } as const;
+const names = { R:"قرمز", B:"آبی", Y:"زرد", G:"سبز" };
+type Shade = keyof typeof paints;
+
+function Vessel({ layers, size }: { layers: string; size: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const previous = useRef(layers);
+  useEffect(() => {
+    const canvas = ref.current!;
+    const set = size === 2 ? "tea" : size === 6 ? "octagon" : "classic";
+    const art = getTestGlass(set);
+    const ctx = canvas.getContext("2d", { willReadFrequently:true })!;
+    const old = previous.current;
+    previous.current = layers;
+    const duration = old.length === layers.length || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 185;
+    const started = performance.now();
+    let frame = 0;
+    const draw = () => {
+      if (!art.naturalWidth) return;
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      if (!width || !height) return;
+      const dpr = Math.min(2,devicePixelRatio);
+      if (canvas.width !== Math.round(width*dpr)) canvas.width = Math.round(width*dpr);
+      if (canvas.height !== Math.round(height*dpr)) canvas.height = Math.round(height*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const t = duration ? Math.min(1,(performance.now()-started)/duration) : 1;
+      const volume = layers.length + (old.length-layers.length)*(1-t)**2;
+      const colors = layers.length < old.length && t < 1 ? old : layers;
+      paintTestGlass(ctx,{ width,height },Array.from(colors, (c,i) => ({
+        color: paints[c as Shade] ?? "hidden", amount: Math.min(1,Math.max(0,volume-i))*4/size,
+      })),set,0);
+      cancelAnimationFrame(frame);
+      if (t < 1) frame = requestAnimationFrame(draw);
+    };
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    art.addEventListener("load",draw);
+    draw();
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); art.removeEventListener("load",draw); };
+  },[layers,size]);
+  return <canvas ref={ref} aria-hidden="true" />;
+}
+
+function mark(b: Board, i: number) {
+  const seal = lock(b,i);
+  if (seal) return seal === "یخ" ? "یخ · " + fa(3-b.moves) : seal;
+  if (served(b,i)) return "✓ آماده";
+  if (b.mode === "key" && !i && !b.key) return "کلید";
+  if (b.mode === "chain" && i === [0,3][b.chain]) return "از اینجا";
+  if (i !== 4) return "";
+  switch(b.mode) {
+    case "fixed": return "ثابت";
+    case "ring": return "فقط آبی";
+    case "small": return "استکان · ۲";
+    case "pitcher": return "پارچ · ۶";
+    default: return "";
+  }
+}
+
+function Cup({ b, i, picked, hint, click }: {
+  b: Board; i: number; picked: boolean; hint?: Move; click: () => void;
+}) {
+  const layers = b.cups[i]!, seal = lock(b,i), label = mark(b,i);
+  const size = capacity(b,i);
+  const description = seal === "پارچه" ? "" : Array.from(layers,c => names[c as Shade] ?? "پنهان").reverse().join("، ") || "خالی";
+  const guide = hint?.[0] === i ? "مبدأ" : hint?.[1] === i ? "مقصد" : "";
+  return <button className="cup" data-index={i} data-size={size} data-seal={seal}
+    data-done={served(b,i)} data-guide={!!guide} aria-pressed={picked}
+    aria-label={["لیوان "+fa(i+1),label,description,guide].filter(Boolean).join("، ")} onClick={click}>
+    <span className="vessel">
+      <Vessel layers={layers} size={size}/>
+      {seal === "پارچه" && <span className="cloth" />}
+      {seal === "یخ" && <span className="ice">❄</span>}
+      {seal === "درپوش" && <span className="lid" />}
+      {(seal === "قفل" || seal === "زنجیر") && <span className="belt"><img src="/assets/cafegard/shop/controls/lock.webp" alt=""/></span>}
+      {label === "کلید" && <svg className="key" viewBox="0 0 42 22" fill="none" stroke="#ffe59a" strokeWidth="4"><circle cx="10" cy="11" r="7"/><path d="M17 11H39V18M31 11V16"/></svg>}
+      {label === "ثابت" && <span className="base" />}
+      {label === "فقط آبی" && <span className="ring" />}
+      {b.mode === "hidden" && Array.from(layers,(c,k) => c === c.toLowerCase() &&
+        <span key={k} className="secret" style={{bottom:(9+k*21)+"%"}}>؟</span>)}
+    </span>
+    <span className="tag">{fa(i+1)}{(guide || label) && <b>{guide || label}</b>}</span>
+  </button>;
+}
+
+const tip = (b:Board) => b.mode === "order" && b.tip !== null
+  ? b.tip ? "سفارش به‌موقع آماده شد. ۱۵ سکه انعام گرفتی!" : "انعام از دست رفت. هنوز می‌تونی مرحله رو ببری."
+  : b.mode === "gold" ? "هدف طلایی · ۵ حرکت" : "";
+export function Play({mode, next}: {mode:Mode; next:()=>void}) {
+  const [history,setHistory] = useState(() => [initial(mode)]);
+  const b = history.at(-1)!;
+  const [source,select] = useState<number>();
+  const [message,tell] = useState("");
+  const [hint,guide] = useState<Move>();
+  // Retain a suggested route while the tester follows it. A fresh search on
+  // every click can suggest reversing the previous step in symmetric puzzles.
+  const route = useRef<Move[]>([]);
+  const [deadline,start] = useState(0);
+  const [left,time] = useState(seconds);
+  const done = won(b);
+  const expired = mode === "rush" && left === 0 && !done;
+  useEffect(() => {
+    if (!deadline || done || expired) return;
+    const id = window.setInterval(() => time(Math.max(0, Math.ceil((deadline-Date.now())/1000))),100);
+    return () => clearInterval(id);
+  },[deadline,done,expired]);
+  function reset() {
+    route.current = [];
+    setHistory([initial(mode)]); select(undefined); tell(""); guide(undefined); start(0); time(seconds);
+  }
+  function undo() {
+    route.current = [];
+    setHistory(history.slice(0,-1)); select(undefined); tell(""); guide(undefined);
+  }
+  function click(i:number) {
+    if (done || expired || (deadline && Date.now() >= deadline)) return;
+    tell("");
+    if (source === i) { select(undefined); guide(undefined); return; }
+    if (source === undefined) {
+      const error = blocked(b,i);
+      if (error) return tell(error);
+      if (mode === "rush" && !deadline) start(Date.now()+seconds*1000);
+      select(i);
+      if (hint?.[0] !== i) guide(undefined);
+      return;
+    }
+    const after = pour(b,source,i);
+    if (typeof after === "string") {
+      if (!blocked(b,i)) { select(i); guide(undefined); tell("مبدأ به لیوان "+fa(i+1)+" تغییر کرد."); }
+      else tell(after);
+      return;
+    }
+    select(undefined);
+    guide(undefined);
+    const suggested = route.current[0];
+    route.current = suggested && suggested[0] === source && suggested[1] === i
+      ? route.current.slice(1) : [];
+    setHistory([...history,after]);
+    if (!won(after) && !choices(after).length) tell("حرکتی نمانده. یک حرکت برگرد.");
+    else if (lock(b,2) && !lock(after,2)) tell("لیوان ۳ آزاد شد!");
+  }
+  function help() {
+    if (!route.current.length) route.current = solution(b) ?? [];
+    const move = route.current[0];
+    select(undefined); guide(move);
+    tell(move ? "از لیوان "+fa(move[0]+1)+" به لیوان "+fa(move[1]+1)+" بریز." : "مسیر حل پیدا نشد. یک حرکت برگرد.");
+  }
+  return <div className="play">
+    <div className="stats">
+      <span>{fa(b.moves)} حرکت</span>
+      <span>{fa(b.cups.filter((_,i)=>served(b,i)).length)} از ۴ آماده</span>
+      {mode === "rush" && <strong data-low={left<=10}>{fa(left)} ثانیه</strong>}
+    </div>
+    <div className="table">
+      {b.cups.map((_,i) => <Cup key={i} b={b} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
+      {(done || expired) && <div className="outcome" role="status">
+        <h2>{expired ? "زمان تموم شد!" : "نوشیدنی‌ها آماده‌ان!"}</h2>
+        <p>{fa(b.moves)} حرکت {bonus(b)>0 ? " · "+fa(bonus(b))+" سکهٔ آزمایشی" :
+          mode==="gold" ? " · بدون جایزهٔ طلایی" : mode==="order" ? " · بدون انعام" : ""}</p>
+        <button className="gold" onClick={expired ? reset : next}>{expired ? "دوباره امتحان کن" : "حالت بعدی ←"}</button>
+      </div>}
+    </div>
+    <div className="feedback" role="status">{done || expired ? "نظرت را دربارهٔ این حالت ثبت کن." :
+      message || tip(b) || (source !== undefined ? "مقصد را انتخاب کن." : "یک لیوان را انتخاب کن، بعد روی مقصد بزن.")}</div>
+    <div className="tools">
+      <button disabled={history.length===1 || expired || (done && mode==="rush")} onClick={undo}>↶ برگشت</button>
+      <button disabled={done || expired} onClick={help}>راهنمای حرکت</button>
+      <button onClick={reset}>↻ از اول</button>
+    </div>
+  </div>;
+}
