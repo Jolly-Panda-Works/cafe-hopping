@@ -634,7 +634,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                       const move = occupied(index);
                       return (
                         <button key={index} type="button" data-glass={index}
-                          className={`cafe-cup${selected === index ? " is-selected" : ""}${filled ? " is-filled" : ""}${(move?.source === index || move?.destination === index) ? " is-in-flight" : ""}${move?.destination === index ? " is-destination" : ""}`}
+                          className={`cafe-cup${selected === index ? " is-selected" : ""}${filled ? " is-filled" : ""}${move ? " is-in-flight" : ""}`}
                           aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), [...tube].reverse().map(layer => copy.colors[layer]).join(copy.separator) || copy.empty].join(copy.separator)}
                           aria-pressed={selected === index} disabled={busy || !!boardMotion || !!move || filled} onClick={() => choose(index)}>
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}

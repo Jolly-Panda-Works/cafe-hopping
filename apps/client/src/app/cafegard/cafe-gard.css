@@ -478,12 +478,11 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   background: radial-gradient(ellipse, #240c00a6, transparent 70%);
 }
 .cafe-cup.is-selected .cafe-glass { transform: translateY(-.35rem); filter: drop-shadow(0 0 .2rem #ffdb6870); }
-.cafe-cup.is-destination .cafe-glass { filter: drop-shadow(0 0 .37rem #ffdb68); }
 .cafe-cup.is-in-flight .cafe-glass { visibility: hidden; }
 .cafe-invalid { position: absolute; inset: 3% 6%; border: 2px solid #ff7b5d; border-radius: .75rem; animation: cafe-invalid .33s ease both; pointer-events: none; }
 .cafe-pour { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .cafe-flying-glass { position: absolute; z-index: 1; }
-.cafe-stream { position: absolute; z-index: 2; opacity: 0; width: max(.24rem, .9cqw); translate: -50% 0; transform-origin: top; border-radius: 70% 40% 40% 40%; background: linear-gradient(90deg, #fffc, var(--liquid) 42%, var(--liquid)); box-shadow: 0 0 .55rem var(--liquid); }
+.cafe-stream { position: absolute; z-index: 2; opacity: 0; width: max(.24rem, .9cqw); translate: -50% 0; transform-origin: top; border-radius: 70% 40% 40% 40%; background: var(--liquid); }
 
 .cafe-dialog {
   box-sizing: border-box;
