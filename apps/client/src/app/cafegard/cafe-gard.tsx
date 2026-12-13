@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
@@ -143,7 +143,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const sceneLayer = useRef<HTMLDivElement>(null);
   const sceneOverlay = useRef<HTMLDivElement>(null);
   const transitionManager = useRef<SceneTransitionManager | null>(null);
-  const whipFilter = useId();
   const effects = useRef(new Set<HTMLAudioElement>());
   const ambience = useRef<HTMLAudioElement>(null);
   const audioUrls = useRef(new Map<string, string>());
@@ -163,13 +162,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   useEffect(() => {
     if (!sceneLayer.current || !sceneOverlay.current) return;
     const manager = new SceneTransitionManager(sceneLayer.current, sceneOverlay.current, {
-      halfDurationMs: exitDuration,
-      peakFilter: `url("#${whipFilter}")`,
       reducedMotion: () => reducedMotion,
     });
     transitionManager.current = manager;
     return () => { manager.dispose(); transitionManager.current = null; };
-  }, [reducedMotion, whipFilter]);
+  }, [reducedMotion]);
 
   const changeScene = useCallback((commit: () => void) => {
     const manager = transitionManager.current;
@@ -865,13 +862,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </button>
         )}
         <div ref={sceneOverlay} className="cafe-transition-overlay" aria-hidden="true" />
-        <svg className="cafe-transition-filters" aria-hidden="true">
-          <filter id={whipFilter} x="-12%" y="-6%" width="124%" height="112%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".009 .024" numOctaves="1" seed="3" result="warp" />
-            <feDisplacementMap in="SourceGraphic" in2="warp" scale="10" xChannelSelector="R" yChannelSelector="G" />
-            <feGaussianBlur stdDeviation="11 .45" />
-          </filter>
-        </svg>
       </section>
     </div>
   );
