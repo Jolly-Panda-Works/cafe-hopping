@@ -68,9 +68,9 @@ function Lab() {
       </aside>
       <section>
         <div className="lead">
-          <button aria-label="حالت قبلی" onClick={()=>go(index-1)}>→</button>
+          <button aria-label="حالت قبلی" onClick={()=>go(index-1)}><img alt="" src="/assets/cafegard/header/back.webp"/></button>
           <div><h1>{title}</h1><p>{rule}</p></div>
-          <button aria-label="حالت بعدی" onClick={()=>go(index+1)}>←</button>
+          <button aria-label="حالت بعدی" onClick={()=>go(index+1)}><img alt="" src="/assets/cafegard/header/back.webp"/></button>
         </div>
         <Play key={id} mode={id} next={()=>go(index+1)}/>
         <div className="review">

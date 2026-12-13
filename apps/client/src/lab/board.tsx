@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { RimFruit } from "../app/cafegard/rim-fruit";
+import { paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
+import type { DisplayColor } from "@/modules/home/mini-games/color-sort/api/dto";
 import { getTestGlass, paintTestGlass } from "../app/cafegard/glass-test";
 import { blocked, bonus, capacity, choices, initial, lock, pour, seconds, served, solution, won, type Board, type Mode, type Move } from "./rules";
 
@@ -7,12 +10,26 @@ const paints = { R:"apple", B:"blue", Y:"pear", G:"lime" } as const;
 const names = { R:"قرمز", B:"آبی", Y:"زرد", G:"سبز" };
 type Shade = keyof typeof paints;
 
+// The generated pitcher has an off-centre cavity, leaving the handle on the right.
+function paintPitcher(ctx: CanvasRenderingContext2D, width: number, height: number,
+  fill: { color: DisplayColor; amount: number }[]) {
+  ctx.clearRect(0,0,width,height);
+  ctx.save();
+  ctx.translate(width * .405, 0);
+  const half = width * .27;
+  ctx.beginPath();
+  ctx.roundRect(-half,height*.1,half*2,height*.78,[2,2,height*.08,height*.08]);
+  ctx.clip();
+  paintGlassLiquid(ctx,half,height,fill,0,level => height*(.84-.176*level),()=>half);
+  ctx.restore();
+}
+
 function Vessel({ layers, size }: { layers: string; size: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const previous = useRef(layers);
   useEffect(() => {
     const canvas = ref.current!;
-    const set = size === 2 ? "tea" : size === 6 ? "octagon" : "classic";
+    const set = size === 2 ? "tea" : "classic";
     const art = getTestGlass(set);
     const ctx = canvas.getContext("2d", { willReadFrequently:true })!;
     const old = previous.current;
@@ -31,9 +48,11 @@ function Vessel({ layers, size }: { layers: string; size: number }) {
       const t = duration ? Math.min(1,(performance.now()-started)/duration) : 1;
       const volume = layers.length + (old.length-layers.length)*(1-t)**2;
       const colors = layers.length < old.length && t < 1 ? old : layers;
-      paintTestGlass(ctx,{ width,height },Array.from(colors, (c,i) => ({
+      const fill = Array.from(colors, (c,i) => ({
         color: paints[c as Shade] ?? "hidden", amount: Math.min(1,Math.max(0,volume-i))*4/size,
-      })),set,0);
+      }));
+      if (size === 6) paintPitcher(ctx,width,height,fill);
+      else paintTestGlass(ctx,{ width,height },fill,set,0);
       cancelAnimationFrame(frame);
       if (t < 1) frame = requestAnimationFrame(draw);
     };
@@ -75,12 +94,14 @@ function Cup({ b, i, picked, hint, click }: {
     <span className="vessel">
       <Vessel layers={layers} size={size}/>
       {seal === "پارچه" && <span className="cloth" />}
-      {seal === "یخ" && <span className="ice">❄</span>}
+      {seal === "یخ" && <span className="ice" />}
       {seal === "درپوش" && <span className="lid" />}
-      {(seal === "قفل" || seal === "زنجیر") && <span className="belt"><img src="/assets/cafegard/shop/controls/lock.webp" alt=""/></span>}
-      {label === "کلید" && <svg className="key" viewBox="0 0 42 22" fill="none" stroke="#ffe59a" strokeWidth="4"><circle cx="10" cy="11" r="7"/><path d="M17 11H39V18M31 11V16"/></svg>}
+      {seal === "قفل" && <span className="belt" />}
+      {seal === "زنجیر" && <span className="chain" />}
+      {label === "کلید" && <span className="key" />}
       {label === "ثابت" && <span className="base" />}
       {label === "فقط آبی" && <span className="ring" />}
+      {served(b,i) && <RimFruit src={"/assets/cafegard/garnish/"+paints[layers[0] as Shade]+".webp"} cluster={layers[0]==="B"} />}
       {b.mode === "hidden" && Array.from(layers,(c,k) => c === c.toLowerCase() &&
         <span key={k} className="secret" style={{bottom:(9+k*21)+"%"}}>؟</span>)}
     </span>
@@ -159,6 +180,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     <div className="table">
       {b.cups.map((_,i) => <Cup key={i} b={b} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
       {(done || expired) && <div className="outcome" role="status">
+        <img className="portrait" alt="" src={"/assets/cafegard/scenes/barista-"+(expired?"loss":"win")+".webp"} />
         <h2>{expired ? "زمان تموم شد!" : "نوشیدنی‌ها آماده‌ان!"}</h2>
         <p>{fa(b.moves)} حرکت {bonus(b)>0 ? " · "+fa(bonus(b))+" سکهٔ آزمایشی" :
           mode==="gold" ? " · بدون جایزهٔ طلایی" : mode==="order" ? " · بدون انعام" : ""}</p>

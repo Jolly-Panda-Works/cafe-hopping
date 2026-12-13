@@ -28,38 +28,45 @@ nav em{margin-right:auto;font-style:normal;color:var(--gold)}
 nav [aria-current],.gold,.votes button[aria-pressed=true]{color:#102d25;background:linear-gradient(#ffe197,#ffbd38 70%,#ee9d17);box-shadow:inset 0 1px #ffedb9,0 3px 6px #00131088;font-weight:800}
 nav [aria-current] *{color:inherit}
 select{display:none}
-.lead{padding:12px 18px;min-height:119px;text-align:center;background:linear-gradient(#041418b8,#012220f2),url("/assets/cafegard/shop/cafe.webp") center 48% / cover}
+.lead{padding:12px 18px;min-height:119px;text-align:center;background:linear-gradient(90deg,#00191859,#001a1cb0 26% 74%,#00191859),url("/assets/cafegard/scenes/counter-phone.webp") center 23% / cover}
 .lead button,.dialog-head button{border-radius:50%;width:42px;flex-shrink:0;height:42px;padding:0;border-color:#ffc9629c;color:var(--gold);font:24px Arial}
 .lead p{margin:4px auto 0;max-width:440px;font-size:14px}
 .stats{justify-content:center;gap:32px;padding:6px;color:#ffe5a7;background:#063431;border-block:1px solid #b78a45;font-size:14px}
 [data-low=true]{color:#ff9979}
-.table{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);position:relative;padding:10px 6%;row-gap:6px;background:linear-gradient(#042a2373,#0026258c),url("/assets/cafegard/shop/jade.webp") center/cover;box-shadow:inset 0 0 44px #00191bc7}
+.table{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);position:relative;padding:10px 6%;row-gap:6px;background:linear-gradient(#042a230c,#00262544),url("/assets/cafegard/shop/jade.webp") center/cover;box-shadow:inset 0 0 44px #00191bc7}
 .cup,.cup:hover:not(:disabled){background:transparent;border:0;display:grid;justify-items:center;align-content:end;gap:8px;padding:12px 0 3px;position:relative;min-height:calc(var(--h) + 52px);--h:clamp(112px,16vh,180px)}
 .vessel{position:relative;height:var(--h);aspect-ratio:1/2;transition:transform .18s ease;filter:drop-shadow(0 5px 3px #00130fc9)}
 canvas{height:100%;width:100%;display:block}
 .cup[aria-pressed=true] .vessel{transform:translateY(-10px);filter:drop-shadow(0 0 6px #ffcd5c)}
 .cup[data-size="2"] .vessel{height:calc(var(--h)*.7);aspect-ratio:.63}
-.cup[data-size="6"] .vessel{aspect-ratio:.68}
-.cup[data-size="6"] .vessel:before{content:"";position:absolute;top:23%;right:-17%;width:22%;height:44%;border:4px solid #ffe6a9b0;border-left:0;border-radius:0 70% 70% 0}
+.cup[data-size="6"] .vessel{aspect-ratio:285/350;transform-origin:40% 100%;left:7%}
+.cup[data-size="6"] .vessel:before{content:"";position:absolute;inset:0;background:url("./art/pitcher.webp") center/contain no-repeat}
+.cup[data-size="6"] canvas{position:relative;opacity:.92}
 .tag{direction:rtl;border-radius:20px;display:flex;gap:6px;align-items:center;justify-content:center;background:#00241fd9;min-width:28px;height:26px;padding:0 8px;font-size:13px;color:#fff0c4}
 .tag b{color:var(--gold)}
 .cup:is([aria-pressed=true],[data-guide=true]) .tag{background:var(--gold);color:#082827}
 .cup[data-guide=true] b{color:inherit}
 .cup[data-done=true] b{color:#8cf3bf}
-.cloth,.ice,.belt,.lid,.key,.base,.ring,.secret{position:absolute}
-.cloth{inset:-1% -18% 0;background:linear-gradient(95deg,#0005,transparent,#0006,transparent),url("/assets/cafegard/shop/tile.webp") center/cover;border-radius:18% 18% 0 0;border:3px solid #ffd06a;clip-path:polygon(10% 0,90% 0,100% 100%,74% 94%,48% 100%,23% 94%,0 100%)}
-.ice{inset:0 -7%;background:linear-gradient(135deg,#dcfaffec,#60c7f5a1,#d5faffce);border:2px solid #d5f8ff;box-shadow:inset 0 0 14px white;border-radius:14%;display:grid;place-items:center;color:#fff;font-size:38px;text-shadow:0 1px 5px #1468ac}
-.belt{inset:40% 0 auto;background:repeating-linear-gradient(45deg,#462b13,#cda356 6px,#3c2714 9px);height:15%;border-radius:5px}
-.belt img{width:52%;transform:translateY(-28%);filter:drop-shadow(0 2px 3px #000)}
-.lid,.base,.ring{inset:0 0 auto;background:linear-gradient(#ffdd89,#ac580c);height:12%;border-radius:45%;box-shadow:0 2px 5px #0007}
-.base{inset:auto 0 0;height:7%;border-radius:5px}
-.ring{background:none;border:4px solid #189aff;box-shadow:0 0 7px #00aaff}
-.key{width:60%;left:20%;bottom:52%;filter:drop-shadow(0 1px 2px #000)}
+.vessel>span{position:absolute;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+.cup[data-seal="پارچه"] canvas{visibility:hidden}
+.cloth{inset:-4% -30% -2%;background-image:url("./art/cloth.webp")}
+.ice{inset:-5% -11% -3%;background-image:url("./art/ice.webp");opacity:.85}
+.lid{inset:-16% -4% auto;height:27%;background-image:url("./art/lid.webp")}
+.belt{inset:32% -12% auto;height:36%;background-image:url("./art/lock.webp")}
+.chain{inset:19% -6% 20%;background-image:url("./art/chain.webp")}
+.key{width:44%;height:25%;left:28%;bottom:49%;background-image:url("./art/key.webp");filter:drop-shadow(0 1px 2px #000)}
+.base{inset:auto -12% -3%;height:24%;background-image:url("./art/base.webp")}
+.ring{inset:-2% -7% auto;height:16%;background-image:url("./art/ring.webp")}
+.rim-fruit{position:absolute;top:0;left:0;width:100%;overflow:visible;transform:translateY(-50%);pointer-events:none}
+.cafe-fruit{filter:drop-shadow(0 2px 2px #001c1a99);animation:garnish .36s ease-out}
+@keyframes garnish{from{opacity:0;translate:0 -36px}}
+.portrait{width:min(28%,132px);aspect-ratio:1;border:2px solid #ffc657;border-radius:50%;object-fit:cover;object-position:center 25%;margin-bottom:8px}
 .secret{left:30%;width:40%;font-weight:800}
 .outcome{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;direction:rtl;background:#001d1eea}
 .feedback{color:#ffe0a0;text-align:center;padding:9px 5px;font-size:14px}
 .tools,.review{padding:0 18px 14px}
-.tools button{flex:1}
+.tools button{flex:1;white-space:nowrap}
+.tools button:nth-child(2){flex:1.55}
 .review{border-top:1px solid var(--line);padding-top:14px;background:#082f2e}
 .votes button{padding:5px 12px;border-radius:32px;font-size:14px}
 .votes strong{margin-left:auto}
@@ -94,4 +101,29 @@ dialog .gold{width:100%}
   .secret{font-size:12px}
   .votes strong{font-size:12px}
 }
-@media(prefers-reduced-motion:reduce){.vessel{transition:none}}
+@media(prefers-reduced-motion:reduce){.vessel{transition:none}.cafe-fruit{animation:none}}
+
+header{position:relative;padding:7px 14px 9px;border-radius:20px 20px 0 0;background:radial-gradient(ellipse at center,#043533,#001616);border-bottom:2px solid #ffc657;box-shadow:0 2px 5px #0008,inset 0 -2px #81571c}
+header:after{content:"";position:absolute;left:50%;bottom:-1px;width:7px;height:7px;transform:translate(-50%,50%) rotate(45deg);background:#ffcc60;border:1px solid #764300}
+.lead button,.lead button:hover:not(:disabled){background:none;border:0}
+.lead button img{width:100%;display:block;filter:drop-shadow(0 2px 3px #00151699)}
+.lead button:last-child img{transform:scaleX(-1)}
+.lead p,.feedback,.tools button,.votes button,.summary,.stats{font:normal 20px/1.5 Cafe,Mikhak;text-shadow:0 2px 3px #001516}
+.lead p{max-width:510px}
+.stats{border-bottom:3px solid #ffc657}
+.summary,.tools button,.votes button,.gold{background:url("/assets/cafegard/shop/controls/filter.webp") center/100% 100% no-repeat;border:0;border-radius:40px;box-shadow:none}
+.summary b{color:#ffdc81;background:none}
+.tools button:nth-child(2),.gold,.votes button[aria-pressed=true]{background:url("/assets/cafegard/shop/controls/gold.webp") center/100% 100% no-repeat;color:#002929;text-shadow:none}
+.tools button,.votes button,.summary{padding:7px 16px}
+.tools button:hover:not(:disabled),.summary:hover:not(:disabled),.votes button:hover:not(:disabled){background-color:transparent;filter:brightness(1.13)}
+@media(max-width:740px){
+ header{padding:6px 8px}
+ .lead p,.feedback,.tools button,.votes button,.summary,.stats{font-size:clamp(15px,4.2vw,18px)}
+ .tools button,.votes button,.summary{padding:7px 7px}
+ .tools button{font-size:clamp(14px,4vw,17px)}
+ .feedback{font-size:15px}
+ .lead{min-height:110px}
+ .cup{padding-top:17px}
+ .vessel{max-height:34vw}
+ .cup[data-size="6"] .vessel{left:4%}
+}
