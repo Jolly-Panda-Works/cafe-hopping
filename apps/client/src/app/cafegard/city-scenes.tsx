@@ -38,7 +38,39 @@ function RainAudio({ muted }: { muted: boolean }) {
   return <audio ref={player} loop preload="none" src="/assets/cafegard/scenes/window-rain.mp3" />;
 }
 
-export function LobbyInterior({ city, muted }: { city: number; muted: boolean }) {
+// 8 columns, 10 rows. The last two rows lower the cup directly from the smile.
+const sequence: Keyframe[] = [];
+function playFrames(from: number, to: number) {
+  const step = Math.sign(to - from);
+  for (let frame = from; frame !== to; frame += step) {
+    const x = (frame % 8) * 88;
+    const y = Math.floor(frame / 8) * 88;
+    sequence.push({ transform: `translate(-${x}px, -${y}px)`, easing: "steps(1, end)" });
+  }
+}
+playFrames(0, 9);
+playFrames(9, 0);
+playFrames(0, 46);
+playFrames(45, 64);
+playFrames(63, 80);
+playFrames(27, -1);
+
+function Barista({ reduced }: { reduced: boolean }) {
+  const sprite = useRef<SVGImageElement>(null);
+  useEffect(() => {
+    if (reduced || !sprite.current?.animate) return;
+    const animation = sprite.current.animate(sequence, {
+      id: "brew-coffee", duration: (sequence.length - 1) * 1000 / 24, iterations: Infinity,
+    });
+    return () => animation.cancel();
+  }, [reduced]);
+
+  return <svg x="8" y="207" width="88" height="79" overflow="hidden">
+    <image ref={sprite} href={art("barista-poses")} width="704" height="880" />
+  </svg>;
+}
+
+export function LobbyInterior({ city, muted, reduced }: { city: number; muted: boolean; reduced: boolean }) {
   const rainy = ["tehran", "rasht"].includes(cities[city]![2]);
   const uid = useId().replace(/:/g, "");
   return <>{rainy && <RainAudio muted={muted} />}{[false, true].map(phone => {
@@ -62,9 +94,7 @@ export function LobbyInterior({ city, muted }: { city: number; muted: boolean })
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
-        <svg x="8" y="207" width="88" height="79" overflow="hidden">
-          <image className="barista-poses" href={art("barista-poses")} width="352" height="176" />
-        </svg>
+        <Barista reduced={reduced} />
         <defs>
           <linearGradient id={id + "mist"} x1="0" x2="0" y1="1" y2="0">
             <stop stopColor="#fff7df" stopOpacity="0" />

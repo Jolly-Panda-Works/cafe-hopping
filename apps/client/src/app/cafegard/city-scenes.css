@@ -45,18 +45,3 @@
 @keyframes rain-fall { to { transform:translateY(360px); } }
 [data-reduced-motion="true"] .window-rain { display:none; }
 @media (prefers-reduced-motion:reduce) { .window-rain { display:none; } }
-
-/* Eight hand poses in a 4 x 2 sheet. Pause while stirring and smelling the coffee. */
-.barista-poses { animation:brew-coffee 6.4s steps(1,end) infinite; }
-@keyframes brew-coffee {
-  0%, 12%, 24%, 94%, 100% { transform:translate(0,0); }
-  6%, 18%, 32%, 91% { transform:translate(-88px,0); }
-  36%, 87% { transform:translate(-176px,0); }
-  40%, 83% { transform:translate(-264px,0); }
-  44%, 79% { transform:translate(0,-88px); }
-  48%, 75% { transform:translate(-88px,-88px); }
-  60%, 71% { transform:translate(-176px,-88px); }
-  64% { transform:translate(-264px,-88px); }
-}
-[data-reduced-motion="true"] .barista-poses { animation:none; }
-@media (prefers-reduced-motion:reduce) { .barista-poses { animation:none; } }

@@ -647,7 +647,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
-            <LobbyInterior city={visibleCity} muted={progress.muted} />
+            <LobbyInterior city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
             <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()} />
             <section className="cafe-order-ticket"
               style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
