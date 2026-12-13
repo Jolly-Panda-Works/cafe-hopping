@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { cities } from "./journey";
 import "./city-scenes.css";
 
@@ -9,9 +9,39 @@ const paintings = cities.map(([, , id]) => ({
 export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.flatMap(p => Object.values(p))])];
 
-export function LobbyInterior({ city }: { city: number }) {
+// Each band repeats exactly one pane height, so the loop never jumps.
+const rainBands = [65, 36, 16].map((count, band) =>
+  Array.from({ length: count }, (_, i) => {
+    const x = 278 + (i * 73 + band * 41) % 177;
+    const y = (i * i * 31 + i * 137 + band * 93) % 360;
+    return `M${x} ${y}l-.6 ${5 + i % 7 + band * 4}`;
+  }).join(" "));
+
+function RainAudio({ muted }: { muted: boolean }) {
+  const player = useRef<HTMLAudioElement>(null);
+  useEffect(() => {
+    const clip = player.current!;
+    clip.volume = .095;
+    const sync = () => {
+      if (muted || document.hidden) clip.pause();
+      else if (clip.paused) void clip.play().catch(() => undefined);
+    };
+    sync();
+    document.addEventListener("pointerup", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clip.pause();
+      document.removeEventListener("pointerup", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [muted]);
+  return <audio ref={player} loop preload="none" src="/assets/cafegard/scenes/window-rain.mp3" />;
+}
+
+export function LobbyInterior({ city, muted }: { city: number; muted: boolean }) {
+  const rainy = ["tehran", "rasht"].includes(cities[city]![2]);
   const uid = useId().replace(/:/g, "");
-  return <>{[false, true].map(phone => {
+  return <>{rainy && <RainAudio muted={muted} />}{[false, true].map(phone => {
     const id = uid + (phone ? "tall" : "regular");
     const height = phone ? 1000 : 800;
     const offset = phone ? 156 : 0;
@@ -19,14 +49,19 @@ export function LobbyInterior({ city }: { city: number }) {
       viewBox={`0 0 450 ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <image href={art(phone ? "lobby-phone" : "lobby")} width="450" height={height} preserveAspectRatio="none"/>
       <g transform={`translate(0 ${offset})`}>
-        {city !== 0 && <>
+
           <defs><clipPath id={id}>
             <path d="M288 279V130L359 99V278Z M370 94L419 72V277H370Z M430 68L450 60V276H431Z
               M292 117Q310 52 358 10V87Z M370 82V2Q394 -16 418 -23V61Z M430 55V-27L450 -32V46Z"/>
           </clipPath></defs>
-          <image href={paintings[city]!.view} x="284" y="-33" width="170" height="313"
-            preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>
-        </>}
+          {city !== 0 && <image href={paintings[city]!.view} x="284" y="-33" width="170" height="313"
+            preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>}
+          {rainy && <g clipPath={`url(#${id})`} className="window-rain">
+            {rainBands.map((path, i) => <g key={i}>
+              <path d={path} transform="translate(0 -420)" />
+              <path d={path} transform="translate(0 -60)" />
+            </g>)}
+          </g>}
         <g className="room-steam">
           {[78,90,101].map(x => <path key={x} d={`M${x} 376 q14 -16 0 -32 t2 -36`}/>)}
         </g>

@@ -33,3 +33,11 @@
 .cafe-journey .journey-cta:active { scale:.96; }
 [data-reduced-motion="true"] :is(.room-steam path,.journey-cta) { animation:none; }
 [data-reduced-motion="true"] .room-steam { opacity:.22; }
+
+.window-rain { fill:none; stroke:#d4f3ff; stroke-linecap:round; }
+.window-rain g { animation:rain-fall 1.15s linear infinite; opacity:.32; stroke-width:.65; }
+.window-rain g:nth-child(2) { animation-duration:.78s; opacity:.48; stroke-width:.9; }
+.window-rain g:nth-child(3) { animation-duration:2.4s; opacity:.42; stroke-width:1.15; }
+@keyframes rain-fall { to { transform:translateY(360px); } }
+[data-reduced-motion="true"] .window-rain { display:none; }
+@media (prefers-reduced-motion:reduce) { .window-rain { display:none; } }
