@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
-import { hasMoves, isSortedTube, isWon, pourLiquid } from "@/modules/home/mini-games/color-sort/engine/puzzle";
+import { canMove, hasMoves, isSortedTube, isWon, pourLiquid } from "@/modules/home/mini-games/color-sort/engine/puzzle";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
 import { LobbyInterior, CityScene, cityAssets } from "./city-scenes";
@@ -52,6 +52,7 @@ const sounds = { start: "glass-entry.wav", select: "glass-clink.wav", pour: "sha
 type Screen = "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
 type DialogName = "settings" | "help" | "reward" | "purchase" | "warning";
 type BoardMotion = "enter" | "settle" | "exit" | null;
+const multiSelectDelay = 350;
 const entryDuration = 480;
 const exitDuration = 230;
 
@@ -65,6 +66,17 @@ async function preloadAudio(path: string, signal: AbortSignal) {
   const response = await fetch(path, { signal });
   if (!response.ok) throw new Error(`Could not load ${path}`);
   return response.blob();
+}
+
+// Reserve both ends of queued moves too, so a later pour cannot overtake a dependency.
+function runningPours(moves: Pour[]) {
+  const reserved = new Set<number>();
+  return moves.filter(({ source, destination }) => {
+    const free = !reserved.has(source) && !reserved.has(destination);
+    reserved.add(source);
+    reserved.add(destination);
+    return free;
+  });
 }
 
 function canContinue(board: Color[][]) {
@@ -96,7 +108,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [boardMotion, setBoardMotion] = useState<BoardMotion>(null);
   const [attempt, setAttempt] = useState(0);
   const [tubes, setTubes] = useState(initialBoard);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number[]>([]);
+  const presses = useRef(new Map<number, number>());
   const [pours, setPours] = useState<Pour[]>([]);
   // Keep the latest logical board even when animations land out of order.
   const batch = useRef({ active: new Set<Pour>(), board: initialBoard, count: 0 });
@@ -312,7 +325,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setReward(0);
       setLevel(next);
       setTubes(next === 1 ? initialBoard : boardForStage(next));
-      setSelected(null);
+      setSelected([]);
+      presses.current.clear();
       batch.current = { active: new Set(), board: initialBoard, count: 0 };
       setPours([]);
       setInvalid(null);
@@ -335,7 +349,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const { active, board: next, count } = batch.current;
     if (!active.delete(move)) return;
     setPours([...active]);
-    const filled = isSortedTube(next[move.destination]!);
+    const filled = isSortedTube(move.after[move.destination]!);
     if (filled) completedCups.current.push(move.destination);
     sound(filled ? "filled" : "land");
     if (active.size) return;
@@ -361,30 +375,33 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     sound("select");
   }
 
-  function choose(index: number) {
-    if (busy || occupied(index) || dialog || boardMotion || screen !== "play") return;
-    if (index === selected) {
-      setSelected(null);
+  function choose(index: number, addSource = false) {
+    if (busy || dialog || boardMotion || screen !== "play") return;
+    if (selected.includes(index)) {
+      setSelected(selected.filter(i => i !== index));
       setInvalid(null);
-      setMessage(copy.guide);
+      setMessage(selected.length > 1 ? copy.destination : copy.guide);
       return;
     }
+
+    // Match compatible sources in selection order against the logical board.
     const tube = tubes[index]!;
-    if (selected === null) {
+    const from = addSource && tube.length ? undefined :
+      selected.find(i => canMove(tubes, i, index));
+    if (from === undefined) {
       if (!tube.length) { reject(index, copy.chooseFilled); return; }
       setInvalid(null);
-      setSelected(index);
+      setSelected([...selected, index]);
       if (progress.vibration) navigator.vibrate?.(15);
       setMessage(copy.destination);
       sound("select");
       return;
     }
 
-    const next = pourLiquid(tubes, selected, index);
-    if (next === tubes) { reject(index, tube.length === capacity ? copy.full : copy.destination); return; }
+    const next = pourLiquid(tubes, from, index);
     const board = playArea.current;
-    const source = board?.querySelector(`[data-glass="${selected}"] .cafe-glass`);
-    const target = board?.querySelector(`[data-glass="${index}"] .cafe-glass`);
+    const source = board?.querySelector(`[data-glass="${from}"] .cafe-drink`);
+    const target = board?.querySelector(`[data-glass="${index}"] .cafe-drink`);
     if (!board || !source || !target) return;
     const bounds = board.getBoundingClientRect();
     const localRect = (element: Element) => {
@@ -392,8 +409,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       return { x: x - bounds.x, y: y - bounds.y, width, height };
     };
     const move: Pour = {
-      source: selected, destination: index, amount: next[index]!.length - tube.length,
-      color: tubes[selected]!.at(-1)!, before: tubes, after: next,
+      source: from, destination: index, amount: next[index]!.length - tube.length,
+      color: tubes[from]!.at(-1)!, before: tubes, after: next,
       origin: localRect(source), target: localRect(target),
     };
     batch.current.active.add(move);
@@ -402,7 +419,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     setTubes(next);
     setPours([...batch.current.active]);
     setInvalid(null);
-    setSelected(null);
+    setSelected(selected.filter(i => i !== from));
     setMessage(copy.pouring);
   }
 
@@ -527,8 +544,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     setProgress(state => ({ ...state, muted: !state.muted }));
   }
 
-  const shownTubes = tubes;
-  const occupied = (index: number) => pours.find(p => p.source === index || p.destination === index);
+  const running = runningPours(pours);
+  const occupied = (index: number) => running.find(p => p.source === index || p.destination === index);
+  // A queued glass keeps its previous contents until its animation takes over.
+  const shownTubes = tubes.map((tube, i) =>
+    pours.find(p => p.source === i || p.destination === i)?.before[i] ?? tube);
   const visibleCity = progress.arrivedCity;
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const lockedControls = busy || pours.length > 0 || !!boardMotion;
@@ -630,17 +650,30 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   <div className="cafe-board-row" key={row}>
                     {shownTubes.slice(row === 0 ? 0 : split, row === 0 ? split : undefined).map((tube, offset) => {
                       const index = row * split + offset;
-                      const filled = isSortedTube(tube);
+                      const filled = isSortedTube(tubes[index]!);
                       const move = occupied(index);
                       return (
                         <button key={index} type="button" data-glass={index}
-                          className={`cafe-cup${selected === index ? " is-selected" : ""}${filled ? " is-filled" : ""}${move ? " is-in-flight" : ""}`}
-                          aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), [...tube].reverse().map(layer => copy.colors[layer]).join(copy.separator) || copy.empty].join(copy.separator)}
-                          aria-pressed={selected === index} disabled={busy || !!boardMotion || !!move || filled} onClick={() => choose(index)}>
+                          className={`cafe-cup${selected.includes(index) ? " is-selected" : ""}${filled ? " is-filled" : ""}${move ? " is-in-flight" : ""}`}
+                          aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), [...tubes[index]!].reverse().map(layer => copy.colors[layer]).join(copy.separator) || copy.empty].join(copy.separator)}
+                          aria-pressed={selected.includes(index)}
+                          disabled={busy || !!boardMotion || filled}
+                          onPointerDown={e => {
+                            if (e.button === 0) presses.current.set(e.pointerId, e.timeStamp);
+                          }}
+                          onContextMenu={e => e.preventDefault()}
+                          onPointerLeave={e => presses.current.delete(e.pointerId)}
+                          onPointerCancel={e => presses.current.delete(e.pointerId)}
+                          onPointerUp={e => {
+                            const start = presses.current.get(e.pointerId);
+                            presses.current.delete(e.pointerId);
+                            if (start !== undefined && e.button === 0) choose(index, e.shiftKey || e.timeStamp - start >= multiSelectDelay);
+                          }}
+                          onClick={e => { if (!e.detail) choose(index, e.shiftKey); }}>
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
                             <Glass layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
-                            {filled && move?.destination !== index && (progress.equippedDecor === "fruit"
+                            {filled && isSortedTube(tube) && !move && (progress.equippedDecor === "fruit"
                               ? <Fruit color={tube[0]!} set={activeGlassSet} />
                               : <img alt="" className="cup-decor" src={shopArt(progress.equippedDecor)} />)}
                           </span>
@@ -668,7 +701,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                 {glassSets.map(([set, name]) => <option key={set} value={set}>{name}</option>)}
               </select>
             </label>}
-            {pours.map(move => <PourAnimation key={move.source} move={move} reducedMotion={reducedMotion} onTransfer={transfer} onFinish={finish} glassSet={activeGlassSet} />)}
+            {running.map(move => <PourAnimation key={move.source} move={move} reducedMotion={reducedMotion} onTransfer={transfer} onFinish={finish} glassSet={activeGlassSet} />)}
           </div>
         )}
         {screen === "store" && (
