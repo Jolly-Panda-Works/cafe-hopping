@@ -175,7 +175,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   useEffect(() => {
     if (showStudioIntro) return;
     const images = [
-      `${art}/icon.png`,
       ...["loading", "loading-plaque", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-shop", "hud-settings",
         "win", "win-phone", "loss", "loss-phone", "bundle",

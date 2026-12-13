@@ -72,6 +72,8 @@ jobs:
           mkdir -p out
           for edition in persian english; do
             apk="apps/mobile/android/app/build/outputs/apk/$edition/release/app-$edition-release.apk"
+            echo "$edition APK: $(stat -c %s "$apk") bytes" >> "$GITHUB_STEP_SUMMARY"
+            unzip -l "$apk" 'assets/public/*' | tail -1
             package_id=$(node -p "require('./game.config.json').android.editions.$edition.appId")
             locale=$(node -p "require('./game.config.json').android.editions.$edition.locale")
             "$tools/apksigner" verify --print-certs "$apk" |
