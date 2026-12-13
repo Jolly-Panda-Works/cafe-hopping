@@ -62,7 +62,7 @@ export function LobbyInterior({ city, muted }: { city: number; muted: boolean })
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
-        <svg x="8" y="200" width="88" height="86" overflow="hidden">
+        <svg x="8" y="207" width="88" height="79" overflow="hidden">
           <image className="barista-poses" href={art("barista-poses")} width="352" height="176" />
         </svg>
         <defs>
