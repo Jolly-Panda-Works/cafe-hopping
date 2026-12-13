@@ -140,3 +140,13 @@ header:after{content:"";position:absolute;left:50%;bottom:-1px;width:7px;height:
  .vessel{max-height:34vw}
  .cup[data-size="6"] .vessel{left:4%}
 }
+
+.challenge{display:flex;align-items:center;gap:8px;padding:7px 4%;font-size:14px;color:#ffdd85;background:#012021}
+.challenge:before{content:"";width:32px;height:36px;background:url("./art/timer.webp") center/contain no-repeat}
+.gold-limit:before{background-image:url("./art/star.webp")}
+.challenge[data-low=true]{color:#ff8966}
+.challenge progress{appearance:none;flex:1;min-width:30px;width:auto;height:11px;border:0;border-radius:20px;overflow:hidden}
+.challenge progress::-webkit-progress-bar{background:#194743}
+.challenge progress::-webkit-progress-value{background:currentColor;border-radius:20px;transition:width .5s linear}
+.challenge progress{color:inherit;accent-color:currentColor}
+@media(prefers-reduced-motion:reduce){.challenge progress::-webkit-progress-value{transition:none}}

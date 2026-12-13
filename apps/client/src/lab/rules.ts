@@ -21,6 +21,7 @@ export type Board = {
   mode: Mode; cups: string[]; moves: number; key: boolean; chain: number; tip: boolean | null;
 };
 export const seconds = 45;
+export const goldLimit = 5;
 export const thawMoves = 3;
 export function initial(mode: Mode): Board {
   const layouts: Partial<Record<Mode, string[]>> = {
@@ -84,7 +85,7 @@ export function pour(b: Board, from: number, to: number): Board | string {
 }
 export function bonus(b: Board) {
   if (b.mode === "order" && b.tip) return 15;
-  if (b.mode === "gold" && b.moves <= 5 && won(b)) return 60;
+  if (b.mode === "gold" && b.moves <= goldLimit && won(b)) return 60;
   return 0;
 }
 export type Move = [number, number];

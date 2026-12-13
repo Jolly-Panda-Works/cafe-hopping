@@ -3,7 +3,7 @@ import { RimFruit } from "../app/cafegard/rim-fruit";
 import { paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 import type { DisplayColor } from "@/modules/home/mini-games/color-sort/api/dto";
 import { getTestGlass, paintTestGlass } from "../app/cafegard/glass-test";
-import { blocked, bonus, capacity, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
+import { blocked, bonus, capacity, goldLimit, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
 const paints = { R:"apple", B:"blue", Y:"pear", G:"lime" } as const;
@@ -116,7 +116,7 @@ function Cup({ b, i, picked, hint, click, previous }: {
 
 const tip = (b:Board) => b.mode === "order" && b.tip !== null
   ? b.tip ? "سفارش به‌موقع آماده شد. ۱۵ سکه انعام گرفتی!" : "انعام از دست رفت. هنوز می‌تونی مرحله رو ببری."
-  : b.mode === "gold" ? "هدف طلایی · ۵ حرکت" : "";
+  : b.mode === "gold" && b.moves >= goldLimit ? "فرصت جایزه تمام شد. هنوز می‌تونی مرحله رو ببری." : "";
 export function Play({mode, next}: {mode:Mode; next:()=>void}) {
   const [history,setHistory] = useState(() => [initial(mode)]);
   const b = history.at(-1)!;
@@ -180,8 +180,17 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     <div className="stats">
       <span>{fa(b.moves)} حرکت</span>
       <span>{fa(b.cups.filter((_,i)=>served(b,i)).length)} از ۴ آماده</span>
-      {mode === "rush" && <strong data-low={left<=10}>{fa(left)} ثانیه</strong>}
     </div>
+    {mode === "rush" && <div className="challenge" data-low={left<=10}>
+      <strong role="timer">{fa(left)} ثانیه</strong>
+      <progress max={seconds} value={left} aria-label="زمان باقی‌مانده"/>
+      <small>{!deadline ? "منتظر شروع" : done || expired ? "پایان" : "زمان باقی‌مانده"}</small>
+    </div>}
+    {mode === "gold" && <div className="challenge gold-limit" data-low={b.moves >= goldLimit && !bonus(b)}>
+      <strong>{fa(Math.max(0,goldLimit-b.moves))} حرکت مانده</strong>
+      <progress max={goldLimit} value={Math.max(0,goldLimit-b.moves)} aria-label="حرکت‌های مانده تا جایزه"/>
+      <small>{b.moves >= goldLimit && !bonus(b) ? "بدون جایزه" : "۶۰ سکه"}</small>
+    </div>}
     <div className="table">
       {b.cups.map((_,i) => <Cup key={i} b={b} previous={history.at(-2)} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
       {(done || expired) && <div className="outcome" role="status">
