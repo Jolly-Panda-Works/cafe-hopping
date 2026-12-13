@@ -455,11 +455,14 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-cup:disabled { cursor: default; }
 .cafe-drink { position: relative; display: block; }
 .cafe-cup .cafe-drink { width: var(--glass-width); height: var(--glass-height); }
-.cafe-fruit {
-  position: absolute; pointer-events: none; transform: translate(-50%, -64%);
-  height: auto; max-height: 34%; object-fit: contain;
-  filter: drop-shadow(0 1px 1px #35140299);
+.fruit-anchor {
+  position:absolute; left:50%; transform:translateX(-50%); pointer-events:none;
 }
+.rim-fruit {
+  position:absolute; left:0; top:0; width:100%; overflow:visible;
+  transform:translateY(-50%); pointer-events:none;
+}
+.cafe-fruit { transform-box:fill-box; filter:drop-shadow(0 1px 1px #35140299); }
 .cafe-glass-test {
   position: absolute;
   z-index: 3;

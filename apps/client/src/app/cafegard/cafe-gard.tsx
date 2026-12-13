@@ -9,6 +9,7 @@ import { completedGlass, pourVisible, visibleColor } from "./visibility";
 import { canMove, hasMoves } from "@/modules/home/mini-games/color-sort/engine/puzzle";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
+import { RimFruit } from "./rim-fruit";
 import { LobbyInterior, CityScene, cityAssets } from "./city-scenes";
 import { interfaceCopy } from "./interface-copy";
 import { WarningPopup, DecorButton, Icon, Modal, Title } from "./interface";
@@ -42,9 +43,10 @@ function Fruit({ color, set }: { color: Color; set: GlassSet }) {
   const art = getTestGlass(set);
   const ratio = art.naturalWidth / art.naturalHeight || .55;
   const scale = Math.min(1, ratio / .55);
-  const top = 1 - .95 * Math.min(1, .55 / ratio);
-  return <img className="cafe-fruit" alt="" src={garnish(color)}
-    style={{ width: scale * 69 + "%", left: (50 - scale * 30) + "%", top: top * 100 + "%" }} />;
+  const top = 1 - Math.min(1, .55 / ratio);
+  return <span className="fruit-anchor" style={{ width: scale * 100 + "%", top: top * 100 + "%" }}>
+    <RimFruit src={garnish(color)} cluster={color === "blue" || color === "grapes"} />
+  </span>;
 }
 
 const audio = "/assets/home/color-sort";
