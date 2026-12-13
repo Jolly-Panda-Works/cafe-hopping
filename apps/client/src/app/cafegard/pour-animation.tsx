@@ -15,7 +15,8 @@ export function Glass({
 
   useEffect(() => {
     const canvas = drawing.current;
-    const context = canvas?.getContext("2d");
+    // Keep static glasses on the same raster path as their pixel-processed textures.
+    const context = canvas?.getContext("2d", { willReadFrequently: !moving && !added && !removed });
     if (!canvas || !context) return;
 
     const art = glassSet ? getTestGlass(glassSet) : getTubeArt();

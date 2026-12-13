@@ -41,7 +41,7 @@ function clearGlass(set: GlassSet, image: HTMLImageElement) {
   const canvas = document.createElement("canvas");
   const h = canvas.height = Math.min(640, image.naturalHeight);
   const w = canvas.width = Math.round(h * image.naturalWidth / image.naturalHeight);
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(image, 0, 0, w, h);
   const pixels = ctx.getImageData(0, 0, w, h);
   const data = pixels.data;
@@ -136,7 +136,7 @@ function goldenGlass(set: GlassSet, image: HTMLImageElement) {
   const canvas = document.createElement("canvas");
   const w = canvas.width = clear.width;
   const h = canvas.height = clear.height;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(image, 0, 0, w, h);
   const pixels = ctx.getImageData(0, 0, w, h).data;
   const outline = new Path2D();
