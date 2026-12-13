@@ -174,6 +174,11 @@ function goldenGlass(set: GlassSet, image: HTMLImageElement) {
   return canvas;
 }
 
+export function prepareGlassTextures(set: GlassSet) {
+  const image = getTestGlass(set);
+  if (image.complete && image.naturalWidth) goldenGlass(set, image);
+}
+
 export function paintTestGlass(ctx: CanvasRenderingContext2D, size: { width: number; height: number },
   fill: readonly { color: Color; amount: number }[], set: GlassSet, tilt: number,
   geometry = glassGeometry(size, set), extra = false) {

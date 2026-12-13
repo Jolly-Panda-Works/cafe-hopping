@@ -15,7 +15,7 @@ import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgre
 import { cafeMessages, cafeNumbers, type CafeLanguage } from "./messages";
 import { Glass, PourAnimation, type Pour } from "./pour-animation";
 import { SceneTransitionManager } from "./scene-transition-manager";
-import { getTestGlass, glassSets, type GlassSet } from "./glass-test";
+import { getTestGlass, glassSets, prepareGlassTextures, type GlassSet } from "./glass-test";
 import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
@@ -190,6 +190,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
 
   useEffect(() => {
     if (showStudioIntro) return;
+    const initialGlass = readProgress(key).equippedGlassSet;
     const images = [
       ...["loading", "loading-plaque", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-shop",
@@ -217,7 +218,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       ...images.map(preload),
       ...garnishColors.map(color => preload(garnish(color))),
       getTubeArt().decode(),
-      ...glassSets.map(([set]) => getTestGlass(set).decode()),
+      ...glassSets.map(async ([set]) => {
+        await getTestGlass(set).decode();
+        if (active && set === initialGlass) prepareGlassTextures(set);
+      }),
       document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
       document.fonts.load('400 24px "Mikhak"', "Cafe 0123456789 ۰۱۲۳۴۵۶۷۸۹"),
       ...[party, ...Object.values(sounds).map(file => `${audio}/${file}`)]
@@ -260,6 +264,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       urls.clear();
     };
   }, [glassTest, key, loadAttempt, showStudioIntro, previewCity]);
+
+  useEffect(() => {
+    if (screen === "store") prepareGlassTextures(activeGlassSet);
+  }, [screen, activeGlassSet]);
 
   const sound = useCallback((name: keyof typeof sounds) => {
     if (progress.muted) return;
