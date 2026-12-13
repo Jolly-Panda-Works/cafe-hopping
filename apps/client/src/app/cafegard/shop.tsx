@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { openPanel } from "./panel-motion";
+import { useLayoutEffect, useRef, useState } from "react";
 import { decor, tables, shopArt, type Cosmetic } from "./catalog";
 import { adReward, adLimit, glassPrices, packs, remainingAds } from "./economy";
 import type { ShopTab } from "./game-header";
@@ -26,6 +27,7 @@ function ShopLock() {
 }
 
 export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers, onAd, clearNotice, choose }: Props) {
+  const shop = useRef<HTMLElement>(null);
   const money = tab === "coins";
   const active = tab === "tables" ? progress.equippedTable : tab === "decor" ? progress.equippedDecor : glass;
   const items: Item[] = money ? packs.map(amount => ({
@@ -48,6 +50,18 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
   const selected = list.find(x => x.id === selection) ?? list[0]!;
   const page = Math.floor(list.indexOf(selected) / 8);
   const pages = Math.ceil(list.length / 8);
+  useLayoutEffect(() => {
+    const grid = shop.current?.querySelector(".shop-grid");
+    const animation = grid && openPanel(grid, .4, 35);
+    return () => animation?.cancel();
+  }, [page, mine]);
+
+  useLayoutEffect(() => {
+    const elements = shop.current?.querySelectorAll(".sample-cup, .pack-preview, .table-sample, h2, .shop-action, .shop-filter, .shop-ad");
+    const animations = Array.from(elements ?? [], (node, i) => openPanel(node, .55, i * 15));
+    return () => animations.forEach(animation => animation?.cancel());
+  }, [tab]);
+
   const pack = selected.offer;
   const equipped = !money && selected.id === active;
   const left = remainingAds(progress, today);
@@ -61,7 +75,7 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
     : item.lock ? (fa ? "تکمیل مرحله " : "Finish level ") + n(item.lock)
     : n(item.price) + (fa ? " سکه" : " coins");
 
-  return <section className="boutique" data-tab={tab} aria-label={fa ? "فروشگاه" : "Shop"}>
+  return <section ref={shop} className="boutique" data-tab={tab} aria-label={fa ? "فروشگاه" : "Shop"}>
     <div className="display-shelf">
       {money ? <img className="pack-preview" alt="" src={selected.image} /> :
         tab === "tables" ? <img alt="" className="table-sample" src={shopArt("table-" + selected.id)} /> :
