@@ -6,7 +6,7 @@ const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
 const paintings = cities.map(([, , id]) => ({
   view: art("view-" + id), medal: art("medal-" + id), mirror: art("view-" + id)
 }));
-export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.flatMap(p => Object.values(p))])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
@@ -62,6 +62,9 @@ export function LobbyInterior({ city, muted }: { city: number; muted: boolean })
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
+        <svg x="8" y="200" width="88" height="86" overflow="hidden">
+          <image className="barista-poses" href={art("barista-poses")} width="352" height="176" />
+        </svg>
         <g className="room-steam">
           {[78,90,101].map(x => <path key={x} d={`M${x} 376 q14 -16 0 -32 t2 -36`}/>)}
         </g>
