@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
@@ -51,7 +51,7 @@ const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { start: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
 type Screen = "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
 type DialogName = "settings" | "help" | "reward" | "purchase" | "warning";
-type BoardMotion = "enter" | "exit" | null;
+type BoardMotion = "enter" | "settle" | "exit" | null;
 const entryDuration = 480;
 const exitDuration = 230;
 
@@ -121,6 +121,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [offers, setOffers] = useState<CafeOffer[]>([]);
   const [offer, setOffer] = useState<(CafeOffer & { cosmetic?: Cosmetic }) | null>(null);
 
+  const completedCups = useRef<number[]>([]);
   const playArea = useRef<HTMLDivElement>(null);
   const sceneLayer = useRef<HTMLDivElement>(null);
   const sceneOverlay = useRef<HTMLDivElement>(null);
@@ -265,8 +266,34 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     return () => document.removeEventListener("visibilitychange", sync);
   }, [screen, progress.muted, boardMotion]);
 
+  // Only fresh pour completions animate, even when several pours land in one frame.
+  useLayoutEffect(() => {
+    const destinations = completedCups.current.splice(0);
+    if (reducedMotion) return;
+    for (const index of destinations) {
+      const garnish = playArea.current?.querySelector(
+        `[data-glass="${index}"] :is(.cafe-fruit, .cup-decor)`
+      );
+      garnish?.animate([
+        { opacity: 0, translate: "0 -75%" },
+        { opacity: 1, translate: "0 -12%", offset: .7 },
+        { opacity: 1, translate: "0 0" },
+      ], { duration: 440, easing: "cubic-bezier(.25,.55,.45,1)" });
+    }
+  }, [pours, reducedMotion]);
+
   useEffect(() => {
     if (!boardMotion) return;
+    if (boardMotion === "settle") {
+      const animations = playArea.current?.querySelectorAll(".cafe-fruit, .cup-decor");
+      const pending = Array.from(animations ?? []).flatMap(node => node.getAnimations());
+      if (reducedMotion || !pending.length) { setBoardMotion("exit"); return; }
+      let active = true;
+      void Promise.allSettled(pending.map(animation => animation.finished)).then(() => {
+        if (active) setBoardMotion("exit");
+      });
+      return () => { active = false; };
+    }
     if (boardMotion === "exit") {
       changeScene(() => {
         setBoardMotion(null);
@@ -309,6 +336,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     if (!active.delete(move)) return;
     setPours([...active]);
     const filled = isSortedTube(next[move.destination]!);
+    if (filled) completedCups.current.push(move.destination);
     sound(filled ? "filled" : "land");
     if (active.size) return;
     if (isWon(next)) {
@@ -317,7 +345,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setReward(progress.stars[level] ? 0 : stageReward(level));
       setProgress(state => winStage(state, level, stars));
       setMessage(copy.victory);
-      setBoardMotion("exit");
+      setBoardMotion("settle");
     } else if (!canContinue(next)) {
       setMessage(copy.noMoves);
       changeScene(() => setScreen("loss"));
