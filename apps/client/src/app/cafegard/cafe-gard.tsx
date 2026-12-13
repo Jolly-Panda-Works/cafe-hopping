@@ -50,7 +50,7 @@ const party = `${audio}/indoor-party.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { start: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
 type Screen = "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
-type DialogName = "settings" | "help" | "reward" | "purchase" | "warning";
+type DialogName = "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
 const multiSelectDelay = 350;
 const entryDuration = 480;
@@ -125,7 +125,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [today, setToday] = useState(dayKey);
   const fa = language === "fa";
   const coins = (amount: number) => n(amount) + (fa ? " سکه" : " coins");
-  const insufficient = fa ? "سکه کافی نیست." : "Not enough coins.";
+  function warnInsufficientCoins(price: number) {
+    const missing = price - progress.coins;
+    setNotice(fa ? n(missing) + " سکه کم داری!" : "You need " + n(missing) + (missing === 1 ? " more coin." : " more coins."));
+    setDialog("insufficientCoins");
+  }
   useEffect(() => {
     if (!coinShop || screen !== "store") return;
     const timer = window.setInterval(() => setToday(dayKey()), 15000);
@@ -453,7 +457,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         const result = await bridge?.rewardedGlass?.();
         if (result !== "earned") { setNotice(ui.adFailed); return; }
       } else {
-        if (progress.coins < extraGlassCost) { setNotice(insufficient); return; }
+        if (progress.coins < extraGlassCost) return warnInsufficientCoins(extraGlassCost);
         setProgress(state => ({ ...state, coins: state.coins - extraGlassCost }));
       }
       setTubes(board => [...board, []]);
@@ -497,14 +501,14 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     if (!offer) return;
     if (offer.cosmetic) {
       const item = offer.cosmetic;
-      if (progress.coins < item[3]) { setNotice(insufficient); return; }
+      if (progress.coins < item[3]) return warnInsufficientCoins(item[3]);
       setProgress(state => equipCosmetic(state, item));
       setDialog(null);
       return;
     }
     if (offer.glassSet) {
       const set = offer.glassSet;
-      if (progress.coins < glassPrices[set]) { setNotice(insufficient); return; }
+      if (progress.coins < glassPrices[set]) return warnInsufficientCoins(glassPrices[set]);
       setProgress(state => equipSet(state, set));
       if (glassTest) setGlassSet(set);
       setDialog(null);
@@ -723,9 +727,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                 if (cosmetic) setProgress(state => equipCosmetic(state, cosmetic));
                 return;
               } else if (progress.coins < item.price) {
-                openStore(true);
-                setNotice(insufficient);
-                return;
+                return warnInsufficientCoins(item.price);
               } else {
                 setOffer({ id: item.id, glassSet: item.glass, cosmetic: item.cosmetic,
                   title: item.name, items: item.name, formattedPrice: coins(item.price) });
@@ -826,8 +828,13 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             <DecorButton onClick={() => setDialog(null)} autoFocus>{ui.resume}</DecorButton>
           </Modal>
         )}
-        {dialog === "warning" && (
-          <WarningPopup message={notice || ui.storeUnavailable} language={language} dismiss={() => { setNotice(""); setDialog(null); }} />
+        {(dialog === "warning" || dialog === "insufficientCoins") && (
+          <WarningPopup message={notice || ui.storeUnavailable} language={language}
+            dismiss={() => { setNotice(""); setDialog(null); }}
+            action={dialog === "insufficientCoins" ? {
+              label: fa ? "دریافت سکه" : "Get coins",
+              onClick: () => { setDialog(null); openStore(true); },
+            } : undefined} />
         )}
         {dialog === "purchase" && offer && (
           <Modal title={offer.title} tone="velvet" dismiss={busy ? undefined : () => setDialog(null)}>
