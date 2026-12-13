@@ -144,7 +144,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const sceneOverlay = useRef<HTMLDivElement>(null);
   const transitionManager = useRef<SceneTransitionManager | null>(null);
   const whipFilter = useId();
-  const effect = useRef<HTMLAudioElement>(null);
+  const effects = useRef(new Set<HTMLAudioElement>());
   const ambience = useRef<HTMLAudioElement>(null);
   const audioUrls = useRef(new Map<string, string>());
   const servicePending = useRef(false);
@@ -209,6 +209,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     setLoadFailed(false);
     const downloads = new AbortController();
     const urls = audioUrls.current;
+    const clips = effects.current;
     const deadline = window.setTimeout(() => {
       if (!active) return;
       active = false;
@@ -256,18 +257,24 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       downloads.abort();
       window.clearTimeout(deadline);
       window.clearTimeout(finishTimer);
+      for (const clip of clips) clip.pause();
+      clips.clear();
       for (const url of urls.values()) URL.revokeObjectURL(url);
       urls.clear();
     };
   }, [glassTest, key, loadAttempt, showStudioIntro, previewCity]);
 
   const sound = useCallback((name: keyof typeof sounds) => {
-    const clip = effect.current;
-    if (!clip || progress.muted) return;
+    if (progress.muted) return;
     const url = audioUrls.current.get(`${audio}/${sounds[name]}`);
     if (!url) return;
-    clip.src = url;
-    void clip.play().catch(() => undefined);
+    // Each concurrent glass action owns its playback, sharing only the preloaded URL.
+    const clip = new Audio(url);
+    const clips = effects.current;
+    clips.add(clip);
+    const release = () => { clips.delete(clip); };
+    clip.onended = clip.onerror = release;
+    void clip.play().catch(release);
   }, [progress.muted]);
 
   useEffect(() => {
@@ -544,7 +551,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
 
   function toggleSound() {
     if (progress.muted) void ambience.current?.play().catch(() => undefined);
-    else { effect.current?.pause(); ambience.current?.pause(); }
+    else {
+      for (const clip of effects.current) clip.pause();
+      effects.current.clear();
+      ambience.current?.pause();
+    }
     setProgress(state => ({ ...state, muted: !state.muted }));
   }
 
@@ -564,7 +575,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     <div className="cafe-surround">
       <section className={`cafe-shell cafe-screen-${screen}`} lang={language} dir={language === "fa" ? "rtl" : "ltr"}
         aria-label={copy.title} data-screen={screen} data-reduced-motion={reducedMotion}>
-        <audio ref={effect} preload="none" />
         <audio ref={ambience} src={audioUrls.current.get(party)} loop preload="none" />
         <div ref={sceneLayer} className="cafe-scene-layer">
 
