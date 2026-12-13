@@ -3,13 +3,12 @@ import { decor, tables, shopArt, type Cosmetic } from "./catalog";
 import { adReward, adLimit, glassPrices, packs, remainingAds } from "./economy";
 import type { ShopTab } from "./game-header";
 import { glassSets, type GlassSet } from "./glass-test";
-import { Icon } from "./interface";
 import type { Progress } from "./journey";
 import type { CafeOffer } from "./services";
 import "./shop.css";
 
 const glassNames = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", "Blue tile", "Rose", "Double wall", "Stemmed", "Hammered"];
-const coin = "/assets/cafegard/header/coin.webp";
+const coin = shopArt("controls/coin");
 type Item = {
   id: string; name: string; image: string; price: number; owned: boolean;
   glass?: GlassSet; cosmetic?: Cosmetic; pack?: number; lock?: number;
@@ -21,6 +20,10 @@ type Props = {
   offers: CafeOffer[]; onAd: () => void; clearNotice: () => void;
   choose: (item: Item, pack?: CafeOffer) => void;
 };
+
+function ShopLock() {
+  return <img className="shop-lock" src={shopArt("controls/lock")} alt="" />;
+}
 
 export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers, onAd, clearNotice, choose }: Props) {
   const money = tab === "coins";
@@ -68,16 +71,16 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
         </div>}
     </div>
     <h2 aria-live="polite">{selected.name}</h2>
-    <button className="shop-action" disabled={busy || equipped || !!selected.lock}
+    <button className="shop-action" data-equipped={equipped} disabled={busy || equipped || !!selected.lock}
       onClick={() => choose(selected, pack)}>
-      {equipped ? <><Icon name="tick" />{status(selected)}</> :
-        selected.lock ? <><Icon name="lock" />{status(selected)}</> :
+      {equipped ? <><img className="shop-tick" src={shopArt("controls/tick")} alt="" />{status(selected)}</> :
+        selected.lock ? <><ShopLock />{status(selected)}</> :
         selected.owned ? (fa ? "انتخاب" : "Equip") :
         money ? pack?.formattedPrice ?? (fa ? "خرید" : "Buy") :
         <>{fa ? "خرید" : "Buy"} {n(selected.price)} <img src={coin} alt="" /></>}
     </button>
     <div className="shop-filter">
-      {money ? <span role="status">{notice}</span> : [false,true].map(value =>
+      {money ? <span role="status">{notice || <>{fa ? "باقی‌مانده امروز" : "Left today"} <bdi dir="ltr">{n(left)}/{n(adLimit)}</bdi></>}</span> : [false,true].map(value =>
         <button key={String(value)} aria-pressed={mine === value}
           onClick={() => { setMine(value); show(selected.owned ? selected.id : active); }}>
           {value ? (fa ? "دارایی‌های من" : "My items") : (fa ? "همه" : "All")}
@@ -96,14 +99,13 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
         <button key={item.id} aria-pressed={item === selected} disabled={busy}
           aria-label={money ? item.name : item.name + ", " + status(item)} onClick={() => show(item.id)}>
           <img className="shop-thumb" src={item.image} alt="" />
-          {item.owned ? <span className="shop-check" data-active={item.id === active}><Icon name="tick" /></span> :
-            <span className="shop-price">{item.lock ? <Icon name="lock" /> : <>{n(item.price)}<img src={coin} alt="" /></>}</span>}
+          {item.owned ? <img className="shop-check" src={shopArt(item.id === active ? "controls/equipped" : "controls/owned")} alt="" /> :
+            <span className="shop-price">{item.lock ? <ShopLock /> : <>{n(item.price)}<img src={coin} alt="" /></>}</span>}
         </button>)}
     </div>
     {money ? <button className="shop-ad" disabled={busy || !left} onClick={onAd}>
-      <span className="ad-play"><Icon name="play" /></span>{fa ? "تماشای ویدیو" : "Watch video"}
-      <bdi>{n(adReward)} {fa ? "سکه" : "coins"} <img src={coin} alt="" /></bdi>
-      <small>{fa ? "باقی‌مانده" : "Left"} <bdi dir="ltr">{n(left)}/{n(adLimit)}</bdi></small>
+      <img className="ad-play" src={shopArt("controls/play")} alt="" /><span>{fa ? "تماشای ویدیو" : "Watch video"}</span>
+      <bdi><img src={coin} alt="" /><span dir={fa ? "rtl" : "ltr"}>{n(adReward)} {fa ? "سکه" : "coins"}</span></bdi>
     </button> : pages > 1 && <div className="shop-pages" dir="ltr">
       {Array.from({ length: pages }, (_, i) =>
         <button key={i} aria-label={(fa ? "صفحه " : "Page ") + n(i+1)} aria-pressed={page === i} onClick={() => turn(i)} />)}

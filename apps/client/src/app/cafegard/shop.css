@@ -1,6 +1,6 @@
 .boutique {
   position:absolute; inset:calc(var(--cafe-top-safe) + max(13cqw, 48px) + 13cqw + 3px) 0 0;
-  display:grid; grid-template:36% 7% 10% 7% 32% 8% / 100%;
+  display:grid; grid-template:34% 7% 11% 6% 32% 10% / 100%;
   justify-items:center; align-items:center;
   padding-bottom:var(--cafe-bottom-safe);
   background:linear-gradient(#043733,#002824 49%,#001a1a);
@@ -35,68 +35,65 @@
 .table-sample { width:100%; height:100%; position:absolute; inset:0; mask-image:linear-gradient(black 92%,transparent); }
 .boutique h2 { font-size:min(7.1cqw,3.8cqh); margin:0; font-weight:normal; }
 .boutique .shop-action,.shop-filter button[aria-pressed=true] {
-  background:linear-gradient(#ffe481,#ffb625 55%,#e49310); color:#002525;
-  border:1px solid #ffdc72; box-shadow:inset 0 0 0 1px #a95a11,0 2px 4px #0009;
+  background:url("/assets/cafegard/shop/controls/gold.webp") center / 100% 100% no-repeat; color:#002525; border:0;
+  box-shadow:inset 0 0 0 .3cqw #ffdc72;
+  filter:drop-shadow(0 .6cqw .65cqw #0009);
 }
 .boutique .shop-action,.boutique .shop-ad {
   display:flex; align-items:center; justify-content:center; gap:2cqw; border-radius:9cqw;
-  width:60%; height:75%; font-size:min(5.7cqw,3cqh); margin-bottom:2cqh;
+  width:59%; height:68%; font-size:min(6cqw,3.2cqh); margin-bottom:1.6cqh;
 }
-.boutique .shop-action img { width:7cqw; }
-.boutique .shop-action:disabled,.boutique .shop-ad {
-  color:#fff4d7; background:linear-gradient(#386c49,#133930); border:1px solid #d5cc9d;
-  box-shadow:inset 0 0 0 2px #092825,0 2px 4px #0006;
+.boutique .shop-action img { width:8cqw; filter:drop-shadow(0 .45cqw .5cqw #56290099); }
+.boutique .shop-action[data-equipped=true],.boutique .shop-ad {
+  color:#fff4d7; background:url("/assets/cafegard/shop/controls/active.webp") center / 100% 100% no-repeat; text-shadow:0 .4cqw .6cqw #001b18;
 }
 .shop-filter,.shop-pages { display:flex; align-items:center; justify-content:center; height:100%; gap:3cqw; }
 .shop-filter { border-top:1px solid #ffffff20; width:100%; font-size:min(4cqw,2.25cqh); }
-.shop-filter button { border:1px solid #9fbd9f; border-radius:8cqw; padding:0 5cqw; height:76%; }
+.shop-filter button { border-radius:8cqw; box-shadow:inset 0 0 0 .35cqw #b6d196; min-width:24cqw; padding:0 4cqw; height:78%; }
+.shop-filter button[aria-pressed=false] { background:url("/assets/cafegard/shop/controls/filter.webp") center / 100% 100% no-repeat; border:0; }
 .shop-grid {
   display:grid; grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr));
-  width:96%; height:96%; gap:2cqw; touch-action:pan-y;
+  width:95%; height:97%; gap:2.5cqw; touch-action:pan-y;
 }
 .shop-grid button {
-  background:linear-gradient(140deg,#104340,#052423); border-radius:3cqw; overflow:hidden;
-  box-shadow:inset 0 0 0 1px #a9e3ce40, 0 2px 4px #0006;
+  background:url("/assets/cafegard/shop/controls/card.webp") center / 100% 100% no-repeat; border-radius:3cqw; overflow:hidden;
+  filter:drop-shadow(0 .6cqw .55cqw #0007);
 }
-.shop-grid button[aria-pressed=true] { outline:2px solid #ffc550; outline-offset:0; }
-.shop-grid .shop-thumb { position:absolute; top:5%; left:7%; width:86%; height:70%; object-fit:contain; filter:drop-shadow(0 2px 3px #0007); }
-[data-tab=tables] .shop-thumb { inset:0; width:100%; height:100%; object-fit:cover; filter:none; }
+.shop-grid button[aria-pressed=true] {
+  background-image:url("/assets/cafegard/shop/controls/selected.webp");
+  outline:.6cqw solid #ffbd34; outline-offset:0;
+}
+.shop-grid .shop-thumb { position:absolute; top:6%; left:5%; width:90%; height:68%; object-fit:contain; filter:drop-shadow(0 2px 3px #0007); }
+[data-tab=tables] .shop-thumb { inset:3%; width:94%; height:94%; border-radius:2.4cqw; object-fit:cover; filter:none; }
 .shop-price,.shop-check {
   position:absolute; display:flex; align-items:center; justify-content:center;
   font-size:min(3.6cqw,2cqh); gap:.8cqw;
 }
-.shop-price { inset:auto 0 0; height:26%; background:linear-gradient(transparent,#001b1990); }
-.shop-price img { width:4.7cqw; }
-.shop-check {
-  left:5%; bottom:5%; background:linear-gradient(#3ebdff,#0263bc); color:white; border-radius:50%;
-  width:5.6cqw; aspect-ratio:1; border:1px solid #fff4; box-shadow:0 1px 3px #0008;
-}
-.shop-check[data-active=true] { background:linear-gradient(#58db22,#00771a); }
-.boutique .cafe-icon { width:1em; height:1em; }
+.shop-price { inset:auto 3% 3%; height:26%; text-shadow:0 .4cqw .6cqw #000; }
+.shop-price img { width:5.2cqw; filter:drop-shadow(0 .35cqw .45cqw #0009); }
+.shop-check { left:5%; bottom:5%; width:5.6cqw; filter:drop-shadow(0 .5cqw .4cqw #0009); }
+.boutique .shop-action .shop-tick { width:1em; }
+.shop-price .shop-lock { width:1.25em; height:1.5em; object-fit:contain; filter:drop-shadow(0 1px 2px #001918); }
+.boutique .shop-action .shop-lock { width:1em; height:1em; }
+.shop-action:has(.shop-lock) { background:#173f39; color:#ffedc5; border-color:#819683; box-shadow:none; }
 .shop-pages { gap:0; }
-.shop-pages button { width:9cqw; height:100%; display:grid; place-items:center; }
-.shop-pages button::before { content:""; width:2.6cqw; aspect-ratio:1; border-radius:50%; background:#678178; }
-.shop-pages button[aria-pressed=true]::before { background:#ffbe38; }
-[data-tab=coins] .shop-grid { grid-template-rows:1fr; height:70%; align-self:start; }
-.boutique .shop-ad { grid-row:5/7; align-self:end; width:93%; height:22%; font-size:min(4.4cqw,2.45cqh); }
-.boutique[data-tab=coins] .shop-grid,.boutique .shop-ad { grid-column:1; }
-.boutique[data-tab=coins] .shop-grid { grid-row:5; }
-.shop-ad small { color:#b5eddd; }
-.shop-ad:disabled { opacity:.65; }
-
-[data-tab=tables] .shop-price { background:#00211fc9; }
-.shop-ad { direction:ltr; }
-.shop-ad small { display:grid; line-height:1.15; }
-.shop-ad bdi { direction:rtl; }
-.shop-ad:lang(en) bdi { direction:ltr; }
-.shop-ad bdi { display:flex; align-items:center; gap:1cqw; }
-.shop-ad img { width:6cqw; }
-.ad-play {
-  display:grid; place-items:center; height:78%; aspect-ratio:1; border-radius:50%;
-  border:1px solid #ffdc72; background:linear-gradient(#ffbf35,#974600); box-shadow:0 2px 3px #001919;
+.shop-pages button { width:6.4cqw; height:100%; display:grid; place-items:center; }
+.shop-pages button::before {
+  content:""; width:2.8cqw; aspect-ratio:1; border-radius:50%;
+  background:url("/assets/cafegard/shop/controls/page.webp") center / 100% 100% no-repeat;
 }
-.ad-play svg { fill:currentColor; }
-.shop-check svg { stroke-width:3; }
-.shop-filter button:enabled:active { scale: .98; }
+.shop-pages button[aria-pressed=true]::before { background-image:url("/assets/cafegard/shop/controls/current.webp"); }
+[data-tab=tables] .shop-price { background:#001916c9; }
+[data-tab=coins] .shop-filter { color:#b5d5c6; font-size:min(3.5cqw,2cqh); }
+[data-tab=coins] .shop-grid { grid-area:5/1; grid-template-rows:1fr; height:63%; align-self:start; }
+.boutique .shop-ad {
+  grid-area:5/1/7/2; align-self:end; margin-bottom:7%; width:94%; height:22%;
+  direction:ltr; justify-content:space-between; padding:0 5%; font-size:min(5cqw,2.65cqh);
+  background:url("/assets/cafegard/shop/controls/video.webp") center / 100% 100% no-repeat;
+}
+.shop-ad:disabled { opacity:.65; }
+.shop-ad bdi { display:flex; align-items:center; gap:1.5cqw; }
+.shop-ad img { width:7cqw; filter:drop-shadow(0 2px 2px #001514); }
+.shop-ad .ad-play { height:76%; width:auto; }
 .boutique:lang(en) button { font-weight:700; }
-.boutique:lang(en) .shop-ad { font-size:min(3.55cqw,2cqh); }
+.boutique:lang(en) .shop-ad { font-size:min(4cqw,2.2cqh); }
