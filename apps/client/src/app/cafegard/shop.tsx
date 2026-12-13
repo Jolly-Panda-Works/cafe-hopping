@@ -65,9 +65,13 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
     <div className="display-shelf">
       {money ? <img className="pack-preview" alt="" src={selected.image} /> :
         tab === "tables" ? <img alt="" className="table-sample" src={shopArt("table-" + selected.id)} /> :
-        <div className="sample-cup">
+        <div className="sample-cup" data-glass-set={glass}>
           <img className="drink-art" alt="" src={shopArt("drink-" + (selected.glass ?? glass))} />
-          {tab === "decor" && <img className="sample-decor" data-id={selected.id} src={selected.image} alt="" />}
+          {tab === "decor" && (
+            <div className="sample-decor" data-id={selected.id}>
+              <img src={selected.image} alt="" />
+            </div>
+          )}
         </div>}
     </div>
     <h2 aria-live="polite">{selected.name}</h2>
