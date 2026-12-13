@@ -1,7 +1,7 @@
 // Run from apps/client with node --experimental-strip-types --test src/lab/rules.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial, modes, pour, lock, capacity, bonus, won, solution } from "./rules.ts";
+import { initial, examples, modes, pour, lock, capacity, bonus, won, solution } from "./rules.ts";
 
 function move(board, from, to) {
   const next = pour(board, from, to);
@@ -64,4 +64,14 @@ test("wrong first order forfeits only the tip", () => {
   const b = move(move(initial("order"),1,4),0,1);
   assert.equal(b.tip,false);
   assert.ok(solution(b));
+});
+
+test("guided examples unlock, tip and demonstrate the jug without trapping the player", () => {
+  for (const [mode,{ steps }] of Object.entries(examples)) {
+    const end = steps.reduce((state,[from,to])=>move(state,from,to), initial(mode));
+    if (mode === "lid") assert.equal(lock(end,2),"");
+    if (mode === "order") assert.equal(bonus(end),15);
+    if (mode === "pitcher") assert.deepEqual(end.cups.slice(4),["Y","G"]);
+    assert.ok(solution(end));
+  }
 });

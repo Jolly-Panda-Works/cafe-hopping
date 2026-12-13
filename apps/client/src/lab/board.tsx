@@ -3,7 +3,7 @@ import { RimFruit } from "../app/cafegard/rim-fruit";
 import { paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 import type { DisplayColor } from "@/modules/home/mini-games/color-sort/api/dto";
 import { getTestGlass, paintTestGlass } from "../app/cafegard/glass-test";
-import { blocked, bonus, capacity, goldLimit, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
+import { blocked, bonus, capacity, goldLimit, examples, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
 const paints = { R:"apple", B:"blue", Y:"pear", G:"lime" } as const;
@@ -71,12 +71,13 @@ function mark(b: Board, i: number) {
   if (served(b,i)) return "✓ آماده";
   if (b.mode === "key" && !i && !b.key) return "کلید";
   if (b.mode === "chain" && i === [0,3][b.chain]) return "از اینجا";
+  if (b.mode === "lid" && i===1 && lock(b,2)) return "کلید ۳";
   if (i !== 4) return "";
   switch(b.mode) {
     case "fixed": return "ثابت";
     case "ring": return "فقط آبی";
     case "small": return "استکان · ۲";
-    case "pitcher": return "پارچ · ۶";
+    case "pitcher": return "پارچ "+fa(b.cups[i]!.length)+"/۶";
     default: return "";
   }
 }
@@ -100,7 +101,7 @@ function Cup({ b, i, picked, hint, click, previous }: {
         aria-label={fa(thawMoves-b.moves)+" حرکت مانده"}>{fa(thawMoves-b.moves)}</span>}
       {opening === "پارچه" && <span className="cloth lift-off" />}
       {opening === "یخ" && <span className="shards" />}
-      {seal === "درپوش" && <span className="lid" />}
+      {(seal === "درپوش" || opening === "درپوش") && <span className={opening ? "lid lift-off" : "lid"} />}
       {seal === "قفل" && <span className="belt" />}
       {seal === "زنجیر" && <span className="chain" />}
       {label === "کلید" && <span className="key" />}
@@ -143,11 +144,11 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     route.current = [];
     setHistory(history.slice(0,-1)); select(undefined); tell(""); guide(undefined);
   }
-  function click(i:number) {
+  function click(i:number, from = source) {
     if (done || expired || (deadline && Date.now() >= deadline)) return;
     tell("");
-    if (source === i) { select(undefined); guide(undefined); return; }
-    if (source === undefined) {
+    if (from === i) { select(undefined); guide(undefined); return; }
+    if (from === undefined) {
       const error = blocked(b,i);
       if (error) return tell(error);
       if (mode === "rush" && !deadline) start(Date.now()+seconds*1000);
@@ -155,7 +156,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
       if (hint?.[0] !== i) guide(undefined);
       return;
     }
-    const after = pour(b,source,i);
+    const after = pour(b,from,i);
     if (typeof after === "string") {
       if (!blocked(b,i)) { select(i); guide(undefined); tell("مبدأ به لیوان "+fa(i+1)+" تغییر کرد."); }
       else tell(after);
@@ -164,7 +165,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     select(undefined);
     guide(undefined);
     const suggested = route.current[0];
-    route.current = suggested && suggested[0] === source && suggested[1] === i
+    route.current = suggested && suggested[0] === from && suggested[1] === i
       ? route.current.slice(1) : [];
     setHistory([...history,after]);
     if (!won(after) && !choices(after).length) tell("حرکتی نمانده. یک حرکت برگرد.");
@@ -176,6 +177,13 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     select(undefined); guide(move);
     tell(move ? "از لیوان "+fa(move[0]+1)+" به لیوان "+fa(move[1]+1)+" بریز." : "مسیر حل پیدا نشد. یک حرکت برگرد.");
   }
+  const demo = examples[mode];
+  const step = demo?.steps[b.moves];
+  const followsExample = demo && step && history.slice(1).every((state,k) => {
+    const [from,to] = demo.steps[k]!;
+    const expected = pour(history[k]!,from,to);
+    return typeof expected !== "string" && expected.cups.join("|") === state.cups.join("|");
+  });
   return <div className="play">
     <div className="stats">
       <span>{fa(b.moves)} حرکت</span>
@@ -191,7 +199,12 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
       <progress max={goldLimit} value={Math.max(0,goldLimit-b.moves)} aria-label="حرکت‌های مانده تا جایزه"/>
       <small>{b.moves >= goldLimit && !bonus(b) ? "بدون جایزه" : "۶۰ سکه"}</small>
     </div>}
+    {followsExample && <div className="example">
+      <span>{demo.captions[b.moves]}</span>
+      <button onClick={()=>click(step[1],step[0])}>اجرای گام {fa(b.moves+1)}</button>
+    </div>}
     <div className="table">
+      {mode === "lid" && lock(b,2) && <span className="link-arrow" aria-hidden="true">➜</span>}
       {b.cups.map((_,i) => <Cup key={i} b={b} previous={history.at(-2)} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
       {(done || expired) && <div className="outcome" role="status">
         <img className="portrait" alt="" src={"/assets/cafegard/scenes/barista-"+(expired?"loss":"win")+".webp"} />
