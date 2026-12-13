@@ -29,12 +29,12 @@ export function getTubeArt(): HTMLImageElement {
 }
 
 const colors: Record<LayerColor, [string, string, string]> = {
-  apple: ["#ff7752", "#d52324", "#760b20"],
-  pear: ["#ffec78", "#efb92a", "#945008"],
-  grapes: ["#da80fa", "#9025ba", "#410b63"],
-  lime: ["#c6ed65", "#65b321", "#214b12"],
-  orange: ["#ffc456", "#f16e19", "#962b0d"],
-  blue: ["#8cd4ff", "#267fda", "#133d89"],
+  apple: ["#ff7752", "#ed101b", "#760b20"],
+  pear: ["#ffec78", "#ffca05", "#945008"],
+  grapes: ["#da80fa", "#a20be1", "#410b63"],
+  lime: ["#c6ed65", "#63d509", "#214b12"],
+  orange: ["#ffc456", "#ff6206", "#962b0d"],
+  blue: ["#8cd4ff", "#087fff", "#133d89"],
   hidden: ["#6e7497", "#3b4569", "#252640"],
 };
 
@@ -162,7 +162,7 @@ function drawLiquidBand(context: CanvasRenderingContext2D, half: number, height:
   context.clip();
 
   context.save();
-  context.globalAlpha *= color === "hidden" ? 1 : .63;
+  context.globalAlpha *= color === "hidden" ? 1 : .9;
   context.fillStyle = base;
   context.fillRect(-half, -height, half * 2, height * 3);
   context.restore();
