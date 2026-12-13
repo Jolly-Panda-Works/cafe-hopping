@@ -1,5 +1,5 @@
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
-import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
+import type { DisplayColor } from "@/modules/home/mini-games/color-sort/api/dto";
 import { paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
 export const glassSets = [
@@ -180,7 +180,7 @@ export function prepareGlassTextures(set: GlassSet) {
 }
 
 export function paintTestGlass(ctx: CanvasRenderingContext2D, size: { width: number; height: number },
-  fill: readonly { color: Color; amount: number }[], set: GlassSet, tilt: number,
+  fill: readonly { color: DisplayColor; amount: number }[], set: GlassSet, tilt: number,
   geometry = glassGeometry(size, set), extra = false) {
   const art = getTestGlass(set);
   if (!art.complete || !art.naturalWidth) return false;

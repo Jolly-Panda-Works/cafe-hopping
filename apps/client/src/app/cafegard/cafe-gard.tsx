@@ -5,7 +5,8 @@ import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
-import { canMove, hasMoves, isSortedTube, isWon, pourLiquid } from "@/modules/home/mini-games/color-sort/engine/puzzle";
+import { completedGlass, pourVisible, visibleColor } from "./visibility";
+import { canMove, hasMoves } from "@/modules/home/mini-games/color-sort/engine/puzzle";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
 import { LobbyInterior, CityScene, cityAssets } from "./city-scenes";
@@ -80,7 +81,7 @@ function runningPours(moves: Pour[]) {
 }
 
 function canContinue(board: Color[][]) {
-  return hasMoves(board.map(tube => isSortedTube(tube) ? null : tube));
+  return hasMoves(board.map(tube => completedGlass(tube) ? null : tube));
 }
 
 export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Color[][]; language?: CafeLanguage }) {
@@ -365,11 +366,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const { active, board: next, count } = batch.current;
     if (!active.delete(move)) return;
     setPours([...active]);
-    const filled = isSortedTube(move.after[move.destination]!);
+    const filled = completedGlass(move.after[move.destination]!);
     if (filled) completedCups.current.push(move.destination);
     sound(filled ? "filled" : "land");
     if (active.size) return;
-    if (isWon(next)) {
+    if (next.every(tube => !tube.length || completedGlass(tube))) {
       const colors = next.filter(tube => tube.length).length;
       const stars = count <= colors + 2 ? 3 : count <= colors * 3 ? 2 : 1;
       setReward(progress.stars[level] ? 0 : stageReward(level));
@@ -414,7 +415,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       return;
     }
 
-    const next = pourLiquid(tubes, from, index);
+    const next = pourVisible(tubes, from, index);
     const board = playArea.current;
     const source = board?.querySelector(`[data-glass="${from}"] .cafe-drink`);
     const target = board?.querySelector(`[data-glass="${index}"] .cafe-drink`);
@@ -669,12 +670,12 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   <div className="cafe-board-row" key={row}>
                     {shownTubes.slice(row === 0 ? 0 : split, row === 0 ? split : undefined).map((tube, offset) => {
                       const index = row * split + offset;
-                      const filled = isSortedTube(tubes[index]!);
+                      const filled = completedGlass(tubes[index]!);
                       const move = occupied(index);
                       return (
                         <button key={index} type="button" data-glass={index}
                           className={`cafe-cup${selected.includes(index) ? " is-selected" : ""}${filled ? " is-filled" : ""}${move ? " is-in-flight" : ""}`}
-                          aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), [...tubes[index]!].reverse().map(layer => copy.colors[layer]).join(copy.separator) || copy.empty].join(copy.separator)}
+                          aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), tubes[index]!.map((color, i) => visibleColor(tubes[index]!, i) === "hidden" ? (fa ? "پنهان" : "Hidden") : copy.colors[color]).reverse().join(copy.separator) || copy.empty].join(copy.separator)}
                           aria-pressed={selected.includes(index)}
                           disabled={busy || !!boardMotion || filled}
                           onPointerDown={e => {
@@ -692,7 +693,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
                             <Glass layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
-                            {filled && isSortedTube(tube) && !move && (progress.equippedDecor === "fruit"
+                            {filled && completedGlass(tube) && !move && (progress.equippedDecor === "fruit"
                               ? <Fruit color={tube[0]!} set={activeGlassSet} />
                               : <img alt="" className="cup-decor" src={shopArt(progress.equippedDecor)} />)}
                           </span>

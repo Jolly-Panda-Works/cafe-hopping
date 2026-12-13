@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
+import { visibleColor } from "./visibility";
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import {
   getTubeArt, glassLiquidColor, paintSingleGlass,
@@ -41,8 +42,8 @@ export function Glass({
       const progress = duration ? Math.min(1, (now - start) / duration) : 1;
       const eased = 1 - (1 - progress) ** 2;
       const boundary = layers.length - (added || removed);
-      const fill = layers.map((color, index) => ({
-        color, amount: index < boundary ? 1 : added ? eased : 1 - eased,
+      const fill = layers.map((_, index) => ({
+        color: visibleColor(layers, index), amount: index < boundary ? 1 : added ? eased : 1 - eased,
       }));
       const transform = moving ? getComputedStyle(canvas!.parentElement!).transform : "none";
       const matrix = transform === "none" ? null : new DOMMatrixReadOnly(transform);
@@ -134,8 +135,8 @@ export function PourAnimation({ move, reducedMotion, onTransfer, onFinish, glass
     const start = performance.now();
     const clamp = (x: number) => Math.max(0, Math.min(1, x));
     const smooth = (x: number) => x * x * (3 - 2 * x);
-    const layers = (colors: Color[], count: number) => colors.map((color, i) => ({
-      color, amount: clamp(count - i),
+    const layers = (colors: Color[], count: number) => colors.map((_, i) => ({
+      color: visibleColor(colors, i), amount: clamp(count - i),
     })).filter(layer => layer.amount > 0);
     let started = false;
     function tick(now: number) {
