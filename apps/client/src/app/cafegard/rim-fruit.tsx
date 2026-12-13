@@ -9,34 +9,41 @@ const shopRims: Record<GlassSet, [number, number, number]> = {
   mosaic: [97, 16, 5], octagon: [94, 16, 5], rose: [94, 15, 5], vintage: [85, 12, 4],
 };
 
-export function RimFruit({ src, preview, cluster }: { src: string; preview?: GlassSet; cluster?: boolean }) {
+function GlassMouth({ preview, children }: { preview?: GlassSet; children: React.ReactNode }) {
   const id = useId();
   const [width, rim, thickness] = preview ? shopRims[preview] : [100, 14.5, 2.4];
-  const size = width * .68;
-  const cut = 50 - width * .31;
-  const y = rim - 1.6;
-  const lime = src.endsWith("/lime.webp");
-  const notch = cluster ? 3 : 5;
-  // The cut travels with the fruit. The front rim stays fixed during the drop.
-  const face = `M${cut + 2} ${y} Q32 ${rim} 50 ${rim} H100 V100 H${cut + 2}Z`;
+  const left = (100 - width) / 2 + 1.5;
+  const side = rim * .53;
+  const surface = preview ? (preview === "vintage" ? 27 : rim >= 16 ? 36 : 32) : 24;
+  // Reveal the original glass through the garnish, keeping the mask fixed during the drop.
+  const front = `M${left} ${side} C${left} ${rim * 1.15} ${100-left} ${rim * 1.15} ${100-left} ${side}`;
+  const face = front + ` L${96-left} 70 H${left+4}Z`;
   return <svg className="rim-fruit" viewBox="0 -50 100 100" aria-hidden="true">
     <defs>
-      <mask id={id} maskUnits="userSpaceOnUse" x="-50" y="-100" width="200" height="200">
-        <rect x="-50" y="-100" width="200" height="200" fill="white" />
-        <path d={face} transform={`translate(0 ${-thickness / 2})`} fill="black" />
-        <path d={face} transform={`translate(0 ${thickness / 2})`} fill="#aaa" />
+      <linearGradient id={id + "-depth"} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={surface-1} y2={surface+9}>
+        <stop stopOpacity="0" />
+        <stop offset=".2" stopOpacity=".7" />
+        <stop offset="1" />
+      </linearGradient>
+      <mask id={id} maskUnits="userSpaceOnUse" x="-50" y="-160" width="200" height="240">
+        <rect x="-50" y="-160" width="200" height="240" fill="white" />
+        <path d={face} fill="#ccc" />
+        <path d={face} fill={`url(#${id}-depth)`} />
+        <path d={front} stroke="black" strokeWidth={thickness} fill="none" />
+        <path d={`M${left} ${side}l3 45`} stroke="black" strokeWidth="2" />
       </mask>
-      <clipPath id={id + "-cut"}>
-        <path d={`M-50 -60H50V60H${notch * 2}L0 -4L${-notch * 2} 60H-50Z`} />
-      </clipPath>
     </defs>
-    <g mask={`url(#${id})`}>
-      <g transform={`translate(${cut} ${y}) scale(${size / 100})`}>
-        <g className="cafe-fruit" clipPath={`url(#${id}-cut)`}>
-          <image href={src} x="-50" y={cluster ? -65 : lime ? -61 : -52} width="100" height="100"
-            transform={`rotate(${cluster ? 0 : lime ? 12 : 22})`} />
-        </g>
-      </g>
-    </g>
+    <g mask={`url(#${id})`}>{children}</g>
   </svg>;
+}
+
+export function RimFruit({ src, preview, cluster }: { src: string; preview?: GlassSet; cluster?: boolean }) {
+  const [width, rim] = preview ? shopRims[preview] : [100, 14.5];
+  const size = width * .59;
+  const lime = src.endsWith("/lime.webp");
+  return <GlassMouth preview={preview}>
+    <g transform={`translate(${50-width*.4} ${rim*.53}) rotate(${cluster ? 0 : lime ? 12 : 22})`}>
+      <image className="cafe-fruit" href={src} x={-size*.5} y={-size*(cluster ? .61 : lime ? .57 : .49)} width={size} height={size} />
+    </g>
+  </GlassMouth>;
 }
