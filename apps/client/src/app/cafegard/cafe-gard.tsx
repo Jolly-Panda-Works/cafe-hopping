@@ -180,8 +180,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const images = [
       ...["loading", "loading-plaque", "counter", "counter-phone",
         "ticket-play", "nav-home", "nav-shop",
-        "win", "win-phone", "loss", "loss-phone", "bundle",
-        "result-retry", "result-plus"].map(sceneArt),
+        "barista-win", "barista-loss", "bundle"].map(sceneArt),
       ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
       ...["frame", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
@@ -502,7 +501,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const lockedControls = busy || pours.length > 0 || !!boardMotion;
   const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
-  const finishedGlasses = screen === "win" ? tubes.filter(isSortedTube) : [];
   const previewIndex = glassSets.findIndex(([set]) => set === previewSet);
   const previewName = language === "fa" ? glassSets[previewIndex]![1] : glassNamesEn[previewIndex]!;
   const prize = reward > 0 && <div role="status" className="coin-prize"><img src={coinArt(0)} alt="" />+{coins(reward)}</div>;
@@ -727,26 +725,41 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </div>
         )}
         {(screen === "win" || screen === "loss") && (
-          <div className={`cafe-result cafe-result-${screen}`}>
-            <span className="sr-only" role="status">{screen === "win" ? copy.victory : copy.noMoves}</span>
-            {screen === "win" && prize}
-            {screen === "win" && <div className="cafe-result-glasses" role="group" aria-label={copy.board}
-              style={{ "--columns": finishedGlasses.length } as CSSProperties}>
-              {finishedGlasses.map((tube, index) => <span className="cafe-drink" key={index} role="img"
-                aria-label={`${copy.glass} ${n(index + 1)}${copy.separator}${copy.colors[tube[0]!]}`}>
-                <Glass layers={tube} tray reducedMotion glassSet={activeGlassSet} />
-                <Fruit color={tube[0]!} set={activeGlassSet} />
-              </span>)}
-            </div>}
-            <div className="cafe-result-actions">
-              <DecorButton tone="teal" icon="home" className="icon-control" aria-label={ui.home} onClick={leaveGame} />
-              {screen === "loss"
-                ? <DecorButton icon="restart" className="icon-control primary-icon" aria-label={ui.retry} onClick={() => start()} />
-                : <DecorButton icon="play" className="icon-control primary-icon" aria-label={travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}
-                    onClick={() => level < totalStages && !travelPending ? start(level + 1) : leaveGame()} />}
-              {screen === "loss" && !addedGlass && <DecorButton tone="teal" icon="plus" className="icon-control" aria-label={ui.extra} onClick={openHelp} />}
+          <section className="cafe-result" aria-label={ui.level(n(level))}>
+            <div className="result-portrait">
+              <img src={sceneArt("barista-" + screen)} alt="" />
+              <span>{ui.level(n(level))}</span>
             </div>
-          </div>
+            <div className="result-body">
+              <h2>{screen === "win" ? (fa ? "برنده شدی!" : "You won!") : (fa ? "حرکتی نمونده!" : "No moves left!")}</h2>
+              <div className="result-detail">
+                {screen === "win" ? (
+                  <div className="result-reward" role="status">
+                    {reward > 0 ? <>
+                      <img src={art + "/header/coin.webp"} alt="" />
+                      <span dir={fa ? "rtl" : "ltr"}><bdi dir="ltr">+{n(reward)}</bdi> {fa ? "سکه" : "coins"}</span>
+                    </> : <small>{fa ? "جایزه قبلاً دریافت شده" : "Reward already claimed"}</small>}
+                  </div>
+                ) : !addedGlass && (
+                  <button type="button" className="result-extra" onClick={openHelp} aria-haspopup="dialog">
+                    <svg viewBox="0 0 42 32" width="42" height="32" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <ellipse cx="11" cy="4" rx="9" ry="2.5" />
+                      <path d="M2 4l3 24q6 4 12 0l3-24M27 16h13m-6.5-6.5v13" />
+                    </svg>
+                    {ui.extra}
+                  </button>
+                )}
+              </div>
+              <div className="result-actions">
+                <button type="button" aria-label={ui.home} onClick={leaveGame}><Icon name="home" /></button>
+                {screen === "loss"
+                  ? <button type="button" onClick={() => start()}>{ui.retry}</button>
+                  : <button type="button" onClick={() => level < totalStages && !travelPending ? start(level + 1) : leaveGame()}>
+                      {travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}
+                    </button>}
+              </div>
+            </div>
+          </section>
         )}
 
         {dialog === "settings" && (
@@ -816,7 +829,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </Modal>
         )}
         </div>
-        {(screen === "route" || screen === "complete" || screen === "win" || screen === "loss") && (
+        {(screen === "route" || screen === "complete") && (
           <button type="button" className="wallet" disabled={lockedControls || !!dialog}
             aria-label={coins(progress.coins) + (fa ? "، خرید سکه" : ", buy coins")} onClick={() => openStore(true)}>
             <bdi dir="ltr" style={{ fontSize: Math.min(5, 29 / n(progress.coins).length) + "cqw" }}>{n(progress.coins)}</bdi>

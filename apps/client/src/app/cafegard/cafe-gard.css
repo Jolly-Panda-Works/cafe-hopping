@@ -230,14 +230,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   font-size: min(5.1cqw, 1.25rem);
 }
 .cafe-lobby-shop.icon-control,
-.cafe-order-ticket .primary-icon,
-.cafe-result-actions .icon-control {
+.cafe-order-ticket .primary-icon {
   border: 0;
   background: var(--button-illustration) center / contain no-repeat;
   filter: drop-shadow(0 .15rem .15rem #061d26a6);
 }
-.cafe-result-actions .icon-control:has([data-icon="home"]) { --button-illustration: url("/assets/cafegard/scenes/nav-home.webp"); }
-.cafe-lobby-shop .cafe-icon, :is(.cafe-order-ticket, .cafe-result-actions) .icon-control .cafe-icon { visibility: hidden; }
+.cafe-lobby-shop .cafe-icon, .cafe-order-ticket .icon-control .cafe-icon { visibility: hidden; }
 .cafe-shell .primary-icon {
   width: min(16cqw, 4rem);
   color: #fff3cc;
@@ -271,7 +269,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   font-size: 4cqw;
   white-space: nowrap;
 }
-:is(.cafe-order-ticket, .cafe-result-win) .icon-control:has([data-icon="play"]) {
+.cafe-order-ticket .icon-control:has([data-icon="play"]) {
   --button-illustration: url("/assets/cafegard/scenes/ticket-play.webp");
 }
 .cafe-order-ticket .primary-icon {
@@ -456,47 +454,54 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border-radius: 50%; padding: .6cqw; background: #ffd676; color: #00383c;
 }
 .shop-gallery button:active, .shop-buy:enabled:active { transform: scale(.96); }
-.cafe-result { position: absolute; inset: 0; background-position: center; background-size: cover; }
-.cafe-result-win { background-image: url("/assets/cafegard/scenes/win.webp"); }
-.cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss.webp"); }
-.cafe-result-actions { position: absolute; inset: auto 10% calc(4.5% + var(--cafe-bottom-safe)); display: flex; align-items: center; justify-content: center; gap: 8cqw; }
-.cafe-result-win .cafe-result-actions { direction: ltr; }
-.cafe-result-win .cafe-result-actions .primary-icon {
-  width: min(27cqw, 14cqh, 7.75rem);
+.cafe-result {
+  position: absolute; inset: 0;
+  display: grid; grid-template-rows: clamp(57%, 108cqw, 61%) 1fr;
+  background: linear-gradient(#063f3f 56%, #003131 75%, #001d23);
+  color: #fff0c7; text-align: center;
+  text-shadow: 0 .45cqw 1cqw #0009;
 }
-@keyframes cafe-next-pulse {
-  0%, 100% { scale: 1; }
-  50% { scale: 1.10; }
+.result-portrait { position: relative; }
+.result-portrait img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center bottom;
+  mask-image: linear-gradient(black 98%, transparent);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .cafe-shell[data-reduced-motion="false"] .cafe-result-win .primary-icon:not(:active):enabled {
-    animation: cafe-next-pulse 1.6s ease-in-out infinite;
-  }
+.result-portrait span {
+  position: absolute; inset: var(--cafe-top-safe) 0 auto;
+  font-size: min(7cqw, 3.8cqh); line-height: 1.65;
+  background: linear-gradient(#07161da6, transparent);
 }
-.cafe-result-actions .icon-control { width: min(17cqw, 5rem); }
-.cafe-result-actions .primary-icon {
-  width: min(21cqw, 6rem);
-  border: 0;
-  background: var(--button-illustration) center / contain no-repeat;
+.result-body {
+  display: grid; grid-template-rows: 35% 30% 35%; place-items: center;
+  padding: 1cqh 6% calc(3cqh + var(--cafe-bottom-safe));
 }
-.cafe-result-actions .icon-control:has([data-icon="restart"]) { --button-illustration: url("/assets/cafegard/scenes/result-retry.webp"); }
-.cafe-result-actions .icon-control:has([data-icon="plus"]) { --button-illustration: url("/assets/cafegard/scenes/result-plus.webp"); }
-.cafe-result-glasses {
-  position: absolute;
-  inset: auto 16% calc(50% - max(20.8cqh, 37cqw));
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0,1fr));
-  align-items: end;
-  justify-items: center;
-  gap: .35cqh .4cqw;
-  direction: ltr;
+.result-body h2 { margin: 0; font-size: min(11cqw, 5.6cqh); font-weight: normal; }
+.result-body button {
+  border: none; padding: 0; background: none; font: inherit; color: inherit;
+  cursor: pointer; min-height: 44px;
 }
-.cafe-result-glasses > span { width: min(100%, 18cqw); }
-.cafe-result-glasses > span::before {
-  content: ""; position: absolute; inset: auto 5% -2%; height: 9%;
-  background: radial-gradient(ellipse, #3a1700bb, transparent 70%);
+.result-body button:active { scale: .96; }
+.result-reward, .result-body .result-extra, .result-actions {
+  display: flex; align-items: center; justify-content: center; direction: ltr; gap: 4cqw;
 }
-.cafe-result-glasses .cafe-glass { position: relative; filter: none; width: 100%; height: auto; aspect-ratio: 11 / 20; }
+.result-reward { color: #ffda36; font-size: min(10cqw, 5.3cqh); }
+.result-reward small { font-size: min(5.8cqw, 3.2cqh); color: #fff0c7; }
+.result-reward img { width: min(15cqw, 8cqh); }
+.result-body .result-extra { font-size: min(7cqw, 3.7cqh); }
+.result-extra svg { width: 16cqw; height: 6cqh; }
+.result-actions { width: 100%; }
+.result-actions button:first-child { width: 16%; }
+.result-actions .cafe-icon { width: 11cqw; height: 11cqw; fill: currentColor; margin: auto; }
+.result-actions button:last-child {
+  flex: 1; height: min(17cqw, 8.6cqh); color: #002c2b;
+  font-size: min(7.5cqw, 4cqh); border-radius: 12cqw;
+  background: linear-gradient(#ffdd6c,#ffad05);
+  box-shadow: inset 0 2px 2px #fff5bf, 0 3px #be6900, 0 5px 9px #0007;
+}
+@container (aspect-ratio > 3/5) {
+  .result-portrait { background: #0c2027; }
+  .result-portrait img { object-fit: contain; }
+}
 
 .cafe-board {
   --glass-width: min(22cqw, 11.6cqh, calc(80cqw / var(--columns)));
@@ -673,9 +678,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 @media (orientation: portrait) and (max-aspect-ratio: 1/2) {
   .cafe-counter-scene { background-image: url("/assets/cafegard/scenes/counter-phone.webp"); }
-  .cafe-result-win { background-image: url("/assets/cafegard/scenes/win-phone.webp"); }
-  .cafe-result-glasses { bottom: calc(50% - max(20cqh, 44.5cqw)); }
-  .cafe-result-loss { background-image: url("/assets/cafegard/scenes/loss-phone.webp"); }
 }
 
 .cafe-extra-dialog {

@@ -72,15 +72,3 @@
 .wallet:enabled:active { scale:.97; }
 .cafe-shell .cafe-journey h1 { width:59cqw; margin:var(--cafe-top-safe) auto 0 0; font-size:4cqw; }
 .cafe-shell .cafe-journey:lang(en) h1 { font-size:3cqw; }
-.cafe-result-win .coin-prize {
-  top:calc(50% + max(20.8cqh, 37cqw) + 1cqh);
-  right:50%; translate:50% 0; width:48cqw; height:10cqw;
-  padding:0; border:0; border-radius:0; box-shadow:none;
-  background:transparent url("/assets/cafegard/scenes/journey-header.webp") center / 100% auto no-repeat;
-  filter:drop-shadow(0 .55cqw .65cqw #210c01ab);
-  font-size:4.7cqw; line-height:1; gap:1.5cqw; pointer-events:none;
-}
-.cafe-result-win .coin-prize img { width:6.4cqw; }
-@media (orientation:portrait) and (max-aspect-ratio:1/2) {
-  .cafe-result-win .coin-prize { top:calc(50% + max(20cqh, 44.5cqw) + 1cqh); }
-}
