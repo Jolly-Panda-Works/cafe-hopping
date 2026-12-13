@@ -49,7 +49,7 @@ function Fruit({ color, set }: { color: Color; set: GlassSet }) {
 const audio = "/assets/home/color-sort";
 const party = `${audio}/indoor-party.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
-const sounds = { start: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
+const sounds = { transition: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
 type Screen = "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
 type DialogName = "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
@@ -169,12 +169,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     return () => { manager.dispose(); transitionManager.current = null; };
   }, [reducedMotion]);
 
-  const changeScene = useCallback((commit: () => void) => {
-    const manager = transitionManager.current;
-    if (manager) void manager.transitionTo(() => flushSync(commit));
-    else commit();
-  }, []);
-
   useEffect(() => {
     if (glassTest === null) return;
     setProgress(previewCity < 0 ? readProgress(key) : {
@@ -283,6 +277,14 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     void clip.play().catch(release);
   }, [progress.muted]);
 
+  const changeScene = useCallback((commit: () => void) => {
+    const manager = transitionManager.current;
+    if (manager?.isTransitioning) return;
+    sound("transition");
+    if (manager) void manager.transitionTo(() => flushSync(commit));
+    else commit();
+  }, [sound]);
+
   useEffect(() => {
     const clip = ambience.current;
     if (!clip) return;
@@ -355,7 +357,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setScreen("play");
     });
     if (!progress.muted) void ambience.current?.play().catch(() => undefined);
-    sound("start");
   }
 
   const transfer = useCallback(() => {
