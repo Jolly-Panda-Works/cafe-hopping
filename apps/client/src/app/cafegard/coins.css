@@ -71,20 +71,6 @@
 }
 .wallet:enabled:active { scale:.97; }
 .cafe-shell .cafe-lobby-shop { left:3cqw; right:auto; }
-.cafe-shell .coin-switch { left:17cqw; }
-.cafe-shell .cafe-hud {
-  top:calc(var(--cafe-top-safe) + 1cqh); left:3cqw; right:40cqw;
-  height:12cqw; min-height:44px; grid-template-columns:12cqw 1fr;
-}
-.cafe-shell .cafe-hud > .icon-control { grid-area:1 / 1; justify-self:start; }
-.cafe-shell .cafe-hud .cafe-stage {
-  grid-area:1 / 2; justify-self:center; width:34cqw; height:8cqw; aspect-ratio:auto;
-  border-radius:5cqw; border:.38cqw solid #ffcc62;
-  background:#012e2e url("/assets/cafegard/scenes/wallet.webp") center / 210% 124% no-repeat;
-  box-shadow:inset 0 0 0 .24cqw #824100, inset 0 0 0 .42cqw #ffc755, 0 .5cqw 1cqw #00131888;
-  color:#ffe4a3; text-shadow:0 2px 2px #00181c;
-}
-.cafe-hud .cafe-stage strong { font-size:3.85cqw; }
 .cafe-shell .cafe-journey h1 { width:59cqw; margin:var(--cafe-top-safe) auto 0 0; font-size:4cqw; }
 .cafe-shell .cafe-journey:lang(en) h1 { font-size:3cqw; }
 .cafe-result-win .coin-prize {

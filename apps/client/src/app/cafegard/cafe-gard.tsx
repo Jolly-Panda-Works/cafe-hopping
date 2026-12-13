@@ -22,6 +22,7 @@ import "./scene-transition.css";
 
 import { packs, adLimit, adReward, dayKey, remainingAds, creditAd, winStage, stageReward, equipSet, glassPrices } from "./economy";
 import "./coins.css";
+import { GameHeader, headerImages, type ShopTab } from "./game-header";
 
 const art = "/assets/cafegard";
 const sceneArt = (name: string) => `${art}/scenes/${name}.webp`;
@@ -105,7 +106,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [storeOrigin, setStoreOrigin] = useState<Screen>("lobby");
-  const [coinShop, setCoinShop] = useState(false);
+  const [shopTab, setShopTab] = useState<ShopTab>("glasses");
+  const [fruitPreview, setFruitPreview] = useState<Color>("apple");
+  const coinShop = shopTab === "coins";
   const [reward, setReward] = useState(0);
   const [today, setToday] = useState(dayKey);
   const fa = language === "fa";
@@ -176,7 +179,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     if (showStudioIntro) return;
     const images = [
       ...["loading", "loading-plaque", "counter", "counter-phone",
-        "ticket-play", "nav-home", "nav-shop", "hud-settings",
+        "ticket-play", "nav-home", "nav-shop",
         "win", "win-phone", "loss", "loss-phone", "bundle",
         "result-retry", "result-plus"].map(sceneArt),
       ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
@@ -184,7 +187,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
-      sceneArt("wallet"), sceneArt("coin-panel"), sceneArt("coin-banner"), ...cityAssets, ...packs.map((_, i) => coinArt(i)),
+      ...headerImages, sceneArt("wallet"), sceneArt("coin-panel"), sceneArt("coin-banner"), ...cityAssets, ...packs.map((_, i) => coinArt(i)),
     ];
     let active = true;
     setLoaded(0);
@@ -426,11 +429,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   function openStore(showCoins = false) {
     setToday(dayKey());
     setNotice("");
-    if (screen === "store") { setCoinShop(true); return; }
+    if (screen === "store") { setShopTab("coins"); return; }
     setStoreOrigin(screen);
     changeScene(() => {
       setNotice("");
-      setCoinShop(showCoins);
+      setShopTab(showCoins ? "coins" : "glasses");
       setOffers([]);
       setOffer(null);
       setPreviewSet(activeGlassSet);
@@ -537,6 +540,22 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             </div>
           </div>
         )}
+        {(screen === "lobby" || screen === "play" || screen === "store") && (
+          <GameHeader fa={fa} title={screen === "play" ? ui.level(n(level)) : screen === "lobby" ? copy.title : fa ? "فروشگاه" : "Shop"}
+            actionLabel={screen === "store" ? ui.back : ui.settings}
+            onAction={() => {
+              if (screen !== "store") return setDialog("settings");
+              changeScene(() => { setShopTab("glasses"); setScreen(storeOrigin); });
+            }}
+            balance={n(progress.coins)} walletLabel={coins(progress.coins) + (fa ? "، خرید سکه" : ", buy coins")}
+            disabled={lockedControls || !!dialog} onCoins={() => openStore(true)}
+            tab={screen === "store" ? shopTab : undefined}
+            onTab={tab => {
+              if (tab === "coins") return openStore(true);
+              setNotice("");
+              setShopTab(tab);
+            }} />
+        )}
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
             <LobbyInterior city={visibleCity} />
@@ -576,11 +595,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             data-motion={boardMotion ?? undefined}
             style={{ "--entry-duration": `${entryDuration}ms`, "--exit-duration": `${exitDuration}ms` } as CSSProperties}>
             <div className="cafe-counter-scene" aria-hidden="true" />
-            <header className="cafe-hud">
-              <div className="cafe-stage"><strong>{ui.level(n(level))}</strong></div>
-              <DecorButton tone="teal" icon="gear" className="icon-control"
-                onClick={() => setDialog("settings")} disabled={lockedControls} aria-label={ui.settings} />
-            </header>
             <div key={attempt} className="cafe-board" role="group" aria-label={copy.board}
               style={{ "--columns": columns } as CSSProperties}>
               {[0, 1].map(row => {
@@ -630,11 +644,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "store" && (
           <div className="cafe-entry cafe-store">
-            <DecorButton tone="teal" icon="home" className="icon-control cafe-store-home" disabled={busy}
-              aria-label={storeOrigin === "lobby" ? ui.home : ui.back}
-              onClick={() => changeScene(() => { setCoinShop(false); setScreen(storeOrigin); })} />
-            {coinShop && <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop coin-switch"
-              aria-label={fa ? "لیوان‌ها" : "Glasses"} disabled={busy} onClick={() => { setNotice(""); setCoinShop(false); }} />}
             {coinShop ? <section className="coin-shop">
               <h2>{fa ? "فروشگاه سکه" : "Coin shop"}</h2>
               <div className="coin-packs">{packs.map((amount,i) => {
@@ -657,7 +666,24 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                 </span>
               </button>
               <div role="status">{busy ? ui.waiting : notice}</div>
-            </section> : <>
+            </section> : shopTab === "decor" ? <>
+              <div className="shop-preview">
+                <div className="cafe-drink">
+                  <Glass layers={Array(capacity).fill(fruitPreview)} glassSet={activeGlassSet} reducedMotion />
+                  <Fruit color={fruitPreview} set={activeGlassSet} />
+                </div>
+              </div>
+              <h2 className="shop-name">{fa ? "مجموعهٔ میوه‌ها" : "Fruit set"}</h2>
+              <p className="fruit-caption">{fa ? "فعال · میوه با رنگ نوشیدنی تغییر می‌کند" : "Active · Fruit matches the drink color"}</p>
+              <section className="shop-gallery fruit-gallery" aria-label={fa ? "پیش‌نمایش" : "Preview"}>
+                {garnishColors.map(color => (
+                  <button type="button" key={color} aria-pressed={fruitPreview === color}
+                    aria-label={copy.colors[color]} onClick={() => setFruitPreview(color)}>
+                    <img alt="" src={garnish(color)} />
+                  </button>
+                ))}
+              </section>
+            </> : <>
             <div className="shop-preview">
               <div className="cafe-drink" key={previewSet}>
                 <Glass layers={sampleDrink} glassSet={previewSet} reducedMotion />
@@ -673,7 +699,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   if (glassTest) setGlassSet(previewSet);
                 } else if (progress.coins < glassPrices[previewSet]) {
                   setToday(dayKey());
-                  setCoinShop(true);
+                  setShopTab("coins");
                   setNotice(insufficient);
                 } else {
                   setOffer({ id:previewSet, glassSet:previewSet, title:previewName, items:previewName, formattedPrice:coins(glassPrices[previewSet]) });
@@ -746,11 +772,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                 </button>
               ))}
             </div>
-            <div className="cafe-settings-actions">
+            {screen === "play" && <div className="cafe-settings-actions">
               <button type="button" className="cafe-settings-home" aria-label={ui.home} onClick={leaveGame} />
               <button type="button" className="cafe-settings-resume" aria-label={ui.resume} onClick={() => setDialog(null)} autoFocus />
               <button type="button" className="cafe-settings-restart" aria-label={ui.restart} onClick={() => start()} />
-            </div>
+            </div>}
           </Modal>
         )}
         {dialog === "help" && (
@@ -790,8 +816,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </Modal>
         )}
         </div>
-        {screen !== "intro" && screen !== "loading" && (
-          <button type="button" className="wallet" disabled={lockedControls || !!dialog || (screen === "store" && coinShop)}
+        {(screen === "route" || screen === "complete" || screen === "win" || screen === "loss") && (
+          <button type="button" className="wallet" disabled={lockedControls || !!dialog}
             aria-label={coins(progress.coins) + (fa ? "، خرید سکه" : ", buy coins")} onClick={() => openStore(true)}>
             <bdi dir="ltr" style={{ fontSize: Math.min(5, 29 / n(progress.coins).length) + "cqw" }}>{n(progress.coins)}</bdi>
           </button>
