@@ -97,3 +97,12 @@
 .shop-ad .ad-play { height:76%; width:auto; }
 .boutique:lang(en) button { font-weight:700; }
 .boutique:lang(en) .shop-ad { font-size:min(4cqw,2.2cqh); }
+
+[data-tab=coins] button:has(.shop-cash-price) .shop-thumb { top:3%; height:53%; }
+[data-tab=coins] button:has(.shop-cash-price) .shop-price { bottom:23%; height:20%; }
+.shop-cash-price {
+  position:absolute; inset:auto 4% 4%; height:19%;
+  display:grid; place-items:center; color:#ffda80;
+  font-size:min(3.2cqw,1.7cqh); line-height:1.05; overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums; text-shadow:0 1px 2px #001918;
+}

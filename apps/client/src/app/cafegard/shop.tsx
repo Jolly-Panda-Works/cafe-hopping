@@ -11,7 +11,7 @@ const glassNames = ["Classic", "Tulip", "Cut crystal", "Fluted", "Octagonal", "B
 const coin = shopArt("controls/coin");
 type Item = {
   id: string; name: string; image: string; price: number; owned: boolean;
-  glass?: GlassSet; cosmetic?: Cosmetic; pack?: number; lock?: number;
+  glass?: GlassSet; cosmetic?: Cosmetic; pack?: number; offer?: CafeOffer; lock?: number;
 };
 
 type Props = {
@@ -30,7 +30,7 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
   const active = tab === "tables" ? progress.equippedTable : tab === "decor" ? progress.equippedDecor : glass;
   const items: Item[] = money ? packs.map(amount => ({
     id: String(amount), name: n(amount) + (fa ? " سکه" : " coins"), price: amount, pack: amount,
-    image: shopArt("pack-" + amount), owned: false
+    offer: offers.find(o => o.coinAmount === amount), image: shopArt("pack-" + amount), owned: false
   })) : tab === "glasses" ? glassSets.map(([id, name], i) => ({
     id, name: fa ? name : glassNames[i]!, price: glassPrices[id], image: shopArt("empty-" + id),
     owned: progress.ownedGlassSets.includes(id), glass: id
@@ -48,7 +48,7 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
   const selected = list.find(x => x.id === selection) ?? list[0]!;
   const page = Math.floor(list.indexOf(selected) / 8);
   const pages = Math.ceil(list.length / 8);
-  const pack = money ? offers.find(o => o.coinAmount === selected.pack) : undefined;
+  const pack = selected.offer;
   const equipped = !money && selected.id === active;
   const left = remainingAds(progress, today);
   function show(id: string) { clearNotice(); select(id); }
@@ -76,7 +76,7 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
       {equipped ? <><img className="shop-tick" src={shopArt("controls/tick")} alt="" />{status(selected)}</> :
         selected.lock ? <><ShopLock />{status(selected)}</> :
         selected.owned ? (fa ? "انتخاب" : "Equip") :
-        money ? pack?.formattedPrice ?? (fa ? "خرید" : "Buy") :
+        money ? (pack ? <bdi>{pack.formattedPrice}</bdi> : (fa ? "خرید" : "Buy")) :
         <>{fa ? "خرید" : "Buy"} {n(selected.price)} <img src={coin} alt="" /></>}
     </button>
     <div className="shop-filter">
@@ -97,8 +97,9 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
       }}>
       {list.slice(page*8, page*8+8).map(item =>
         <button key={item.id} aria-pressed={item === selected} disabled={busy}
-          aria-label={money ? item.name : item.name + ", " + status(item)} onClick={() => show(item.id)}>
+          aria-label={money ? [item.name, item.offer?.formattedPrice].filter(Boolean).join(", ") : item.name + ", " + status(item)} onClick={() => show(item.id)}>
           <img className="shop-thumb" src={item.image} alt="" />
+          {item.offer && <bdi className="shop-cash-price">{item.offer.formattedPrice}</bdi>}
           {item.owned ? <img className="shop-check" src={shopArt(item.id === active ? "controls/equipped" : "controls/owned")} alt="" /> :
             <span className="shop-price">{item.lock ? <ShopLock /> : <>{n(item.price)}<img src={coin} alt="" /></>}</span>}
         </button>)}
