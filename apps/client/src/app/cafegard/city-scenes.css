@@ -5,15 +5,19 @@
   .lobby-interior.tall { display:block; }
   .cafe-lobby .cafe-order-ticket { bottom:17%; }
 }
-.room-steam { filter:blur(2px); }
-.room-steam path { fill:none; stroke:#fff4db; stroke-width:4; opacity:0;
-  transform-box:fill-box; transform-origin:center bottom; animation:tea-vapor 3.8s ease-out infinite; }
-.room-steam path:nth-child(2) { animation-delay:-1.3s; }
-.room-steam path:nth-child(3) { animation-delay:-2.6s; }
+.room-steam { fill:none; filter:blur(1.7px); }
+.room-steam path {
+  stroke-width:4; opacity:.28; transform-box:fill-box; transform-origin:center bottom;
+  animation:tea-vapor 4.8s ease-in-out infinite;
+}
+.room-steam path:nth-child(2) { animation-delay:-2.4s; stroke-width:6; }
+.room-steam path:nth-child(3) { animation-delay:-1.2s; stroke-width:2.6; }
+.room-steam path:nth-child(4) { animation-delay:-3.6s; stroke-width:3; }
 @keyframes tea-vapor {
-  0% { opacity:0; transform:scale(.5,.3); }
-  40% { opacity:.28; }
-  100% { opacity:0; transform:translate(-8px,-26px) scale(1.3); }
+  0% { opacity:0; transform:scale(.3,.18); }
+  24% { opacity:.48; transform:translate(2px,-3px) scale(.6,.52); }
+  60% { opacity:.34; transform:translate(-5px,-12px) scale(1,.86); }
+  100% { opacity:0; transform:translate(8px,-37px) scale(1.45,1.08); }
 }
 @media (prefers-reduced-motion:reduce) { .room-steam path { animation:none; } }
 .cafe-journey h1 {
@@ -32,7 +36,7 @@
 }
 .cafe-journey .journey-cta:active { scale:.96; }
 [data-reduced-motion="true"] :is(.room-steam path,.journey-cta) { animation:none; }
-[data-reduced-motion="true"] .room-steam { opacity:.22; }
+[data-reduced-motion="true"] .room-steam { opacity:.65; }
 
 .window-rain { fill:none; stroke:#d4f3ff; stroke-linecap:round; }
 .window-rain g { animation:rain-fall 1.15s linear infinite; opacity:.32; stroke-width:.65; }

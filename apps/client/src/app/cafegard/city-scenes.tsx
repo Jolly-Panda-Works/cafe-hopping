@@ -65,8 +65,19 @@ export function LobbyInterior({ city, muted }: { city: number; muted: boolean })
         <svg x="8" y="200" width="88" height="86" overflow="hidden">
           <image className="barista-poses" href={art("barista-poses")} width="352" height="176" />
         </svg>
-        <g className="room-steam">
-          {[78,90,101].map(x => <path key={x} d={`M${x} 376 q14 -16 0 -32 t2 -36`}/>)}
+        <defs>
+          <linearGradient id={id + "mist"} x1="0" x2="0" y1="1" y2="0">
+            <stop stopColor="#fff7df" stopOpacity="0" />
+            <stop offset=".18" stopColor="#fff7df" />
+            <stop offset=".65" stopColor="#ffedda" stopOpacity=".65" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <g className="room-steam" stroke={`url(#${id}mist)`}>
+          <path d="M88 382 C100 361 66 357 86 338 S101 312 77 288"/>
+          <path d="M97 382 C77 360 118 352 96 332 S84 310 105 297"/>
+          <path d="M100 380 Q110 366 95 351 T98 320 Q118 305 88 284"/>
+          <path d="M84 381 Q73 367 91 352 T86 321 Q70 305 100 284"/>
         </g>
       </g>
     </svg>;
