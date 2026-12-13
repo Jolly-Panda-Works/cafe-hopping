@@ -76,7 +76,6 @@ export function mountWaterSort(root: HTMLElement, requestedLevel?: number): () =
 
   function stepHint() {
     if (game?.visibility === "model-1") return "رنگ‌هایی که آشکار می‌شن، معلوم می‌مونن.";
-    if (game?.visibility === "model-2") return "فقط رنگِ بالای هر لیوان دیده می‌شه.";
     return initialMessage;
   }
 
@@ -90,10 +89,7 @@ export function mountWaterSort(root: HTMLElement, requestedLevel?: number): () =
       const detail = selected === index ? "، مبدأ" : "";
       const tube = tubes[index]!;
       let contents = "خالی";
-      if (tube.length && game?.visibility === "model-2" && outcome !== "win") {
-        const concealed = tube.length > 1 ? `، ${number.format(tube.length - 1)} لایهٔ پنهان` : "";
-        contents = `رنگ بالا: ${names[tube.at(-1)!]}${concealed}`;
-      } else if (tube.length) {
+      if (tube.length) {
         contents = `از بالا به پایین: ${tube.toReversed().map(color => names[color]).join("، ")}`;
       }
       button.setAttribute("aria-label", `لیوان ${number.format(index + 1)}، ${contents}${detail}`);

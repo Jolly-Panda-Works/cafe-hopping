@@ -1,5 +1,5 @@
 import type { Color } from "../api/dto";
-import { modelOneLevelCount, simpleLevelCount } from "../constants/catalog";
+import { simpleLevelCount } from "../constants/catalog";
 
 const colorByCode: Readonly<Record<string, Color>> = { r: "apple", y: "pear", p: "grapes", g: "lime", o: "orange", b: "blue" };
 
@@ -156,7 +156,7 @@ const layouts = [
   "yorg gory rypp pgor poyg",
   "orrr oyyg yogp rpoy pgpg",
   "pgyo goor yoyr pgrp yrgp",
-  // Persistent reveals: 151–350
+  // Persistent reveals: 151–500
   "rrrp ygyp gpgg yrpy",
   "pppg ygrp ygrr ygry",
   "yggp yygr yprp rprg",
@@ -357,7 +357,6 @@ const layouts = [
   "ppgr goby opby goor bryb gpry",
   "yppo grgb rbro ybrg bpoo gpyy",
   "bobr poyg ypor ggyp oyrr gbbp",
-  // Re-hidden layers: 351–500
   "gpyy ypgg rrpr pgyr",
   "prgy ygrp gpgr yryp",
   "gyrr rgyg pypp yrgp",
@@ -512,8 +511,7 @@ const layouts = [
 
 export const waterLevels = layouts.map((layout, index) => ({
   layout,
-  visibility: index < simpleLevelCount ? "simple" as const
-    : index < simpleLevelCount + modelOneLevelCount ? "model-1" as const : "model-2" as const,
+  visibility: index < simpleLevelCount ? "simple" as const : "model-1" as const,
 }));
 
 export function newWaterBoard(level: { layout: string }): Color[][] {

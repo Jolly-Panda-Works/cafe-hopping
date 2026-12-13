@@ -21,7 +21,7 @@ const palette = {
 } satisfies Record<Color, { label: string; paint: string }>;
 const numbers = new Intl.NumberFormat("fa-IR");
 const emptyDraft: StageDraft = { tubes: [[], [], [], [], []], visibility: "simple" };
-const modelNames: Record<Visibility, string> = { simple: "ساده", "model-1": "مدل ۱", "model-2": "مدل ۲" };
+const modelNames: Record<Visibility, string> = { simple: "ساده", "model-1": "مدل ۱" };
 const layerIndexes = Array.from({ length: capacity }, (_, index) => index);
 const signature = ({ tubes, visibility }: StageDraft) => JSON.stringify([tubes, visibility]);
 

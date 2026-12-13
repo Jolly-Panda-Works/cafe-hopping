@@ -6,10 +6,15 @@ import { z } from "zod";
 import { ColorSchema, VisibilitySchema } from "../api/dto";
 import { builtInLevelCount } from "../constants/catalog";
 
+// Only persisted records may contain the retired visibility value.
+export function migrateVisibility(value: unknown) {
+  return value === "model-2" ? "model-1" : value;
+}
+
 const SavedGameSchema = z.object({
   revision: z.number().int().nonnegative(),
   level: z.number().int().positive(),
-  visibility: VisibilitySchema,
+  visibility: z.preprocess(migrateVisibility, VisibilitySchema),
   revealed: z.array(z.array(z.boolean())).default([]),
   tubes: z.array(z.array(ColorSchema)),
   selected: z.number().int().nonnegative().nullable(),
@@ -62,7 +67,7 @@ function migrateCatalog(db: DatabaseSync): void {
       const save = db.prepare("UPDATE color_sort_games SET state = ? WHERE session = ? AND mode = 'water'");
       for (const row of db.prepare("SELECT session, state FROM color_sort_games WHERE mode = 'water'").all()) {
         const { level, completed, hideLayers, ...previous } = readLegacy.parse(JSON.parse(String(row.state)));
-        const visibility = level <= legacyCount || !hideLayers ? "simple" : "model-2";
+        const visibility = level <= legacyCount || !hideLayers ? "simple" : "model-1";
         save.run(JSON.stringify({ ...previous, level: levelNumber(level), completed: completed.map(levelNumber), visibility }), String(row.session));
       }
       db.exec("PRAGMA user_version = 1");

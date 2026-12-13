@@ -3,7 +3,7 @@ import { StageSchema } from "../api/dto";
 import { capacity } from "../constants/capacity";
 import { builtInLevelCount } from "../constants/catalog";
 import { isSortedTube, isWon, pourLiquid } from "../engine/puzzle";
-import { database } from "./repository";
+import { database, migrateVisibility } from "./repository";
 import { newWaterBoard, waterLevels } from "./water-levels";
 
 const builtInStages = waterLevels.map((stage, index): Stage => ({
@@ -15,12 +15,12 @@ export function stages(): Stage[] {
   const levels = new Map(builtInStages.map(stage => [stage.level, stage]));
   for (const row of db.prepare("SELECT id, layout, hidden FROM color_sort_stages").all()) {
     const level = builtInLevelCount + Number(row.id);
-    levels.set(level, { level, revision: 0, tubes: newWaterBoard({ layout: String(row.layout) }), visibility: row.hidden === 1 ? "model-2" : "simple" });
+    levels.set(level, { level, revision: 0, tubes: newWaterBoard({ layout: String(row.layout) }), visibility: row.hidden === 1 ? "model-1" : "simple" });
   }
   for (const row of db.prepare("SELECT level, revision, draft FROM color_sort_stage_edits").all()) {
     const draft = JSON.parse(String(row.draft));
     const level = Number(row.level);
-    const visibility = waterLevels[level - 1]?.visibility ?? draft.visibility ?? (draft.hideLayers ? "model-2" : "simple");
+    const visibility = waterLevels[level - 1]?.visibility ?? migrateVisibility(draft.visibility) ?? (draft.hideLayers ? "model-1" : "simple");
     const stage = StageSchema.parse({ ...draft, level, revision: row.revision, visibility });
     levels.set(stage.level, stage);
   }

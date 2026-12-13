@@ -324,16 +324,7 @@ function visibleLayers(fill: Layer[], visibility: Visibility, clarity = 1): Laye
   const topIndex = fill.findLastIndex(layer => layer.amount > .001);
   const top = fill[topIndex];
   if (!top) return [];
-  if (visibility === "model-1") {
-    return fill.map((layer, index) => index === topIndex ? { ...layer, clarity } : layer);
-  }
-  const total = fill.reduce((sum, layer) => sum + layer.amount, 0);
-  let exposed = 0;
-  for (let index = fill.lastIndexOf(top); index >= 0 && fill[index]?.color === top.color; index--) {
-    exposed += fill[index]!.amount;
-  }
-  const visible = Math.min(1, exposed);
-  return [{ color: "hidden", amount: total - visible }, { color: top.color, amount: visible, clarity }];
+  return fill.map((layer, index) => index === topIndex ? { ...layer, clarity } : layer);
 }
 
 function hasTubeArt() {

@@ -17,7 +17,7 @@ export function stageReward(level: number) {
   const { visibility, layout } = waterLevels[(level - 1) % waterLevels.length]!;
   const tubes = layout.split(" ");
   const boundaries = tubes.reduce((sum, tube) => sum + [...tube].filter((c,i) => i > 0 && c !== tube[i-1]).length, 0);
-  const score = boundaries + tubes.length + { simple:0, "model-1":4, "model-2":8 }[visibility];
+  const score = boundaries + tubes.length + { simple:0, "model-1":4 }[visibility];
   return score < 14 ? 50 : score < 23 ? 75 : 100;
 }
 
