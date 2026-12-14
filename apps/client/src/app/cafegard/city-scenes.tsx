@@ -226,7 +226,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
             </g>)}
           </g>}
         {clearTable && <image href={art("clear-table")} x="0" y="342" width="203.57" height="160.32" preserveAspectRatio="none"/>}
-        <InteriorDetails mask={upgrades} id={id+"room"} />
+        <InteriorDetails hideVase={clearTable} mask={upgrades} id={id+"room"} />
         <g id={id+"staff"}><Barista reduced={reduced} /></g>
         <defs>
           <linearGradient id={id + "mist"} x1="0" x2="0" y1="1" y2="0">

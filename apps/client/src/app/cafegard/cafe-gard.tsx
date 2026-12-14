@@ -1,6 +1,7 @@
 "use client";
 
 import { ReplayStages } from "./replay-stages";
+import { defaults, loadLayout, pieces, placement } from "./table-layout";
 import { TicketLabel } from "./ticket-label";
 import { DailyChallenge } from "./daily-challenge";
 import { DailyGifts } from "./daily-gifts";
@@ -154,6 +155,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     setStreakTip(false);
     return () => window.clearTimeout(tipTimeout.current);
   }, [screen]);
+  const [table] = useState(()=>import.meta.env?.DEV ? loadLayout() : defaults());
   const streakCount = streakPending ? 5 : progress.streak;
   const streakLabel = language==="fa" ? n(streakCount)+" از ۵ برد متوالی" : n(streakCount)+" of 5 consecutive wins";
   const streakCoin = useRef<HTMLImageElement>(null);
@@ -166,8 +168,9 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       return;
     }
     const a = coin.getBoundingClientRect(), b = wallet.getBoundingClientRect();
-    const x = b.left - a.left + (b.width - a.width) / 2;
-    const y = b.top - a.top + (b.height - a.height) / 2;
+    const scale = a.width / coin.offsetWidth || 1;
+    const x = (b.left - a.left + (b.width - a.width) / 2) / scale;
+    const y = (b.top - a.top + (b.height - a.height) / 2) / scale;
     const flight = coin.animate([
       {transform:"scale(0)"},
       {transform:"translateY(-90%) scale(1.45)", filter:"brightness(1.5)", offset:.32},
@@ -858,19 +861,21 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               }}>
               <i className="club-icon ticket" aria-hidden="true"/>
             </button>
-            <button type="button" className="lobby-streak" dir="ltr" aria-label={streakLabel}
+            <img className="table-vase" data-piece="vase" alt="" style={placement(table.vase)}
+              src={"/assets/cafegard/club/"+(roomMask(progress,room)&2?"upgrade":"original")+"-1.webp"}/>
+            {[0,1,2,3,4].map(i=><button key={i} type="button" className="streak-cup"
+              data-piece={pieces[i]} data-full={i<streakCount} aria-label={streakLabel}
+              style={{...placement(table[pieces[i]!]),left:(5+i*14.8)+"%"}}
               aria-describedby={streakTip?"streak-tip":undefined}
               onClick={()=>{
                 window.clearTimeout(tipTimeout.current);
                 setStreakTip(true);
                 tipTimeout.current = window.setTimeout(()=>setStreakTip(false),4000);
               }}>
-              {[0,1,2,3,4].map(i=><span key={i} className="streak-cup" data-full={i<streakCount}>
                 <span className="streak-china"><img alt="" src={sceneArt("tea")}/></span>
-                {i<streakCount && <span className="streak-steam" aria-hidden="true"/>}
+                <span className="streak-steam" hidden={i>=streakCount} aria-hidden="true"/>
                 {i===4 && streakPending && <img className="streak-coin" ref={streakCoin} alt="" src={art+"/header/coin.webp"}/>}
-              </span>)}
-            </button>
+            </button>)}
             {streakTip && <div role="tooltip" id="streak-tip">
               <strong>{streakLabel}</strong>
               {fa?"۵ برد متوالی به دست بیار تا ۵۰ سکه جایزه بگیری!":"Win 5 in a row to earn 50 coins!"}
@@ -897,8 +902,8 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                   else setNotice(ui.adFailed);
                 },ui.adFailed)}>▶ {fa?"لیوان ویژه":"Try stemware"} {progress.trial?n(progress.trial):""}</button>)}
             </nav>
-            <section className="cafe-order-ticket"
-              style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
+            <section className="cafe-order-ticket" data-piece="ticket"
+              style={{ ...placement(table.ticket), "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
               <TicketLabel city={city(visibleCity)} stage={ui.level(n(playStage))} />
               <DecorButton icon="play" className="icon-control primary-icon" aria-label={ui.play} onClick={() => start(playStage)} />
             </section>

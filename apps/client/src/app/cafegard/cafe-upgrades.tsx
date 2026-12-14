@@ -111,7 +111,7 @@ const surfaces = [
   [2,"M124 526Q125 460 169 458L450 449V624Q328 571 132 570L138 539Z"]
 ] as const;
 
-export function InteriorDetails({mask,id}:{mask:number;id:string}) {
+export function InteriorDetails({mask,id,hideVase=false}:{mask:number;id:string;hideVase?:boolean}) {
   const prop=(i:number)=>art+((mask&(1<<i))?"upgrade-":"original-")+i+".webp";
   return <g transform="translate(0 -156)">
     {surfaces.map(([i,path])=>!(mask&(1<<i))?null:<g key={i}>
@@ -132,7 +132,9 @@ export function InteriorDetails({mask,id}:{mask:number;id:string}) {
     <image href={prop(0)} x="118" y={mask&1?153:143} width="158" height="158"/>
     <ellipse cx="109" cy="444" rx="33" ry="3" fill={"url(#"+id+"shade)"}/>
     <image href={prop(4)} x="77" y={mask&16?384:385} width="64" height="64"/>
+    {!hideVase && <>
     <ellipse cx="384" cy="627" rx="49" ry="11" fill={"url(#"+id+"shade)"}/>
     <image href={prop(1)} x="313" y={mask&2?492:490} width="142" height="142"/>
+    </>}
   </g>;
 }
