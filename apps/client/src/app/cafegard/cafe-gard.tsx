@@ -33,7 +33,7 @@ import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
 
-import { bundles, grantBundle, packs, adReward, dayKey, remainingAds, creditAd, winStage, winDaily, claimGift, equipSet, equipCosmetic, glassPrices } from "./economy";
+import { bundles, grantBundle, packs, adReward, dayKey, remainingAds, creditAd, starBonus, winStage, winDaily, claimGift, equipSet, equipCosmetic, glassPrices } from "./economy";
 import "./coins.css";
 import { Shop } from "./shop";
 import { shopArt, type Cosmetic } from "./catalog";
@@ -482,7 +482,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       setWinDetails(daily ? (fa?"چالش روزانه":"Daily challenge") : [
         challenge.mode==="gold" && count>par ? (fa?"خارج از سقف حرکت":"Over par"):"",
         tip && !progress.claimedTips.includes(level) ? (fa?"انعام +۱۵":"Tip +15"):"",
-        stars===3 && (progress.stars[level]??0)<3 ? (fa?"سه ستاره +۱۰":"Stars +10"):"",
+        stars===3 && (progress.stars[level]??0)<3 ? (fa?"سه ستاره +":"Stars +")+n(starBonus(level)):"",
         !progress.stars[level] && !after.streak ? (fa?"پنج برد +۵۰":"Streak +50"):""
       ].filter(Boolean).join(" · "));
       setProgress(after);
