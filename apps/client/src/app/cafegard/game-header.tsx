@@ -29,7 +29,7 @@ export function GameHeader({ back, fa, title, balance, actionLabel, walletLabel,
     <header className="game-header">
       <div className="game-header-row" dir="ltr">
         <button type="button" disabled={disabled} onClick={onAction} aria-label={actionLabel}>
-          <img src={art + (back || tab ? "/back.webp" : "/settings.webp")} alt="" />
+          <img src={back ? "/assets/cafegard/club/back.webp" : art + (tab ? "/back.webp" : "/settings.webp")} alt="" />
         </button>
         {title && <strong dir={fa ? "rtl" : "ltr"}>{title}</strong>}
         <button type="button" className="game-balance" aria-label={walletLabel}

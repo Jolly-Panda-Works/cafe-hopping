@@ -29,7 +29,7 @@ import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
 
-import { bundles, grantBundle, packs, adReward, dayKey, remainingAds, creditAd, winStage, winDaily, dailyStage, claimGift, gifts, equipSet, equipCosmetic, glassPrices } from "./economy";
+import { bundles, grantBundle, packs, adReward, dayKey, remainingAds, creditAd, winStage, winDaily, dailyStage, claimGift, equipSet, equipCosmetic, glassPrices } from "./economy";
 import "./coins.css";
 import { Shop } from "./shop";
 import { shopArt, type Cosmetic } from "./catalog";
@@ -993,7 +993,6 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             setDialog(null);
           }}/>}
         {screen==="club" && <ClubHome fa={fa} n={n} progress={progress} busy={busy} today={today}
-          gift={gifts[progress.loginIndex%7]!}
           claim={()=>setProgress(p=>claimGift(p,dayKey()))}
           daily={()=>start(dailyStage(dayKey()),true)}
           replay={()=>setDialog("replay")} upgrades={()=>setDialog("upgrades")}

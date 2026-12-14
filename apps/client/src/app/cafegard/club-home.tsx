@@ -7,7 +7,6 @@ type Props = {
   progress: Progress;
   busy: boolean;
   today: string;
-  gift: number | "hint" | "glass";
   claim: ()=>void;
   daily: ()=>void;
   replay: ()=>void;
@@ -16,17 +15,15 @@ type Props = {
   notice: string;
 };
 
-export function ClubHome({fa,n,progress,busy,today,gift,claim,daily,replay,upgrades,trial,notice}: Props) {
+export function ClubHome({fa,n,progress,busy,today,claim,daily,replay,upgrades,trial,notice}: Props) {
   const claimed = progress.loginDay === today;
   const completed = progress.dailyDay === today;
   const hasStars = Object.keys(progress.stars).length > 0;
-  const giftName = typeof gift==="number" ? n(gift)+(fa?" سکه":" coins") :
-    gift==="glass" ? (fa?"لیوان اضافه":"Extra glass") : (fa?"راهنما":"Hint");
   const rows = [
     {icon:"gift", title:fa?"هدیه روزانه":"Daily gift", action:claim, done:claimed,
-      detail:claimed ? (fa?"دریافت شد":"Claimed") : giftName},
+      detail:claimed ? (fa?"دریافت شد":"Claimed") : ""},
     {icon:"watch", title:fa?"چالش روزانه":"Daily challenge", action:daily, done:completed,
-      detail:completed ? (fa?"انجام شد":"Completed") : (fa?"۷۵ سکه":"75 coins")},
+      detail:completed ? (fa?"انجام شد":"Completed") : ""},
     {icon:"ticket", title:fa?"تکرار مراحل":"Replay stages", action:replay, locked:!hasStars,
       detail:hasStars ? "" : (fa?"پس از برد اول":"After first win")},
   ];
@@ -44,7 +41,7 @@ export function ClubHome({fa,n,progress,busy,today,gift,claim,daily,replay,upgra
         onClick={row.action} disabled={busy || row.done || row.locked}>
         <i className={"club-icon "+row.icon} aria-hidden="true"/>
         <span>{row.title}{row.detail && <small>{row.detail}</small>}</span>
-        <b aria-hidden="true">{row.done?"✓":row.locked?"": "›"}</b>
+        {row.done && <b aria-hidden="true">✓</b>}
       </button>)}
       <div className="club-links">
         <button disabled={busy} onClick={upgrades}>{fa?"ارتقای کافه":"Upgrade café"}</button>

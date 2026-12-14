@@ -31,7 +31,6 @@
 .club-row span {flex:1;direction:rtl;text-align:right;font-size:min(6.7cqw,3.55cqh);line-height:1.15;padding-inline:3cqw}
 .club-row:lang(en) span {direction:ltr;font-size:4.7cqw}
 .club-row small {display:block;font-size:min(3.9cqw,2.1cqh);color:#e4c78c;margin-top:.35cqh}
-.club-row b {font: bold 9cqw/1 Arial;color:#ffc344;width:5cqw}
 .club-row:disabled b {font-size:5cqw;color:#9beac1}
 .club-row:disabled .club-icon {filter:saturate(.6)}
 .club-row:active:enabled {scale:.98}
