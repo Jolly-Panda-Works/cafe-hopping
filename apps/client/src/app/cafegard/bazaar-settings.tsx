@@ -50,10 +50,10 @@ export function BazaarSettings({ playing }: { playing: boolean }) {
     } finally { setBusy(false); }
   }
   return <section className="bazaar-settings" data-playing={playing} aria-label="خدمات بازار">
-    <button disabled={busy || signedIn} onClick={() => run("login")}><i aria-hidden="true" />{signedIn ? "✓ متصل به بازار" : "ورود با بازار"}</button>
+    <button disabled={busy || signedIn} onClick={() => run("login")}><i aria-hidden="true" />{signedIn ? "✓ متصل" : "ورود با بازار"}</button>
     <button disabled={busy} onClick={() => run("version")}>
-      <i aria-hidden="true" />{version === "NEW_VERSION_DOWNLOADED" ? "نصب نسخه جدید" :
-        version === "NEW_VERSION_AVAILABLE" ? "دریافت نسخه جدید" : "به‌روزرسانی"}
+      <i aria-hidden="true" />{version === "NEW_VERSION_DOWNLOADED" ? "نصب نسخه" :
+        version === "NEW_VERSION_AVAILABLE" ? "نسخه جدید" : "به‌روزرسانی"}
     </button>
     <button disabled={busy} onClick={() => run("review")}><i aria-hidden="true" />امتیاز و نظر</button>
     <button disabled={busy} onClick={() => run("games")}><i aria-hidden="true" />سایر بازی‌ها</button>
