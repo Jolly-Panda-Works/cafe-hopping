@@ -1,44 +1,52 @@
 .upgrade-screen {
-  position:absolute; inset:calc(max(13cqw,48px) + var(--cafe-top-safe) + 2px) 0 var(--cafe-bottom-safe);
-  display:grid; grid-template-rows:42% 8% 10% minmax(0,1fr);
-  color:#fff1bf; text-align:center;
-  background:linear-gradient(#00211db5,#001916ed),url("/assets/cafegard/shop/jade.webp") center/cover;
+  position:absolute; inset:calc(max(13cqw,48px) + var(--cafe-top-safe) + 2px) 0 0;
+  overflow:hidden;background:#00201b;color:#fff1bf;user-select:none;
 }
-.upgrade-preview {position:relative;overflow:hidden;border-bottom:2px solid #ffc359}
-.upgrade-preview .lobby-interior.regular {
-  display:block;height:auto;top:0;transform:translateY(-5%);
-  transition:transform .32s ease;
+.upgrade-screen button {font:inherit;border:0;cursor:pointer;color:inherit;padding:0;background:none}
+.room-camera {position:absolute;inset:0;transform-origin:0 0;transition:transform .56s cubic-bezier(.2,.72,.24,1)}
+.room-camera .lobby-interior.regular {display:none}
+.room-camera .lobby-interior.tall {display:block;top:-34.6667cqw;height:222.2223cqw}
+.room-target {position:absolute;translate:-50% -50%;min-width:40px;min-height:40px;display:grid;place-items:center}
+.room-target i {
+  width:5.7cqw;aspect-ratio:1;border-radius:50%;border:1.5px solid #ffe6a3;
+  background:linear-gradient(#0b655b,#002722);box-shadow:0 1px 5px #000b,0 0 0 3px #ffd27650;
+  display:grid;place-items:center;pointer-events:none;
 }
-.upgrade-preview .lobby-interior.tall {display:none}
-.upgrade-preview:is([data-item="0"],[data-item="5"]) .regular {transform:translateY(0)}
-.upgrade-preview:is([data-item="1"],[data-item="2"]) .regular {transform:translateY(-25%)}
-.upgrade-preview:is([data-item="4"],[data-item="6"]) .regular {transform:translateY(-15%)}
-.upgrade-preview span {
-  position:absolute;inset:auto 0 0;padding:5cqh 0 1cqh;background:linear-gradient(transparent,#001916);
-  font-size:min(5.4cqw,2.7cqh);text-shadow:0 2px 3px #000;
+.room-target i::before,.room-target i::after {content:"";grid-area:1/1;width:56%;height:2px;background:#ffdc81;border-radius:2px}
+.room-target i::after {transform:rotate(90deg)}
+.room-target:active i {scale:.88}
+.room-dismiss {position:absolute;inset:0}
+.room-drawer {
+  position:absolute;inset:auto 0 0;height:min(38cqh,78cqw);padding:3cqh 0 calc(2cqh + var(--cafe-bottom-safe));
+  box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) 28%;gap:2cqh;
+  border-top:2px solid #e8b44e;border-radius:6cqw 6cqw 0 0;
+  background:linear-gradient(#03413cee,#001b19),url("/assets/cafegard/shop/jade.webp") center/cover;
+  box-shadow:0 -1cqh 4cqh #00130f88;transition:transform .4s ease;
 }
-.upgrade-screen h2 {align-self:center;font-size:min(7.7cqw,3.8cqh);margin:0}
-.upgrade-screen button {font:inherit;border:0;cursor:pointer;color:inherit;padding:0}
+.room-drawer[aria-hidden=true] {transform:translateY(120%);pointer-events:none}
+.room-drawer .room-close {
+  position:absolute;top:1cqh;right:3cqw;width:10cqw;aspect-ratio:1;z-index:1;
+  font:6cqw/1 Arial;color:#ffdd91;background:#00221d;border:1px solid #ebc078;border-radius:50%;
+}
+.room-strip {touch-action:pan-y;cursor:grab}
+.room-strip>div {display:flex;justify-content:center;gap:4%;height:100%;transition:transform .32s ease;pointer-events:none}
+.room-strip button {
+  position:relative;flex:0 0 30%;display:grid;grid-template-rows:75% 25%;place-items:center;pointer-events:auto;
+  border-radius:3cqw;border:1px solid #527f76;background:linear-gradient(#12534a,#05241f);
+  box-shadow:0 3px 4px #0007;font-size:min(4.5cqw,2.35cqh);transition:scale .25s ease;
+}
+.room-strip button[aria-pressed=false] {scale:.83}
+.room-strip button[aria-pressed=true] {outline:2px solid #ffc548}
+.room-strip button>* {pointer-events:none}
+.room-strip button>img {width:90%;height:90%;min-height:0;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
+.room-strip span {display:flex;align-items:center;gap:1cqw}
+.room-strip span img {width:min(5cqw,2.5cqh)}
+.room-strip b {background:#149a35;border:1px solid #99f55d;border-radius:50%;width:1.25em;line-height:1.25;text-align:center}
 .upgrade-screen .upgrade-buy {
-  place-self:center;height:90%;width:66%;display:flex;align-items:center;justify-content:center;gap:2cqw;
+  place-self:center;height:100%;width:64%;display:flex;align-items:center;justify-content:center;gap:2cqw;
   background:url("/assets/cafegard/shop/controls/gold.webp") center/100% 100% no-repeat;
   color:#032d26;font-size:min(7cqw,3.6cqh);
 }
 .upgrade-buy img {height:59%}
 .upgrade-screen .upgrade-buy:disabled {background:linear-gradient(#386844,#103629);border:1px solid #c2c69a;border-radius:20cqw;color:#fff1bf;cursor:default}
-.upgrade-list {
-  margin-top:1.5cqh;padding:2cqh 3cqw 3cqh;border-top:1px solid #d5efde33;
-  display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(8,minmax(0,1fr));gap:2cqw;
-}
-.upgrade-list button {
-  position:relative;grid-column:span 2;display:grid;grid-template-rows:73% 27%;place-items:center;
-  border-radius:3cqw;border:1px solid #41645b;background:linear-gradient(#103d36,#05241f);
-  box-shadow:0 3px 4px #0007;font-size:min(4.5cqw,2.35cqh);
-}
-.upgrade-list button:nth-child(5) {grid-column:2/span 2}
-.upgrade-list button[aria-pressed=true] {outline:2px solid #ffc548}
-.upgrade-list button>img {width:90%;height:90%;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
-.upgrade-list span {display:flex;align-items:center;gap:1cqw}
-.upgrade-list span img {width:min(5cqw,2.5cqh)}
-.upgrade-list b {background:#149a35;border:1px solid #99f55d;border-radius:50%;width:1.25em;line-height:1.25}
-@media (prefers-reduced-motion:reduce) {.upgrade-preview .lobby-interior.regular {transition:none}}
+@media (prefers-reduced-motion:reduce) {.upgrade-screen * {transition:none}}

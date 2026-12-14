@@ -10,7 +10,7 @@ import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
-import { improvements, UpgradeMenu } from "./cafe-upgrades";
+import { roomMask, equipRoom, UpgradeMenu } from "./cafe-upgrades";
 import { ChallengeArt, Objective } from "./challenge-view";
 import stages from "./stages.json";
 import { colors, challengeFor, challengeTubes } from "./challenges";
@@ -799,7 +799,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         )}
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
-            <LobbyInterior upgrades={progress.upgrades[room]} city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
+            <LobbyInterior upgrades={roomMask(progress,room)} city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
             <button type="button" className="lobby-shortcut cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()}>
               <img src="/assets/cafegard/club/store.webp" alt=""/>
             </button>
@@ -1000,13 +1000,11 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
           </section>
         )}
 
-        {screen==="upgrades" && <UpgradeMenu fa={fa} city={city(visibleCity)} n={n} progress={progress} id={room} busy={busy}
+        {screen==="upgrades" && <UpgradeMenu fa={fa} n={n} progress={progress} id={room} busy={busy}
           preview={mask=><LobbyInterior upgrades={mask} city={visibleCity} muted reduced={reducedMotion} />}
-          buy={i=>{
-            const cost=improvements[i]![2];
+          buy={(i,alt,cost)=>{
             if(progress.coins<cost)return warnInsufficientCoins(cost);
-            setProgress(p=>p.coins<cost || ((p.upgrades[room]??0)&(1<<i)) ? p : ({...p,coins:p.coins-cost,upgrades:{...p.upgrades,[room]:(p.upgrades[room]??0)|(1<<i)}}));
-            setDialog(null);
+            setProgress(p=>equipRoom(p,room,i,alt));
           }}/>}
         {screen==="daily" && <DailyChallenge fa={fa} n={n} claimedDay={progress.dailyDay} busy={busy} play={id=>start(id,true)} />}
         {screen==="gifts" && <DailyGifts fa={fa} n={n} progress={progress} busy={busy} today={today}

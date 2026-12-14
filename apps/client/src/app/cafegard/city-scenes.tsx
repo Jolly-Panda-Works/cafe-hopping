@@ -225,12 +225,8 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0 }: { upgrades?:
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
-        {!!upgrades && <InteriorDetails mask={upgrades} id={id+"room"} offset={offset} height={height} href={art(phone?"lobby-phone":"lobby")}/>}
+        {!!upgrades && <InteriorDetails mask={upgrades} id={id+"room"} />}
         <g id={id+"staff"}><Barista reduced={reduced} /></g>
-        {!!(upgrades&64) && <>
-          <clipPath id={id+"apron"}><rect x="0" y="263" width="144" height="23"/></clipPath>
-          <use href={"#"+id+"staff"} clipPath={"url(#"+id+"apron)"} style={{filter:"hue-rotate(155deg) saturate(1.6)"}}/>
-        </>}
         <defs>
           <linearGradient id={id + "mist"} x1="0" x2="0" y1="1" y2="0">
             <stop stopColor="#fff7df" stopOpacity="0" />
