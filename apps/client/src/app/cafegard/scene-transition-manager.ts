@@ -3,7 +3,7 @@ export type SceneTransitionOptions = Readonly<{
   reducedMotion?: () => boolean;
 }>;
 
-/** Fade a fixed overlay so the scene itself never needs per-frame filtering. */
+/** Whip pan using compositor-friendly transforms and a shared streak layer. */
 export class SceneTransitionManager {
   private readonly halfDuration: number;
   private readonly reducedMotion: () => boolean;
@@ -16,7 +16,7 @@ export class SceneTransitionManager {
     private readonly overlay: HTMLElement,
     options: SceneTransitionOptions = {},
   ) {
-    const duration = options.halfDurationMs ?? 140;
+    const duration = options.halfDurationMs ?? 165;
     if (!Number.isFinite(duration) || duration <= 0) throw new RangeError("Invalid scene transition duration");
     this.halfDuration = duration;
     this.reducedMotion = options.reducedMotion ?? (() => matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -33,22 +33,22 @@ export class SceneTransitionManager {
     const wasInert = this.scene.inert;
     this.scene.inert = true;
     try {
-      if (this.reducedMotion() || typeof this.overlay.animate !== "function") {
+      if (this.reducedMotion() || !this.overlay.animate || !this.scene.animate) {
         await Promise.resolve();
         if (this.disposed) return false;
         commit();
         return true;
       }
 
-      const cover = this.fade(0, 1, "ease-in-out");
-      await cover.finished;
+      const outgoing = this.pan(false);
+      await Promise.all(outgoing.map(animation => animation.finished));
       if (this.disposed) return false;
 
       commit();
       if (this.disposed) return false;
-      const reveal = this.fade(1, 0, "ease-out");
-      this.cancel(cover);
-      await reveal.finished;
+      const incoming = this.pan(true);
+      for (const animation of outgoing) this.cancel(animation);
+      await Promise.all(incoming.map(animation => animation.finished));
       return true;
     } catch (error) {
       if (this.disposed) return false;
@@ -65,10 +65,28 @@ export class SceneTransitionManager {
     for (const animation of this.running) this.cancel(animation);
   }
 
-  private fade(from: number, to: number, easing: string): Animation {
-    const animation = this.overlay.animate({ opacity: [from, to] }, { duration: this.halfDuration, easing, fill: "both" });
-    this.running.add(animation);
-    return animation;
+  private pan(entering: boolean): Animation[] {
+    const options: KeyframeAnimationOptions = {
+      duration: this.halfDuration,
+      easing: entering ? "cubic-bezier(.15,.65,.32,1)" : "cubic-bezier(.68,0,.85,.35)",
+      fill: "both",
+    };
+    const rest = "translate3d(0,0,0) skewY(0deg)";
+    const edge = (x: number) => "translate3d(" + x + "%,0,0) skewY(-4deg)";
+    const scene = this.scene.animate({
+      transform: entering ? [edge(-101), rest] : [rest, edge(101)],
+    }, options);
+    this.running.add(scene);
+
+    const center = "translate3d(0,0,0) scaleX(1.16)";
+    const streaks = this.overlay.animate({
+      transform: entering
+        ? [center, "translate3d(8%,0,0) scaleX(1.16)"]
+        : ["translate3d(-8%,0,0) scaleX(1.16)", center],
+      opacity: entering ? [1, 0] : [0, 1],
+    }, options);
+    this.running.add(streaks);
+    return [scene, streaks];
   }
 
   private cancel(animation: Animation): void {
