@@ -1,11 +1,18 @@
 .upgrade-screen {
+  --room-top:clamp(0px, 100% - 187.5cqw, 34cqw);
+  --room-duration:.52s;
   position:absolute; inset:calc(max(13cqw,48px) + var(--cafe-top-safe) + 2px) 0 0;
   overflow:hidden;background:#00201b;color:#fff1bf;user-select:none;
 }
 .upgrade-screen button {font:inherit;border:0;cursor:pointer;color:inherit;padding:0;background:none}
-.room-camera {position:absolute;aspect-ratio:450/1000;transition-property:width,top,left;transition-duration:.52s;transition-timing-function:cubic-bezier(.2,.72,.24,1)}
+.room-camera {position:absolute;aspect-ratio:450/1000;transition-property:width,top,left;transition-duration:var(--room-duration);transition-timing-function:cubic-bezier(.2,.72,.24,1)}
 .room-camera .lobby-interior.regular {display:none}
 .room-camera .lobby-interior.tall {display:block;top:-15.6%;height:100%}
+.room-markers {
+  position:absolute;inset:var(--room-top) 0 0;
+  transition:visibility 0s var(--room-duration),opacity .12s var(--room-duration);
+}
+.room-markers[aria-hidden=true] {visibility:hidden;opacity:0;transition:none}
 .room-target {position:absolute;translate:-50% -50%;min-width:40px;min-height:40px;display:grid;place-items:center}
 .room-target i {
   width:7.6cqw;aspect-ratio:1;pointer-events:none;

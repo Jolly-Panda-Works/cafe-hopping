@@ -56,10 +56,12 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
     <div className="room-camera" style={{
       width:(focus===null?100:zoom*100)+"%",
       left:(focus===null?0:dx)+"%",
-      top:focus===null?"clamp(0px, 100% - 187.5cqw, 34cqw)":"calc(28cqh - "+centerY*zoom/4.5+"cqw)"
+      top:focus===null?"var(--room-top)":"calc(28cqh - "+centerY*zoom/4.5+"cqw)"
     }}>
       {preview(focus===null?mask:alt?mask|bit:mask&~bit)}
-      {focus===null && areas.map(([cx,cy,w,h],i)=>
+    </div>
+    <div className="room-markers" aria-hidden={focus!==null}>
+      {areas.map(([cx,cy,w,h],i)=>
         <button key={i} className="room-target" data-item={i} aria-label={improvements[i]![fa?0:1]}
           style={{left:cx/4.5+"%",top:cy/4.5+"cqw",width:w/4.5+"%",height:h/4.5+"cqw"}}
           onClick={()=>{setAlt(!!(mask&(1<<i)));setFocus(i)}}><i/></button>)}
