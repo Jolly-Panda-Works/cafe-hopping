@@ -824,9 +824,20 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .streak-cup[data-piece="cup5"] {--mist-delay:-3.1s}
 .streak-coin {position:absolute;width:62%;left:19%;top:0}
 #streak-tip {
-  position:absolute;z-index:10;bottom:calc(100% - var(--tea-line) + 14cqw);left:6%;
-  width:72%;padding:2cqw 3cqw;border:1px solid #ffc861;border-radius:4cqw;
-  background:#002e2cf7;color:#fff0c7;font-size:4cqw;text-align:center;pointer-events:none;
-  box-shadow:0 1cqw 2cqw #0006;
+  position:absolute;z-index:10;bottom:calc(100% - var(--tea-line) + 17cqw);left:5%;
+  width:69cqw;padding:4cqw 3cqw;pointer-events:none;text-align:center;
+  background:url("/assets/cafegard/club/room-panel.webp") center/100% 100% no-repeat;
+  color:#fff0c7;font-size:4.15cqw;line-height:1.55;text-shadow:0 .45cqw .65cqw #000;
+  filter:drop-shadow(0 1cqw 1cqw #0008);
 }
-#streak-tip strong {display:block;color:#ffcf61;font-weight:normal;font-size:5cqw}
+#streak-tip::after {
+  content:"";position:absolute;left:48%;bottom:-1.25cqw;width:2.7cqw;height:2.7cqw;
+  rotate:45deg;background:#052921;border:solid #ffc45a;border-width:0 .45cqw .45cqw 0;
+}
+#streak-tip strong {display:block;color:#ffda76;font-weight:normal;font-size:5.2cqw}
+#streak-tip span {display:flex;align-items:center;justify-content:center;gap:1.5cqw}
+#streak-tip img {width:6cqw}
+@media (prefers-reduced-motion:no-preference) {
+  #streak-tip {animation:streak-tip-in .18s ease-out}
+  @keyframes streak-tip-in {from {opacity:0;translate:0 1.5cqw}}
+}

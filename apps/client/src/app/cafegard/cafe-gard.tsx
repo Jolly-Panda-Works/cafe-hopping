@@ -893,7 +893,9 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             </button>)}
             {streakTip && <div role="tooltip" id="streak-tip">
               <strong>{streakLabel}</strong>
-              {fa?"۵ برد متوالی به دست بیار تا ۵۰ سکه جایزه بگیری!":"Win 5 in a row to earn 50 coins!"}
+              <span>{fa?"۵ برد پشت سر هم، ۵۰ سکه جایزه!":"Win 5 in a row for 50 coins!"}
+                <img src={art+"/header/coin.webp"} alt=""/>
+              </span>
             </div>}
             <nav className="lobby-activities" aria-label={fa?"فعالیت‌ها":"Activities"}>
               {([
