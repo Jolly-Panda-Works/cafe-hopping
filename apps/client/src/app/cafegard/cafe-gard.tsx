@@ -7,7 +7,7 @@ import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
 import { ChallengeArt, Objective } from "./challenge-view";
 import { colors, challengeFor, challengeTubes } from "./challenges";
-import { blocked, bonus, choices, pour, served, won, seconds, type Board } from "../../lab/rules";
+import { blocked, solution, choices, pour, served, won, seconds, type Board } from "../../lab/rules";
 import { completedGlass, pourVisible, visibleColor } from "./visibility";
 import { canMove, hasMoves } from "@/modules/home/mini-games/color-sort/engine/puzzle";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
@@ -26,7 +26,7 @@ import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
 
-import { packs, adReward, dayKey, remainingAds, creditAd, winStage, stageReward, equipSet, equipCosmetic, glassPrices } from "./economy";
+import { packs, adReward, dayKey, remainingAds, creditAd, winStage, winDaily, dailyStage, claimGift, gifts, equipSet, equipCosmetic, glassPrices } from "./economy";
 import "./coins.css";
 import { Shop } from "./shop";
 import { shopArt, type Cosmetic } from "./catalog";
@@ -35,7 +35,7 @@ import { GameHeader, headerImages, type ShopTab } from "./game-header";
 const art = "/assets/cafegard";
 const sceneArt = (name: string) => `${art}/scenes/${name}.webp`;
 const settingsArt = (name: string) => `${art}/scenes/settings-${name}.png`;
-const extraGlassCost = 50;
+const extraGlassCost = 100;
 const sampleDrink: Color[] = Array(capacity).fill("apple");
 const emptyDrink: Color[] = [];
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
@@ -111,10 +111,11 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
   const [progress, setProgress] = useState(emptyProgress);
-  const activeGlassSet = glassTest ? glassSet : progress.equippedGlassSet;
+  const activeGlassSet = glassTest ? glassSet : progress.trial && screen==="play" ? "vintage" : progress.equippedGlassSet;
   const [ready, setReady] = useState(false);
   const [isSystemReduced, setSystemReduced] = useState(false);
   const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [daily,setDaily] = useState(false);
   const [level, setLevel] = useState(1);
   const [boardMotion, setBoardMotion] = useState<BoardMotion>(null);
   const [attempt, setAttempt] = useState(0);
@@ -186,7 +187,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
 
   useEffect(() => {
     if (glassTest === null) return;
-    setProgress(sandbox ? { ...emptyProgress, coins:100, arrivedCity:cityIndex(testLevel),
+    setProgress(sandbox ? { ...emptyProgress, coins:150, arrivedCity:cityIndex(testLevel),
       stars:Object.fromEntries(Array.from({length:testLevel-1},(_,i)=>[i+1,3])) } : previewCity < 0 ? readProgress(key) : {
       ...emptyProgress, arrivedCity: previewCity,
       stars: Object.fromEntries(Array.from({ length: firstStage(previewCity + 1) - 1 }, (_, i) => [i + 1, 3])),
@@ -367,7 +368,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     if (boardMotion === "exit") {
       changeScene(() => {
         setBoardMotion(null);
-        setScreen(level % stagesPerCity === 0 ? "complete" : "win");
+        setScreen(!daily && level % stagesPerCity === 0 && (travelPending || level===totalStages) ? "complete" : "win");
       });
       return;
     }
@@ -375,24 +376,27 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setBoardMotion(null);
     }, reducedMotion ? 0 : entryDuration);
     return () => window.clearTimeout(timer);
-  }, [attempt, boardMotion, changeScene, reducedMotion, level]);
+  }, [attempt, boardMotion, changeScene, reducedMotion, level, daily, travelPending]);
 
+  const [doubled,setDoubled] = useState(false);
+  const [starsWon,setStarsWon] = useState(0);
+  const [winDetails,setWinDetails] = useState("");
   const timed = !!challenge?.timed;
   const waitingForLanding = !remaining && pours.length > 0;
   const ticking = timed && clockStarted && screen === "play" && !dialog && !busy && !boardMotion && !!challenge && !won(challenge);
   useEffect(()=>{
     if (!ticking) return;
     if (!remaining) {
-      if (!waitingForLanding) changeScene(()=>setScreen("loss"));
+      if (!waitingForLanding) { setProgress(s=>({...s,streak:0})); changeScene(()=>setScreen("loss")); }
       return;
     }
     const timer = window.setTimeout(()=>tickClock(t=>Math.max(0,t-1)),1000);
     return ()=>window.clearTimeout(timer);
   },[ticking,remaining,waitingForLanding,changeScene]);
 
-  function start(next = level) {
+  function start(next = level, isDaily = next===level && daily && screen!=="lobby") {
     changeScene(() => {
-      setReward(0);
+      setReward(0); setDoubled(false); setDaily(isDaily); setNotice("");
       setLevel(next);
       const special = challengeFor(next);
       setChallenge(special);
@@ -431,18 +435,27 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       const colors = next.filter(tube => tube.length).length;
       const par = challenge?.par ?? colors+2;
       const stars = count <= par ? 3 : count <= par+colors ? 2 : 1;
-      const extra = challenge ? bonus(challenge) : 0;
-      setReward(progress.stars[level] ? 0 : stageReward(level) + extra);
-      setProgress(state => winStage(state, level, stars, extra));
+      const day=dayKey();
+      const tip=challenge?.tip ? 15 : 0;
+      const after=daily ? winDaily(progress,day) : winStage(progress,level,stars,tip);
+      setStarsWon(stars);
+      setReward(after.coins-progress.coins);
+      setWinDetails(daily ? (fa?"چالش روزانه":"Daily challenge") : [
+        tip && !progress.claimedTips.includes(level) ? (fa?"انعام +۱۵":"Tip +15"):"",
+        stars===3 && (progress.stars[level]??0)<3 ? (fa?"سه ستاره +۱۰":"Stars +10"):"",
+        !progress.stars[level] && !after.streak ? (fa?"پنج برد +۵۰":"Streak +50"):""
+      ].filter(Boolean).join(" · "));
+      setProgress(after);
       setMessage(copy.victory);
       setBoardMotion("settle");
     } else if (challenge ? !choices(challenge).length : !canContinue(next)) {
       setMessage(copy.noMoves);
+      setProgress(s=>({...s,streak:0}));
       changeScene(() => setScreen("loss"));
     } else {
       setMessage(filled ? copy.glassComplete : copy.guide);
     }
-  }, [changeScene, copy, level, progress.stars, progress.vibration, sound]);
+  }, [changeScene, copy, level, progress, sound, daily, fa]);
 
   function reject(index: number, hint: string) {
     if (progress.vibration) navigator.vibrate?.(vibrationMs.invalid);
@@ -544,6 +557,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       if (method === "video") {
         const result = await bridge?.rewardedGlass?.();
         if (result !== "earned") { setNotice(ui.adFailed); return; }
+      } else if (progress.glasses) {
+        setProgress(s=>({...s,glasses:s.glasses-1}));
       } else {
         if (progress.coins < extraGlassCost) return warnInsufficientCoins(extraGlassCost);
         setProgress(state => ({ ...state, coins: state.coins - extraGlassCost }));
@@ -771,7 +786,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           <span className="cafe-drink">
                             <Glass order={challenge?.tip===null && challenge.order ? colors[challenge.order[challenge.delivered??0]!] : undefined} layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
                             {challenge && !move && <ChallengeArt board={challenge} i={index} fa={fa}/>}
-                            {challenge?.tip && tube[0]===colors[challenge.order!.at(-1)!] && filled && !progress.stars[level] && !move &&
+                            {challenge?.tip && tube[0]===colors[challenge.order!.at(-1)!] && filled && !progress.claimedTips.includes(level) && !daily && !move &&
                               <span className="stage-tip" dir="ltr">+{n(15)}{[0,1,2].map(k=><img alt="" key={k} src={art+"/header/coin.webp"}/>)}</span>}
                             {filled && completedGlass(tube) && !move && <Garnish color={tube[0]!} set={activeGlassSet}
                               decorSrc={progress.equippedDecor === "fruit" ? undefined : shopArt(progress.equippedDecor)} />}
@@ -859,8 +874,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   ? <button type="button" onClick={() => start()}>
                       <img src={sceneArt("result-retry")} alt="" />{ui.retry}
                     </button>
-                  : <button type="button" className="result-next" onClick={() => level < totalStages && !travelPending ? start(level + 1) : leaveGame()}>
-                      <bdi>{travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
+                  : <button type="button" className="result-next" onClick={() => daily || level<currentLevel-1 ? leaveGame() : level < totalStages && !travelPending ? start(level + 1,false) : leaveGame()}>
+                      <bdi>{daily || level<currentLevel-1 ? ui.home : travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
                       <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor"
                         strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M5 16h21M17 6l10 10-10 10" />
@@ -908,10 +923,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
               <button type="button" className="cafe-extra-video" aria-label={ui.watch}
                 onClick={() => requestExtraGlass("video")} disabled={busy || addedGlass} />
               <button type="button" className="cafe-extra-coins"
-                aria-label={language === "fa" ? "خرید با " + n(extraGlassCost) + " سکه" : "Buy for " + n(extraGlassCost) + " coins"}
+                aria-label={language === "fa" ? "خرید با " + n(progress.glasses?0:extraGlassCost) + " سکه" : "Buy for " + n(progress.glasses?0:extraGlassCost) + " coins"}
                 onClick={() => requestExtraGlass("coins")}
                 disabled={busy || addedGlass}>
-                {n(extraGlassCost)}
+                {progress.glasses ? (fa?"رایگان":"Free") : n(extraGlassCost)}
               </button>
             </div>
             {(busy || notice) && <p className="cafe-extra-status" role="status">{busy ? ui.waiting : notice}</p>}

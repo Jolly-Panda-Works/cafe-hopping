@@ -1,34 +1,50 @@
 import { collection, decor, tables, type Cosmetic } from "./catalog";
 import type { GlassSet } from "./glass-test";
 import type { Progress } from "./journey";
-import { waterLevels } from "@/modules/home/mini-games/color-sort/server/water-levels";
+import stages from "./stages.json";
 
 export const glassPrices: Record<GlassSet,number> = {
   classic: 0, tea: 500, cut: 900, flute: 450, octagon: 600, mosaic: 1200,
-  rose: 850, double: 750, vintage: 1500, hammered: 950,
+  rose: 850, double: 800, vintage: 3000, hammered: 1500,
 };
 export const packs = [500, 1200, 3000, 7000] as const;
 export const adLimit = 5;
-export const adReward = 50;
+export const adReward = 40;
 const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Tehran" });
 export const dayKey = () => dayFormat.format(new Date());
 
 export function stageReward(level: number) {
-  const { visibility, layout } = waterLevels[(level - 1) % waterLevels.length]!;
-  const tubes = layout.split(" ");
-  const boundaries = tubes.reduce((sum, tube) => sum + [...tube].filter((c,i) => i > 0 && c !== tube[i-1]).length, 0);
-  const score = boundaries + tubes.length + { simple:0, "model-1":4 }[visibility];
-  return score < 14 ? 50 : score < 23 ? 75 : 100;
+  const stage = stages[level-1]!;
+  if(stage.kind==="h") return 60;
+  if(stage.kind==="d" || stage.raw.length>=29) return 40;
+  return stage.kind==="s" || stage.raw.length>=24 ? 30 : 20;
 }
-
-export function winStage(state: Progress, level: number, stars: number, bonus = 0): Progress {
+export function winStage(state:Progress, level:number, stars:number, tip=0):Progress {
   const previous = state.stars[level] ?? 0;
-  const earned = { ...state.stars, [level]: Math.max(previous, stars) };
-  return { ...state,
-    ownedDecor: collection(decor, state.ownedDecor, earned),
-    ownedTables: collection(tables, state.ownedTables, earned),
-    coins: state.coins + (previous ? 0 : stageReward(level) + bonus),
-    stars: earned };
+  const earned = { ...state.stars, [level]: Math.max(previous,stars) };
+  const streak = previous ? state.streak : (state.streak+1)%5;
+  const first = previous ? 0 : stageReward(level)+(streak===0?50:0)+(level%100===0?500:0);
+  const extra = stars===3 && previous<3 ? 10 : 0;
+  const tipped = tip>0 && !state.claimedTips.includes(level);
+  return {...state,streak,stars:earned,trial:Math.max(0,state.trial-1),
+    claimedTips:tipped?[...state.claimedTips,level]:state.claimedTips,
+    ownedDecor:collection(decor,state.ownedDecor,earned),
+    ownedTables:collection(tables,state.ownedTables,earned),
+    coins:state.coins+first+extra+(tipped?15:0)};
+}
+export const gifts = [20,30,"hint",50,"glass",75,150] as const;
+export function claimGift(s:Progress, day:string):Progress {
+  if(s.loginDay===day)return s;
+  const i=s.loginIndex%7, gift=gifts[i]!;
+  return {...s,loginDay:day,loginIndex:i+1,coins:s.coins+(typeof gift==="number"?gift:0),
+    hints:s.hints+Number(gift==="hint"),glasses:s.glasses+Number(gift==="glass")};
+}
+export function dailyStage(day:string) {
+  const options=stages.flatMap((s,i)=>s.kind==="h"?[i+1]:[]);
+  return options[Math.floor(Date.parse(day)/86400000)%options.length]!;
+}
+export function winDaily(s:Progress,day:string):Progress {
+  return s.dailyDay===day?s:{...s,dailyDay:day,coins:s.coins+75,trial:Math.max(0,s.trial-1)};
 }
 
 export function equipSet(state: Progress, set: GlassSet): Progress {
