@@ -3,7 +3,7 @@ import { collection, decor, tables, type Decor, type Table } from "./catalog";
 
 import { glassSets, type GlassSet } from "./glass-test";
 
-export const stagesPerCity = 50;
+export const stagesPerCity = 60;
 export const cities = [
   ["تهران", "Tehran", "tehran"],
   ["مشهد", "Mashhad", "mashhad"],

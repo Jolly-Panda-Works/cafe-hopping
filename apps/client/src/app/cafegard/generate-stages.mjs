@@ -24,12 +24,12 @@ function signature(cups, names=""){
   return first+candidates.filter(x=>x.code===first)
     .map(x=>signature(cups.filter((_,i)=>i!==x.i),x.map)).sort()[0];
 }
-for(let level=1;level<=1000;level++){
+for(let level=1;level<=1200;level++){
   const k=(level-1)%100, decade=Math.floor(k/10), city=Math.floor((level-1)/100);
   const kind=mix[decade][k%10];
   const mode=kind==="c"?"classic":kind==="h"?(k%2?"gold":"rush"):
     kind==="s" && (!city || k%2===0)?main[decade]:pool[rand(city?8:Math.min(8,decade-2))];
-  const n=level<=5?3:level<40?4:level<100?4+rand(2):level<300?4+rand(3):level<=400?5+rand(2):level===1000?8:5+rand(level<650?3:4);
+  const n=level<=5?3:level<40?4:level<100?4+rand(2):level<300?4+rand(3):level<=400?5+rand(2):(level===1000 || level===1200)?8:5+rand(level<650?3:4);
   for(let tries=0;;tries++){
     assert.ok(tries<500,"level "+level+" "+mode);
     const pieces=[...alphabet.slice(0,n).repeat(4)];

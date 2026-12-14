@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { initial,pour,won } from "../../lab/rules.ts";
 import stages from "./stages.json" with {type:"json"};
 test("every published route solves its challenge and earns every order",()=>{
-  assert.equal(stages.length,1000);
+  assert.equal(stages.length,1200);
   const counts={};
   for(const s of stages){
     counts[s.kind]=(counts[s.kind]??0)+1;
@@ -16,5 +16,5 @@ test("every published route solves its challenge and earns every order",()=>{
     assert.ok(won(b),s.raw);
     if(s.order)assert.equal(b.tip,true,s.raw);
   }
-  assert.deepEqual(counts,{c:400,s:300,d:200,h:100});
+  assert.deepEqual(counts,{c:480,s:360,d:240,h:120});
 });
