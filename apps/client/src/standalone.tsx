@@ -26,5 +26,5 @@ void loadLanguage().then(language => {
   document.documentElement.lang = language;
   document.documentElement.dir = language === "fa" ? "rtl" : "ltr";
   document.title = cafeMessages[language].title;
-  root.render(<CafeGard initialBoard={newWaterBoard(waterLevels[0]!)} language={language} />);
+  root.render(<CafeGard language={language} />);
 });

@@ -23,8 +23,9 @@ export function winStage(state:Progress, level:number, stars:number, tip=0):Prog
   const previous = state.stars[level] ?? 0;
   const earned = { ...state.stars, [level]: Math.max(previous,stars) };
   const streak = previous ? state.streak : (state.streak+1)%5;
-  const first = previous ? 0 : stageReward(level)+(streak===0?50:0)+(level%100===0?500:0);
-  const extra = stars===3 && previous<3 ? 10 : 0;
+  const gold = stages[level-1]!.mode==="gold";
+  const first = previous ? 0 : (gold?40:stageReward(level))+(streak===0?50:0)+(level%100===0?500:0);
+  const extra = stars===3 && previous<3 ? (gold?30:10) : 0;
   const tipped = tip>0 && !state.claimedTips.includes(level);
   return {...state,streak,stars:earned,trial:Math.max(0,state.trial-1),
     claimedTips:tipped?[...state.claimedTips,level]:state.claimedTips,

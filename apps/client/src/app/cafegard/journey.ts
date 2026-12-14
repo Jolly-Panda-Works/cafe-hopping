@@ -1,7 +1,5 @@
-import { concealBoard } from "./visibility";
+import { challengeFor, challengeTubes } from "./challenges";
 import { collection, decor, tables, type Decor, type Table } from "./catalog";
-import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
-import { newWaterBoard, waterLevels } from "@/modules/home/mini-games/color-sort/server/water-levels";
 
 import { glassSets, type GlassSet } from "./glass-test";
 
@@ -22,15 +20,8 @@ export const unlockedStage = (progress: Progress) => {
   return level;
 };
 
-const palette: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
-
-export function boardForStage(level: number) {
-  const offset = level - 1;
-  const stage = waterLevels[offset % waterLevels.length]!;
-  const board = newWaterBoard(stage);
-  // A consistent color permutation preserves every valid move on the authored board.
-  const layout = offset >= waterLevels.length ? board.map(tube => tube.map(color => palette[(palette.indexOf(color) + 2) % palette.length]!)) : board;
-  return stage.visibility === "simple" ? layout : concealBoard(layout);
+export function boardForStage(level:number) {
+  return challengeTubes(challengeFor(level));
 }
 
 export type Progress = {

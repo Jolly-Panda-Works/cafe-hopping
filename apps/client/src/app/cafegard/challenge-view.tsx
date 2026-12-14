@@ -16,7 +16,7 @@ export function Objective({board:b,fa,n,left}:{board:Board;fa:boolean;n:(v:numbe
     cloth:[count+" حرکت تا برداشتن پارچه",count+" moves to lift the cloth"],
     lid:["لیوان نشان‌دار را کامل کن تا درپوش باز شود.","Complete the marked glass to lift the lid."],
     key:["شربت آبیِ کلیددار را بریز تا قفل باز شود.","Pour the blue layer holding the key to unlock."],
-    gold:["تا حرکت "+n(b.par!)+" برنده شو · حرکت "+n(b.moves),"Win in "+n(b.par!)+" moves · "+n(b.moves)],
+    gold:["تا حرکت "+n(b.par!)+" برنده شو · ۶۰ سکه · حرکت "+n(b.moves),"Win in "+n(b.par!)+" moves for 60 · "+n(b.moves)],
   };
   const unlocked = ["cloth","ice","key","lid"].includes(b.mode) && !lock(b,2);
   const rule = unlocked ? (fa?"لیوان آزاد شد!":"Unlocked!") : text[b.mode]?.[fa?0:1];

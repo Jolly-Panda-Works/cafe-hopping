@@ -10,15 +10,14 @@ import { ChallengeArt, Objective } from "./challenge-view";
 import stages from "./stages.json";
 import { colors, challengeFor, challengeTubes } from "./challenges";
 import { blocked, solution, choices, pour, served, won, seconds, type Board } from "../../lab/rules";
-import { completedGlass, pourVisible, visibleColor } from "./visibility";
-import { canMove, hasMoves } from "@/modules/home/mini-games/color-sort/engine/puzzle";
+import { completedGlass, visibleColor } from "./visibility";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
 import { DrinkDecor, RimFruit } from "./rim-fruit";
 import { LobbyInterior, CityScene, cityAssets } from "./city-scenes";
 import { interfaceCopy } from "./interface-copy";
 import { WarningPopup, DecorButton, Icon, Modal, Title } from "./interface";
-import { boardForStage, cities, cityIndex, emptyProgress, firstStage, readProgress, stagesPerCity, totalStages, unlockedStage } from "./journey";
+import { cities, cityIndex, emptyProgress, firstStage, readProgress, stagesPerCity, totalStages, unlockedStage } from "./journey";
 import { cafeMessages, cafeNumbers, type CafeLanguage } from "./messages";
 import { Glass, PourAnimation, type Pour } from "./pour-animation";
 import { openPanel, preparePanelMotion } from "./panel-motion";
@@ -89,11 +88,7 @@ function runningPours(moves: Pour[]) {
   });
 }
 
-function canContinue(board: Color[][]) {
-  return hasMoves(board.map(tube => completedGlass(tube) ? null : tube));
-}
-
-export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Color[][]; language?: CafeLanguage }) {
+export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const copy = cafeMessages[language];
   const ui = interfaceCopy[language];
   const n = (value: number) => cafeNumbers[language].format(value);
@@ -117,14 +112,15 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [ready, setReady] = useState(false);
   const [isSystemReduced, setSystemReduced] = useState(false);
   const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [replaying,setReplaying] = useState(false);
   const [replay,setReplay] = useState(1);
   const [daily,setDaily] = useState(false);
   const [level, setLevel] = useState(1);
   const [boardMotion, setBoardMotion] = useState<BoardMotion>(null);
   const [attempt, setAttempt] = useState(0);
-  const [tubes, setTubes] = useState(initialBoard);
-  const [challenge,setChallenge] = useState<Board>();
-  const latestChallenge = useRef<Board | undefined>(undefined);
+  const [challenge,setChallenge] = useState(()=>challengeFor(1));
+  const [tubes,setTubes] = useState(()=>challengeTubes(challenge));
+  const latestChallenge = useRef(challenge);
   useLayoutEffect(()=>{ latestChallenge.current = challenge; },[challenge]);
   const [clockStarted,runClock] = useState(false);
   const [remaining,tickClock] = useState(seconds);
@@ -134,7 +130,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const presses = useRef(new Map<number, number>());
   const [pours, setPours] = useState<Pour[]>([]);
   // Keep the latest logical board even when animations land out of order.
-  const batch = useRef({ active: new Set<Pour>(), board: initialBoard, count: 0 });
+  const batch = useRef({ active: new Set<Pour>(), board: tubes, count: 0 });
   const [invalid, setInvalid] = useState<{ index: number; count: number } | null>(null);
   const [message, setMessage] = useState(copy.guide);
   const [addedGlass, setAddedGlass] = useState(false);
@@ -402,16 +398,18 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   function start(next = level, isDaily = next===level && daily && screen!=="lobby") {
     changeScene(() => {
       setReward(0); setDoubled(false); setDaily(isDaily); setNotice("");
+      setReplaying(!isDaily && !!progress.stars[next]);
       setLevel(next);
       const special = challengeFor(next);
       history.current=[]; setHint(undefined);
       setChallenge(special);
       runClock(false);
       tickClock(Math.max(seconds,(special.par ?? 0)*3));
-      setTubes(special ? challengeTubes(special) : next === 1 ? initialBoard : boardForStage(next));
+      const initial = challengeTubes(special);
+      setTubes(initial);
       setSelected([]);
       presses.current.clear();
-      batch.current = { active: new Set(), board: initialBoard, count: 0 };
+      batch.current = { active: new Set(), board: initial, count: 0 };
       setPours([]);
       setInvalid(null);
       setAttempt(value => value + 1);
@@ -432,21 +430,22 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     const { active, board: next, count } = batch.current;
     if (!active.delete(move)) return;
     setPours([...active]);
-    const filled = challenge ? served(challenge,move.destination) : completedGlass(move.after[move.destination]!);
+    const filled = served(challenge,move.destination);
     if (filled) completedCups.current.push(move.destination);
     if (progress.vibration) navigator.vibrate?.(filled ? vibrationMs.complete : vibrationMs.pour);
     sound(filled ? "filled" : "land");
     if (active.size) return;
-    if (challenge ? won(challenge) : next.every(tube => !tube.length || completedGlass(tube))) {
+    if (won(challenge)) {
       const colors = next.filter(tube => tube.length).length;
-      const par = challenge?.par ?? colors+2;
+      const par = challenge.par ?? colors+2;
       const stars = count <= par ? 3 : count <= par+colors ? 2 : 1;
       const day=dayKey();
-      const tip=challenge?.tip ? 15 : 0;
+      const tip=challenge.tip ? 15 : 0;
       const after=daily ? winDaily(progress,day) : winStage(progress,level,stars,tip);
       setStarsWon(stars);
       setReward(after.coins-progress.coins);
       setWinDetails(daily ? (fa?"چالش روزانه":"Daily challenge") : [
+        challenge.mode==="gold" && count>par ? (fa?"خارج از سقف حرکت":"Over par"):"",
         tip && !progress.claimedTips.includes(level) ? (fa?"انعام +۱۵":"Tip +15"):"",
         stars===3 && (progress.stars[level]??0)<3 ? (fa?"سه ستاره +۱۰":"Stars +10"):"",
         !progress.stars[level] && !after.streak ? (fa?"پنج برد +۵۰":"Streak +50"):""
@@ -454,7 +453,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setProgress(after);
       setMessage(copy.victory);
       setBoardMotion("settle");
-    } else if (challenge ? !choices(challenge).length : !canContinue(next)) {
+    } else if (!choices(challenge).length) {
       setMessage(copy.noMoves);
       setProgress(s=>({...s,streak:0}));
       changeScene(() => setScreen("loss"));
@@ -482,7 +481,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     // Match compatible sources in selection order against the logical board.
     const tube = tubes[index]!;
     const from = addSource && tube.length ? undefined :
-      selected.find(i => challenge ? typeof pour(challenge,i,index) !== "string" : canMove(tubes, i, index));
+      selected.find(i => typeof pour(challenge,i,index) !== "string");
     if (from === undefined) {
       if (challenge) {
         const reason = blocked(challenge,index);
@@ -497,9 +496,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       return;
     }
 
-    const update = challenge && pour(challenge,from,index);
+    const update = pour(challenge,from,index);
     if (typeof update === "string") return;
-    const next = update ? challengeTubes(update) : pourVisible(tubes, from, index);
+    if (timed) runClock(true);
+    const next = challengeTubes(update);
     const board = playArea.current;
     const source = board?.querySelector(`[data-glass="${from}"] .cafe-drink`);
     const target = board?.querySelector(`[data-glass="${index}"] .cafe-drink`);
@@ -515,7 +515,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       color: tubes[from]!.at(-1)!, before: tubes, after: next,
       origin: localRect(source), target: localRect(target),
     };
-    if (update && challenge) { history.current.push(challenge); setChallenge(update); setHint(undefined); }
+    history.current.push(challenge); setChallenge(update); setHint(undefined);
     if (move.hasKey) {
       const lock = board.querySelector('[data-glass="2"] .cafe-drink');
       if (lock) {
@@ -599,7 +599,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         if (progress.coins < extraGlassCost) return warnInsufficientCoins(extraGlassCost);
         setProgress(state => ({ ...state, coins: state.coins - extraGlassCost }));
       }
-      setChallenge(b=>b && {...b,cups:[...b.cups,""]});
+      setChallenge(b=>({...b,cups:[...b.cups,""]}));
       setTubes(board => [...board, []]);
       setAddedGlass(true);
       if (screen === "loss") {
@@ -803,6 +803,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             style={{ "--entry-duration": `${entryDuration}ms`, "--exit-duration": `${exitDuration}ms` } as CSSProperties}>
             <div className="cafe-counter-scene" data-table={progress.equippedTable} aria-hidden="true"
               style={{ "--table-art": "url(" + shopArt(progress.equippedTable) + ")" } as CSSProperties} />
+            {level===1 && !challenge.moves && <div className="stage-objective">{fa?"اول یک لیوان پر و بعد یک لیوان خالی را انتخاب کن.":"Tap a full glass, then an empty one."}</div>}
             {challenge && <Objective board={challenge} n={n} fa={fa} left={remaining}/>}
             <div key={attempt} className="cafe-board" role="group" aria-label={copy.board}
               style={{ "--columns": columns } as CSSProperties}>
@@ -812,7 +813,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   <div className="cafe-board-row" key={row}>
                     {shownTubes.slice(row === 0 ? 0 : split, row === 0 ? split : undefined).map((tube, offset) => {
                       const index = row * split + offset;
-                      const filled = challenge ? served(challenge,index) : completedGlass(tubes[index]!);
+                      const filled = served(challenge,index);
                       const move = occupied(index);
                       return (
                         <button key={index} type="button" data-glass={index}
@@ -942,8 +943,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   ? <button type="button" onClick={() => start()}>
                       <img src={sceneArt("result-retry")} alt="" />{ui.retry}
                     </button>
-                  : <button type="button" className="result-next" disabled={busy} onClick={() => daily || level<currentLevel-1 ? leaveGame() : level < totalStages && !travelPending ? start(level + 1,false) : leaveGame()}>
-                      <bdi>{daily || level<currentLevel-1 ? ui.home : travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
+                  : <button type="button" className="result-next" disabled={busy} onClick={() => daily || replaying ? leaveGame() : level < totalStages && !travelPending ? start(level + 1,false) : leaveGame()}>
+                      <bdi>{daily || replaying ? ui.home : travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
                       <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor"
                         strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M5 16h21M17 6l10 10-10 10" />
