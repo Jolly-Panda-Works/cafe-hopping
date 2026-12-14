@@ -432,11 +432,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   display:flex;flex-direction:column;justify-content:space-evenly;
   padding:4cqh 3% calc(1.5cqh + var(--cafe-bottom-safe));line-height:1.1;
 }
-.win-details,.result-body small[role=status] {font-size:min(4.6cqw,2.4cqh);color:#ffe8b6;text-wrap:balance}
+.win-countdown {display:grid;place-items:center;height:min(20cqw,10cqh);font-size:min(4.6cqw,2.4cqh);color:#ffe8b6}
+.result-body small[role=status] {font-size:min(4.6cqw,2.4cqh);color:#ffe8b6;text-wrap:balance}
 .result-body button.win-double {
   display:flex;align-items:center;justify-content:center;gap:2cqw;direction:ltr;
-  width:53cqw;height:6.5cqh;background:url("/assets/cafegard/shop/controls/video.webp") center/100% 100% no-repeat;
-  font-size:min(5.3cqw,2.7cqh);
+  width:82cqw;height:7.5cqh;background:url("/assets/cafegard/shop/controls/video.webp") center/100% 100% no-repeat;
+  font-size:min(4.9cqw,2.7cqh);
 }
 .win-double img {width:min(9cqw,5cqh)}
 .result-body:has(.win-double) h2 {font-size:min(9cqw,4.6cqh)}

@@ -414,6 +414,21 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
 
   const [doubled,setDoubled] = useState(false);
   const [starsWon,setStarsWon] = useState(0);
+  const offersDouble = screen === "win" && reward > 0 && !doubled && !!window.cafeHoppingServices?.rewardedCoins;
+  const [secondsLeft, setSecondsLeft] = useState(5);
+  useEffect(() => {
+    if (!offersDouble) return;
+    const end = Date.now() + 5000;
+    let timer: number;
+    function tick() {
+      const ms = end - Date.now();
+      const seconds = Math.max(0, Math.ceil(ms / 1000));
+      setSecondsLeft(seconds);
+      if (seconds) timer = window.setTimeout(tick, ms - (seconds - 1) * 1000);
+    }
+    tick();
+    return () => window.clearTimeout(timer);
+  }, [offersDouble]);
   const [winDetails,setWinDetails] = useState("");
   const timed = !!challenge?.timed;
   const waitingForLanding = !remaining && pours.length > 0;
@@ -430,7 +445,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
 
   function start(next = level, isDaily = next===level && daily && screen!=="lobby") {
     changeScene(() => {
-      setReward(0); setDoubled(false); setDaily(isDaily); setNotice("");
+      setReward(0); setDoubled(false); setSecondsLeft(5); setDaily(isDaily); setNotice("");
       setReplaying(!isDaily && !!progress.stars[next]);
       setLevel(next);
       const special = challengeFor(next);
@@ -1043,14 +1058,18 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                 )}
               </div>
               {screen==="win" && <>
-                {winDetails && <div className="win-details">{winDetails}</div>}
-                {reward>0 && !doubled && window.cafeHoppingServices?.rewardedCoins && <button className="win-double" disabled={busy} onClick={()=>void service(async()=>{
+                {winDetails && <div className="sr-only">{winDetails}</div>}
+                {offersDouble && <button className="win-double" disabled={busy} onClick={()=>void service(async()=>{
                   if(await window.cafeHoppingServices?.rewardedCoins?.()!=="earned"){setNotice(ui.adFailed);return;}
                   setProgress(p=>({...p,coins:p.coins+reward}));setReward(reward*2);setDoubled(true);
-                },ui.adFailed)}><img alt="" src={art+"/shop/controls/play.webp"}/>{fa?"دو برابر کن":"Double reward"}</button>}
+                },ui.adFailed)}><img alt="" src={art+"/shop/controls/play.webp"}/>{fa?"تماشای ویدیو برای جایزهٔ دوبرابر":"Watch video for double reward"}</button>}
                 {notice && <small role="status">{notice}</small>}
               </>}
-              <div className="result-actions">
+              {offersDouble && secondsLeft > 0 ? (
+                <div className="win-countdown" role="timer">
+                  {fa ? "ادامه تا " + n(secondsLeft) + " ثانیهٔ دیگر" : "Continue in " + secondsLeft + "s"}
+                </div>
+              ) : <div className="result-actions">
                 <button type="button" aria-label={ui.home} disabled={busy} onClick={leaveGame}><img src={sceneArt("nav-home")} alt="" /></button>
                 {screen === "loss"
                   ? <button type="button" onClick={() => start()}>
@@ -1063,7 +1082,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                         <path d="M5 16h21M17 6l10 10-10 10" />
                       </svg>
                     </button>}
-              </div>
+              </div>}
             </div>
           </section>
         )}
