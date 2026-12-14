@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
 import { ChallengeArt, Objective } from "./challenge-view";
+import stages from "./stages.json";
 import { colors, challengeFor, challengeTubes } from "./challenges";
 import { blocked, solution, choices, pour, served, won, seconds, type Board } from "../../lab/rules";
 import { completedGlass, pourVisible, visibleColor } from "./visibility";
@@ -58,7 +59,7 @@ const music = `${audio}/cafe-acoustic.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { transition: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
 type Screen = "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
-type DialogName = "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
+type DialogName = "rewards" | "upgrades" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
 const multiSelectDelay = 350;
 const entryDuration = 260;
@@ -115,6 +116,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const [ready, setReady] = useState(false);
   const [isSystemReduced, setSystemReduced] = useState(false);
   const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [replay,setReplay] = useState(1);
   const [daily,setDaily] = useState(false);
   const [level, setLevel] = useState(1);
   const [boardMotion, setBoardMotion] = useState<BoardMotion>(null);
@@ -125,6 +127,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   useLayoutEffect(()=>{ latestChallenge.current = challenge; },[challenge]);
   const [clockStarted,runClock] = useState(false);
   const [remaining,tickClock] = useState(seconds);
+  const history = useRef<Board[]>([]);
+  const [hint,setHint] = useState<[number,number]>();
   const [selected, setSelected] = useState<number[]>([]);
   const presses = useRef(new Map<number, number>());
   const [pours, setPours] = useState<Pour[]>([]);
@@ -399,6 +403,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setReward(0); setDoubled(false); setDaily(isDaily); setNotice("");
       setLevel(next);
       const special = challengeFor(next);
+      history.current=[]; setHint(undefined);
       setChallenge(special);
       runClock(false);
       tickClock(Math.max(seconds,(special.par ?? 0)*3));
@@ -509,7 +514,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       color: tubes[from]!.at(-1)!, before: tubes, after: next,
       origin: localRect(source), target: localRect(target),
     };
-    if (update) setChallenge(update);
+    if (update && challenge) { history.current.push(challenge); setChallenge(update); setHint(undefined); }
     if (move.hasKey) {
       const lock = board.querySelector('[data-glass="2"] .cafe-drink');
       if (lock) {
@@ -533,6 +538,36 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       setDialog(null);
       setScreen(homeScreen);
     });
+  }
+
+  function aid(kind:"undo"|"hint"|"show",video=false) {
+    if (!challenge || busy || boardMotion || pours.length || dialog) return;
+    const cost=kind==="undo"?20:kind==="show"?60:progress.hints||video?0:40;
+    const chosen=selected[0];
+    const previous=history.current.at(-1);
+    if(kind==="undo" && !previous)return;
+    if(kind==="show" && (chosen===undefined || !/[a-z]/.test(challenge.cups[chosen]!)))return;
+    if(cost>progress.coins)return warnInsufficientCoins(cost);
+    const path=stages[level-1]!.path;
+    const step: [number,number]|undefined=kind!=="hint"?undefined:challenge.moves===0 ?
+      [Number(path[0]),Number(path[1])] : solution(challenge,1200)?.[0];
+    if(kind==="hint" && !step){
+      setNotice(fa?"راهنمایی پیدا نشد. یک حرکت برگرد.":"No hint found. Undo a move.");
+      setDialog("warning"); return;
+    }
+    void service(async()=>{
+      if(video && await window.cafeHoppingServices?.rewardedCoins?.()!=="earned"){
+        setNotice(ui.adFailed);setDialog("warning");return;
+      }
+      setProgress(p=>({...p,coins:p.coins-cost,hints:p.hints-Number(kind==="hint"&&!video&&!!p.hints)}));
+      setSelected([]);setHint(step);setInvalid(null);
+      if(step){setSelected([step[0]]);return;}
+      if(kind==="undo")history.current.pop();
+      const next = kind==="undo" ? previous! : {...challenge,cups:challenge.cups.map((c,i)=>i===chosen?c.toUpperCase():c)};
+      const restored = addedGlass && next.cups.length<challenge.cups.length ? {...next,cups:[...next.cups,""]}:next;
+      setChallenge(restored);setTubes(challengeTubes(restored));
+      batch.current.count=restored.moves;
+    },ui.adFailed);
   }
 
   function openHelp() {
@@ -717,6 +752,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           <div className="cafe-entry cafe-lobby">
             <LobbyInterior city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
             <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()} />
+            <button className="club-button" onClick={()=>{setToday(dayKey());setReplay(Math.max(1,currentLevel-1));setNotice("");setDialog("rewards");}}>
+              {fa?"باشگاه کافه":"Café club"}{progress.loginDay!==dayKey()?" •":""}
+            </button>
             <section className="cafe-order-ticket"
               style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
               <div><h2>{city(visibleCity)}</h2><p>{ui.level(n(playStage))}</p></div>
@@ -769,6 +807,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           className={`cafe-cup${selected.includes(index) ? " is-selected" : ""}${filled ? " is-filled" : ""}${move ? " is-in-flight" : ""}`}
                           aria-label={[`${copy.glass} ${n(index + 1)}`, ...(filled ? [copy.complete] : []), tubes[index]!.map((color, i) => visibleColor(tubes[index]!, i) === "hidden" ? (fa ? "پنهان" : "Hidden") : copy.colors[color]).reverse().join(copy.separator) || copy.empty].join(copy.separator)}
                           aria-pressed={selected.includes(index)}
+                          data-hint={hint?.[1]===index || undefined}
                           disabled={busy || !!boardMotion || filled}
                           onPointerDown={e => {
                             if (e.button === 0) presses.current.set(e.pointerId, e.timeStamp);
@@ -803,6 +842,13 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   </div>
                 );
               })}
+            </div>
+            <div className="stage-tools">
+              <button disabled={lockedControls || !history.current.length} onClick={()=>aid("undo")}>{fa?"برگشت":"Undo"} · {n(20)}</button>
+              <button disabled={lockedControls} onClick={()=>aid("hint")}>{fa?"راهنما":"Hint"} · {progress.hints?(fa?"رایگان":"Free"):n(40)}</button>
+              {challenge?.mode==="hidden" && <button disabled={lockedControls || selected[0]===undefined || !/[a-z]/.test(challenge.cups[selected[0]]!)}
+                onClick={()=>aid("show")}>{fa?"آشکار کن":"Reveal"} · {n(60)}</button>}
+              {window.cafeHoppingServices?.rewardedCoins && <button disabled={lockedControls} onClick={()=>aid("hint",true)}>▶ {fa?"راهنما":"Hint"}</button>}
             </div>
             <p className="sr-only" role="status">{message}</p>
             {glassTest && <label className="cafe-glass-test">
@@ -851,6 +897,14 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
               <img src={sceneArt("barista-" + screen)} alt="" />
               <span>{ui.level(n(level))}</span>
             </div>
+            {screen==="win" && <div className="stage-breakdown">
+              <span>{"★".repeat(starsWon)} {winDetails}</span>
+              {reward>0 && !doubled && window.cafeHoppingServices?.rewardedCoins && <button disabled={busy} onClick={()=>void service(async()=>{
+                if(await window.cafeHoppingServices?.rewardedCoins?.()!=="earned"){setNotice(ui.adFailed);return;}
+                setProgress(p=>({...p,coins:p.coins+reward}));setReward(reward*2);setDoubled(true);
+              },ui.adFailed)}>▶ {fa?"دو برابر":"Double"}</button>}
+              {notice && <small>{notice}</small>}
+            </div>}
             <div className="result-body">
               <h2>{screen === "win" ? (fa ? "برنده شدی!" : "You won!") : timed && !remaining ? (fa ? "وقت تموم شد!" : "Time’s up!") : (fa ? "حرکتی نمونده!" : "No moves left!")}</h2>
               <div className="result-detail">
@@ -874,7 +928,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                   ? <button type="button" onClick={() => start()}>
                       <img src={sceneArt("result-retry")} alt="" />{ui.retry}
                     </button>
-                  : <button type="button" className="result-next" onClick={() => daily || level<currentLevel-1 ? leaveGame() : level < totalStages && !travelPending ? start(level + 1,false) : leaveGame()}>
+                  : <button type="button" className="result-next" disabled={busy} onClick={() => daily || level<currentLevel-1 ? leaveGame() : level < totalStages && !travelPending ? start(level + 1,false) : leaveGame()}>
                       <bdi>{daily || level<currentLevel-1 ? ui.home : travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
                       <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor"
                         strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
@@ -886,6 +940,32 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </section>
         )}
 
+        {dialog==="rewards" && <Modal title={fa?"باشگاه کافه":"Café club"} tone="velvet" dismiss={canDismissHelp}>
+          <div className="club-list">
+            <p>{fa?"برد متوالی":"Win streak"} {n(progress.streak)} / {n(5)} · {fa?"پاداش ۵۰ سکه":"50 coins"}</p>
+            <button disabled={busy || progress.loginDay===today} onClick={()=>setProgress(p=>claimGift(p,dayKey()))}>
+              {progress.loginDay===today ? (fa?"هدیهٔ امروز دریافت شد":"Gift claimed") :
+              (fa?"هدیهٔ روز ":"Day ")+n(progress.loginIndex%7+1)+" · "+
+              (gifts[progress.loginIndex%7]==="glass"?ui.extra:gifts[progress.loginIndex%7]==="hint"?(fa?"راهنما":"Hint"):coins(Number(gifts[progress.loginIndex%7])))}
+            </button>
+            <button disabled={busy || progress.dailyDay===today} onClick={()=>start(dailyStage(dayKey()),true)}>
+              {fa?"چالش روزانه · ۷۵ سکه":"Daily challenge · 75 coins"}{progress.dailyDay===today?" ✓":""}
+            </button>
+            {currentLevel>1 && <div>
+              <select aria-label={fa?"انتخاب مرحله":"Choose stage"} value={replay} onChange={e=>setReplay(Number(e.target.value))}>
+                {Array.from({length:currentLevel-1},(_,i)=><option key={i} value={i+1}>{ui.level(n(i+1))} {"★".repeat(progress.stars[i+1]??0)}</option>)}
+              </select>
+              <button disabled={busy} onClick={()=>start(replay,false)}>{fa?"تکرار":"Replay"}</button>
+            </div>}
+            {window.cafeHoppingServices?.rewardedCoins && !progress.ownedGlassSets.includes("vintage") &&
+              <button disabled={busy || !!progress.trial} onClick={()=>void service(async()=>{
+                if(await window.cafeHoppingServices?.rewardedCoins?.()==="earned")setProgress(p=>({...p,trial:3}));
+                else setNotice(ui.adFailed);
+              },ui.adFailed)}>▶ {fa?"لیوان ویژه · سه مرحله":"Try stemware · 3 stages"} {progress.trial?n(progress.trial):""}</button>}
+            {notice && <small>{notice}</small>}
+            <button disabled={busy} onClick={canDismissHelp}>{ui.back}</button>
+          </div>
+        </Modal>}
         {dialog === "settings" && (
           <Modal title={ui.settings} className="cafe-settings" dismiss={() => setDialog(null)}>
             <button type="button" className="cafe-settings-close" aria-label={language === "fa" ? "بستن" : "Close"}
