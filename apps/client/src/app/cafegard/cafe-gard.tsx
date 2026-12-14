@@ -1,5 +1,6 @@
 "use client";
 
+import { DailyGifts } from "./daily-gifts";
 import { ClubHome } from "./club-home";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
@@ -60,7 +61,7 @@ const audio = "/assets/home/color-sort";
 const music = `${audio}/cafe-acoustic.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { transition: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
-type Screen = "club" | "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
+type Screen = "gifts" | "club" | "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
 type DialogName = "replay" | "upgrades" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
 const multiSelectDelay = 350;
@@ -152,7 +153,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     setDialog("insufficientCoins");
   }
   useEffect(() => {
-    if (screen !== "lobby" && screen !== "club" && (!coinShop || screen !== "store")) return;
+    if (screen !== "lobby" && screen !== "club" && screen !== "gifts" && (!coinShop || screen !== "store")) return;
     setToday(dayKey());
     const timer = window.setInterval(() => setToday(dayKey()), 15000);
     return () => window.clearInterval(timer);
@@ -774,10 +775,11 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             </div>
           </div>
         )}
-        {(screen === "club" || screen === "lobby" || screen === "play" || screen === "store") && (
-          <GameHeader fa={fa} back={screen==="club"} title={screen==="club" ? (fa?"باشگاه کافه":"Café club") : screen === "play" ? ui.level(n(level)) : screen === "lobby" ? undefined : fa ? "فروشگاه" : "Shop"}
-            actionLabel={screen === "store" || screen==="club" ? ui.back : ui.settings}
+        {(screen === "gifts" || screen === "club" || screen === "lobby" || screen === "play" || screen === "store") && (
+          <GameHeader fa={fa} back={screen==="club" || screen==="gifts"} title={screen==="gifts" ? (fa?"هدیه روزانه":"Daily gift") : screen==="club" ? (fa?"باشگاه کافه":"Café club") : screen === "play" ? ui.level(n(level)) : screen === "lobby" ? undefined : fa ? "فروشگاه" : "Shop"}
+            actionLabel={screen === "store" || screen==="club" || screen==="gifts" ? ui.back : ui.settings}
             onAction={() => {
+              if (screen==="gifts") return changeScene(()=>setScreen("club"));
               if (screen==="club") return changeScene(()=>setScreen("lobby"));
               if (screen !== "store") return setDialog("settings");
               changeScene(() => { setShopTab("glasses"); setScreen(storeOrigin); });
@@ -999,8 +1001,14 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             setProgress(p=>({...p,coins:p.coins-cost,upgrades:{...p.upgrades,[room]:(p.upgrades[room]??0)|(1<<i)}}));
             setDialog(null);
           }}/>}
+        {screen==="gifts" && <DailyGifts fa={fa} n={n} progress={progress} busy={busy} today={today}
+          claim={()=>{
+            const day = dayKey();
+            setToday(day);
+            setProgress(p=>claimGift(p,day));
+          }}/>}
         {screen==="club" && <ClubHome fa={fa} n={n} progress={progress} busy={busy} today={today}
-          claim={()=>setProgress(p=>claimGift(p,dayKey()))}
+          openGifts={()=>changeScene(()=>setScreen("gifts"))}
           daily={()=>start(dailyStage(dayKey()),true)}
           replay={()=>setDialog("replay")} upgrades={()=>setDialog("upgrades")}
           trial={window.cafeHoppingServices?.rewardedCoins && !progress.ownedGlassSets.includes("vintage") ?

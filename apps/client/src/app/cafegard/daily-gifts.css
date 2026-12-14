@@ -1,0 +1,46 @@
+.daily-gifts {
+  position:absolute; inset:calc(max(13cqw,48px) + var(--cafe-top-safe) + 2px) 0 var(--cafe-bottom-safe);
+  display:grid; grid-template-rows:min(61cqw,31cqh) 1fr min(24cqw,12cqh);
+  background:linear-gradient(#00211db5,#001916e6),url("/assets/cafegard/shop/jade.webp") center/cover;
+}
+.gift-scene { width:100%;height:100%;object-fit:cover;object-position:center 25%;border-bottom:2px solid #ebb74e }
+.gift-week {
+  margin:2cqh 4cqw 0;padding:2.6cqw;min-height:0;
+  display:grid;grid-template:repeat(2,minmax(0,1fr)) minmax(0,.82fr)/repeat(3,minmax(0,1fr));gap:2.2cqw;
+  list-style:none;border:.4cqw solid #f5bb48;border-radius:5cqw;
+  background:linear-gradient(#00352e,#001d1a);box-shadow:inset 0 0 0 .45cqw #80501d,0 1cqw 2cqw #0008;
+}
+.gift-day {
+  position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;place-items:center;
+  min-height:0;padding:1cqw 0;line-height:1.15;font-size:min(5.1cqw,2.7cqh);color:#082e28;
+  background:radial-gradient(ellipse at 50% 40%,#fff9e0,#ffe8b5 63%,#eabb70);
+  border:.42cqw solid #cc9348;border-radius:3.4cqw;
+  box-shadow:inset 0 .3cqw .6cqw #fff9d6,0 .6cqw .8cqw #0008;
+}
+.gift-day[aria-current] {
+  border-color:#fff9b7;background:radial-gradient(#fff6b8,#ffd449 65%,#ffa71f);
+  box-shadow:inset 0 0 2cqw #fff9d6,0 0 0 .55cqw #ffb000,0 0 3cqw #ffb000;
+}
+.gift-art {height:100%;aspect-ratio:1;max-width:100%;background:url("/assets/cafegard/club/rewards.webp") 0 0/200% 200% no-repeat;filter:drop-shadow(0 .5cqw .45cqw #712e003d)}
+.gift-hint {background-position:100% 0}
+.gift-glass {background-position:0 100%}
+.gift-chest {background-position:100% 100%}
+.gift-check {position:absolute;width:7cqw;top:-.8cqw;right:-.9cqw;filter:drop-shadow(0 .5cqw .5cqw #49200080)}
+.gift-day:last-child {grid-column:1/-1;grid-template:1fr 1fr/1fr 1fr;justify-items:start;padding:0 15%;font-size:min(6cqw,3.2cqh)}
+.gift-day:last-child .gift-art {grid-area:1/1/3/2;justify-self:center}
+.gift-day:last-child span {justify-self:center}
+.gift-day:last-child span:first-child {align-self:end}
+.gift-day:last-child .gift-value {align-self:start;margin-top:.5cqh}
+.gift-hint + span,.gift-glass + span {font-size:min(4cqw,2.2cqh)}
+.gift-claim {
+  width:78%;height:68%;place-self:center;cursor:pointer;border:none;
+  background:url("/assets/cafegard/shop/controls/gold.webp") center/100% 100% no-repeat;
+  color:#002d26;font:inherit;font-size:min(8cqw,4.2cqh);filter:drop-shadow(0 .8cqw 1cqw #0008);
+}
+.gift-claim:enabled:active {scale:.97}
+.gift-claim:disabled {background-image:url("/assets/cafegard/shop/controls/active.webp");color:#ffefc0;font-size:min(5.8cqw,3.1cqh);cursor:default}
+.daily-gifts:lang(en) .gift-day {font-size:min(4cqw,2.3cqh)}
+@media(prefers-reduced-motion:no-preference) {
+  .gift-day[aria-current] .gift-art {animation:gift-bob 1.4s ease-in-out infinite alternate}
+  @keyframes gift-bob {to{translate:0 -4%}}
+}

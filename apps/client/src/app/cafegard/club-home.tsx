@@ -7,7 +7,7 @@ type Props = {
   progress: Progress;
   busy: boolean;
   today: string;
-  claim: ()=>void;
+  openGifts: ()=>void;
   daily: ()=>void;
   replay: ()=>void;
   upgrades: ()=>void;
@@ -15,12 +15,12 @@ type Props = {
   notice: string;
 };
 
-export function ClubHome({fa,n,progress,busy,today,claim,daily,replay,upgrades,trial,notice}: Props) {
+export function ClubHome({fa,n,progress,busy,today,openGifts,daily,replay,upgrades,trial,notice}: Props) {
   const claimed = progress.loginDay === today;
   const completed = progress.dailyDay === today;
   const hasStars = Object.keys(progress.stars).length > 0;
   const rows = [
-    {icon:"gift", title:fa?"هدیه روزانه":"Daily gift", action:claim, done:claimed,
+    {icon:"gift", title:fa?"هدیه روزانه":"Daily gift", action:openGifts, done:claimed,
       detail:claimed ? (fa?"دریافت شد":"Claimed") : ""},
     {icon:"watch", title:fa?"چالش روزانه":"Daily challenge", action:daily, done:completed,
       detail:completed ? (fa?"انجام شد":"Completed") : ""},
@@ -38,7 +38,7 @@ export function ClubHome({fa,n,progress,busy,today,claim,daily,replay,upgrades,t
         <span className="club-streak-label">{fa?"برد متوالی":"Win streak"}</span>
       </div>
       {rows.map(row=><button type="button" className="club-row" key={row.icon}
-        onClick={row.action} disabled={busy || row.done || row.locked}>
+        onClick={row.action} disabled={busy || (row.done && row.icon!=="gift") || row.locked}>
         <i className={"club-icon "+row.icon} aria-hidden="true"/>
         <span>{row.title}{row.detail && <small>{row.detail}</small>}</span>
         {row.done && <b aria-hidden="true">✓</b>}
