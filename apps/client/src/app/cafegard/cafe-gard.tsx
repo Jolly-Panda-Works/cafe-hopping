@@ -1046,7 +1046,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                 </button>
               ))}
             </div>
-            {screen !== "play" && bazaarEnabled && <BazaarSettings />}
+            {screen !== "play" && fa && ready && <BazaarSettings />}
             {screen === "play" && <div className="cafe-settings-actions">
               <button type="button" className="cafe-settings-home" aria-label={ui.home} onClick={leaveGame} />
               <button type="button" className="cafe-settings-resume" aria-label={ui.resume} onClick={() => setDialog(null)} autoFocus />

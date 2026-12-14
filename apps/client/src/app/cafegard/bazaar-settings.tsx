@@ -1,4 +1,4 @@
-import { registerPlugin } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { useEffect, useState } from "react";
 import "./bazaar-settings.css";
 
@@ -12,11 +12,14 @@ const store = registerPlugin<{
 }>("BazaarStore");
 
 export function BazaarSettings() {
+  const native = Capacitor.isPluginAvailable("BazaarStore");
+  const local = !Capacitor.isNativePlatform() && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const [signedIn, setSignedIn] = useState(false);
   const [version, setVersion] = useState<Update>("UNKNOWN");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   useEffect(() => {
+    if (!native) return;
     let current = true;
     function refresh() {
       if (document.hidden) return;
@@ -30,9 +33,18 @@ export function BazaarSettings() {
     refresh();
     document.addEventListener("visibilitychange", refresh);
     return () => { current = false; document.removeEventListener("visibilitychange", refresh); };
-  }, []);
+  }, [native]);
 
   async function run(action: "login" | "version" | "contact" | "review" | "games") {
+    if (!native) {
+      if (action === "contact") {
+        setMessage("contact@useffarahmand.com");
+        window.location.href = "mailto:contact@useffarahmand.com?subject=Cafe%20Hopping";
+      } else {
+        setMessage("این گزینه در نسخهٔ اندروید فعال است");
+      }
+      return;
+    }
     setBusy(true);
     setMessage("");
     try {
@@ -49,6 +61,7 @@ export function BazaarSettings() {
       setMessage(action === "contact" ? "contact@useffarahmand.com" : "بازار را نصب یا به‌روز کنید");
     } finally { setBusy(false); }
   }
+  if (!native && !local) return null;
   return <section className="bazaar-settings" aria-label="خدمات بازار">
     <button disabled={busy || signedIn} onClick={() => run("login")}><i aria-hidden="true" />{signedIn ? "✓ متصل" : "ورود با بازار"}</button>
     <button disabled={busy} onClick={() => run("version")}>
