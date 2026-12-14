@@ -9,7 +9,7 @@ const paintings = cities.map(([, , id], index) => {
   const view = index < 4 ? art("view-" + id) : "/assets/cafegard/cities/window-" + id + ".webp";
   return { view, mirror:view, medal:index < 4 ? art("medal-" + id) : null };
 });
-export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([art("lobby"), art("tea"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.slice(0,4).flatMap(p => Object.values(p).filter(path => path !== null))])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
@@ -201,7 +201,7 @@ function Barista({ reduced }: { reduced: boolean }) {
   </svg>;
 }
 
-export function LobbyInterior({ city, muted, reduced, upgrades=0 }: { upgrades?:number; city: number; muted: boolean; reduced: boolean }) {
+export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=false }: { clearTable?:boolean; upgrades?:number; city: number; muted: boolean; reduced: boolean }) {
   const rainy = ["tehran", "rasht"].includes(cities[city]![2]);
   const uid = useId().replace(/:/g, "");
   return <>{rainy && <RainAudio muted={muted} />}{[false, true].map(phone => {
@@ -225,6 +225,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0 }: { upgrades?:
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
+        {clearTable && <image href={art("clear-table")} x="0" y="342" width="203.57" height="160.32" preserveAspectRatio="none"/>}
         <InteriorDetails mask={upgrades} id={id+"room"} />
         <g id={id+"staff"}><Barista reduced={reduced} /></g>
         <defs>
@@ -235,12 +236,12 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0 }: { upgrades?:
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <g className="room-steam" stroke={`url(#${id}mist)`}>
+        {!clearTable && <g className="room-steam" stroke={`url(#${id}mist)`}>
           <path d="M88 382 C100 361 66 357 86 338 S101 312 77 288"/>
           <path d="M97 382 C77 360 118 352 96 332 S84 310 105 297"/>
           <path d="M100 380 Q110 366 95 351 T98 320 Q118 305 88 284"/>
           <path d="M84 381 Q73 367 91 352 T86 321 Q70 305 100 284"/>
-        </g>
+        </g>}
       </g>
     </svg>;
   })}</>;

@@ -148,6 +148,14 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const coinShop = shopTab === "coins";
   const [streakBalance, setStreakBalance] = useState<number | null>(null);
   const streakPending = streakBalance !== null;
+  const [streakTip, setStreakTip] = useState(false);
+  const tipTimeout = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    setStreakTip(false);
+    return () => window.clearTimeout(tipTimeout.current);
+  }, [screen]);
+  const streakCount = streakPending ? 5 : progress.streak;
+  const streakLabel = language==="fa" ? n(streakCount)+" از ۵ برد متوالی" : n(streakCount)+" of 5 consecutive wins";
   const streakCoin = useRef<HTMLImageElement>(null);
   useEffect(() => {
     if (!streakPending || screen !== "lobby") return;
@@ -161,10 +169,10 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     const x = b.left - a.left + (b.width - a.width) / 2;
     const y = b.top - a.top + (b.height - a.height) / 2;
     const flight = coin.animate([
-      {transform:"scale(1)"},
-      {transform:"translateY(12%) scale(1.45)", filter:"brightness(1.5)", offset:.32},
+      {transform:"scale(0)"},
+      {transform:"translateY(-90%) scale(1.45)", filter:"brightness(1.5)", offset:.32},
       {transform:"translate("+x+"px,"+y+"px) rotate(360deg) scale(1)"}
-    ], {delay:500, duration:820, easing:"ease-in-out"});
+    ], {delay:850, fill:"backwards", duration:1000, easing:"ease-in-out"});
     flight.onfinish = () => {
       wallet.animate([{transform:"scale(1)"},{transform:"scale(1.25)",filter:"brightness(1.7)"},{transform:"scale(1)"}],320);
       setStreakBalance(null);
@@ -837,7 +845,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         )}
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
-            <LobbyInterior upgrades={roomMask(progress,room)} city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
+            <LobbyInterior clearTable upgrades={roomMask(progress,room)} city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
             <button type="button" className="lobby-shortcut cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()}>
               <img src="/assets/cafegard/club/store.webp" alt=""/>
             </button>
@@ -850,11 +858,23 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               }}>
               <i className="club-icon ticket" aria-hidden="true"/>
             </button>
-            <div className="lobby-streak" dir="ltr" role="img"
-              aria-label={(fa?"برد متوالی":"Win streak")+" "+n(streakPending?5:progress.streak)+"/"+n(5)+(fa?"، جایزه ۵۰ سکه":", 50 coin reward")}>
-              {[0,1,2,3].map(i=><i key={i} className="club-icon cup-icon" data-hot={streakPending || i<progress.streak}/>)}
-              <span><img ref={streakCoin} alt="" src={art+"/header/coin.webp"}/><b>{n(50)}</b></span>
-            </div>
+            <button type="button" className="lobby-streak" dir="ltr" aria-label={streakLabel}
+              aria-describedby={streakTip?"streak-tip":undefined}
+              onClick={()=>{
+                window.clearTimeout(tipTimeout.current);
+                setStreakTip(true);
+                tipTimeout.current = window.setTimeout(()=>setStreakTip(false),4000);
+              }}>
+              {[0,1,2,3,4].map(i=><span key={i} className="streak-cup" data-full={i<streakCount}>
+                <span className="streak-china"><img alt="" src={sceneArt("tea")}/></span>
+                {i<streakCount && <span className="streak-steam" aria-hidden="true"/>}
+                {i===4 && streakPending && <img className="streak-coin" ref={streakCoin} alt="" src={art+"/header/coin.webp"}/>}
+              </span>)}
+            </button>
+            {streakTip && <div role="tooltip" id="streak-tip">
+              <strong>{streakLabel}</strong>
+              {fa?"۵ برد متوالی به دست بیار تا ۵۰ سکه جایزه بگیری!":"Win 5 in a row to earn 50 coins!"}
+            </div>}
             <nav className="lobby-activities" aria-label={fa?"فعالیت‌ها":"Activities"}>
               {([
                 ["gifts",fa?"هدیه روزانه":"Daily gift",progress.loginDay!==today],
