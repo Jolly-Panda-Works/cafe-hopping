@@ -19,7 +19,7 @@ import { completedGlass, visibleColor } from "./visibility";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
 import { DrinkDecor, RimFruit } from "./rim-fruit";
-import { LobbyInterior, CityScene, cityAssets } from "./city-scenes";
+import { LobbyInterior, CityScene, TeaSteam, cityAssets } from "./city-scenes";
 import { interfaceCopy } from "./interface-copy";
 import { WarningPopup, DecorButton, Icon, Modal, Title } from "./interface";
 import { cities, cityIndex, emptyProgress, firstStage, readProgress, stagesPerCity, totalStages, unlockedStage } from "./journey";
@@ -886,7 +886,9 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                 tipTimeout.current = window.setTimeout(()=>setStreakTip(false),4000);
               }}>
                 <span className="streak-china"><img alt="" src={sceneArt(i===4?"tea-gold":"tea")}/></span>
-                <span className="streak-steam" hidden={i>=streakCount} aria-hidden="true"/>
+                <span className="streak-steam" hidden={i>=streakCount} aria-hidden="true">
+                  <svg viewBox="42 232 100 150"><TeaSteam/></svg>
+                </span>
                 {i===4 && streakPending && <img className="streak-coin" ref={streakCoin} alt="" src={art+"/header/coin.webp"}/>}
             </button>)}
             {streakTip && <div role="tooltip" id="streak-tip">

@@ -813,15 +813,14 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   transition:opacity .45s;
 }
 .streak-cup[data-full=true] .streak-china::after {opacity:0}
-.streak-steam::before,.streak-steam::after {
-  content:"";position:absolute;bottom:79%;left:44%;width:2cqw;height:8cqw;
-  border-left:.9cqw solid #fff9e6;border-radius:50%;filter:blur(.28cqw);opacity:.7;
-  animation:tea-rise 2s ease-out infinite;
-}
-.streak-steam::after {left:56%;animation-delay:-1s;scale:-1 1}
-.streak-cup:nth-child(even) .streak-steam::before {animation-delay:-.65s}
-@keyframes tea-rise {from{translate:0 10%;opacity:0}30%{opacity:.9}to{translate:-1cqw -70%;opacity:0}}
-@media (prefers-reduced-motion:reduce) {.streak-steam::before,.streak-steam::after {animation:none}}
+.streak-steam {position:absolute;bottom:79%;left:18%;width:66%}
+.streak-steam svg {display:block;width:100%;overflow:visible;filter:blur(.18cqw)}
+.streak-steam .room-steam {filter:none}
+.streak-steam .room-steam path {stroke-linecap:round;stroke-width:5}
+.streak-cup[data-piece="cup2"] {--mist-delay:-.7s}
+.streak-cup[data-piece="cup3"] {--mist-delay:-1.5s}
+.streak-cup[data-piece="cup4"] {--mist-delay:-2.2s}
+.streak-cup[data-piece="cup5"] {--mist-delay:-3.1s}
 .streak-coin {position:absolute;width:62%;left:19%;top:0}
 #streak-tip {
   position:absolute;z-index:10;bottom:calc(100% - var(--tea-line) + 14cqw);left:6%;

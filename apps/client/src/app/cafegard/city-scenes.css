@@ -9,10 +9,11 @@
 .room-steam path {
   stroke-width:4; opacity:.28; transform-box:fill-box; transform-origin:center bottom;
   animation:tea-vapor 4.8s ease-in-out infinite;
+  animation-delay:var(--mist-delay,0s);
 }
-.room-steam path:nth-child(2) { animation-delay:-2.4s; stroke-width:6; }
-.room-steam path:nth-child(3) { animation-delay:-1.2s; stroke-width:2.6; }
-.room-steam path:nth-child(4) { animation-delay:-3.6s; stroke-width:3; }
+.room-steam path:nth-child(2) { animation-delay:calc(var(--mist-delay,0s) - 2.4s); stroke-width:6; }
+.room-steam path:nth-child(3) { animation-delay:calc(var(--mist-delay,0s) - 1.2s); stroke-width:2.6; }
+.room-steam path:nth-child(4) { animation-delay:calc(var(--mist-delay,0s) - 3.6s); stroke-width:3; }
 @keyframes tea-vapor {
   0% { opacity:0; transform:scale(.3,.18); }
   24% { opacity:.48; transform:translate(2px,-3px) scale(.6,.52); }

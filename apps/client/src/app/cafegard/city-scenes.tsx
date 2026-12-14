@@ -228,20 +228,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
         {clearTable && <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>}
         <InteriorDetails hideVase={clearTable} mask={upgrades} id={id+"room"} />
         <g id={id+"staff"}><Barista reduced={reduced} /></g>
-        <defs>
-          <linearGradient id={id + "mist"} x1="0" x2="0" y1="1" y2="0">
-            <stop stopColor="#fff7df" stopOpacity="0" />
-            <stop offset=".18" stopColor="#fff7df" />
-            <stop offset=".65" stopColor="#ffedda" stopOpacity=".65" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {!clearTable && <g className="room-steam" stroke={`url(#${id}mist)`}>
-          <path d="M88 382 C100 361 66 357 86 338 S101 312 77 288"/>
-          <path d="M97 382 C77 360 118 352 96 332 S84 310 105 297"/>
-          <path d="M100 380 Q110 366 95 351 T98 320 Q118 305 88 284"/>
-          <path d="M84 381 Q73 367 91 352 T86 321 Q70 305 100 284"/>
-        </g>}
+        {!clearTable && <TeaSteam/>}
       </g>
     </svg>;
   })}</>;
@@ -283,4 +270,24 @@ export function CityScene({ city, arrival }: { city: number; arrival: boolean })
       <image href={medal} preserveAspectRatio="xMidYMid slice" x="175" y="642" width="267" height="267" clipPath={`url(#${id}disk)`}/>
     </>}
   </svg>;
+}
+
+export function TeaSteam() {
+  const id = useId().replace(/:/g, "");
+  return <>
+    <defs>
+      <linearGradient id={id + "mist"} x1="0" x2="0" y1="1" y2="0">
+        <stop stopColor="#fff7df" stopOpacity="0" />
+        <stop offset=".18" stopColor="#fff7df" />
+        <stop offset=".65" stopColor="#ffedda" stopOpacity=".65" />
+        <stop offset="1" stopColor="#fff" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+    <g className="room-steam" stroke={`url(#${id}mist)`}>
+      <path d="M88 382 C100 361 66 357 86 338 S101 312 77 288"/>
+      <path d="M97 382 C77 360 118 352 96 332 S84 310 105 297"/>
+      <path d="M100 380 Q110 366 95 351 T98 320 Q118 305 88 284"/>
+      <path d="M84 381 Q73 367 91 352 T86 321 Q70 305 100 284"/>
+    </g>
+  </>;
 }
