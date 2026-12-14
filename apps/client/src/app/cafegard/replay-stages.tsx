@@ -1,14 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
-import { cities, cityIndex, firstStage, stagesPerCity, totalStages } from "./journey";
+import { cities, cityIndex, totalStages } from "./journey";
 import "./replay-stages.css";
 
-// Split the last fourteen stages to avoid a nearly empty final page.
-function pageFor(level:number) {
-  const first=firstStage(cityIndex(level));
-  const tail=first+stagesPerCity-14;
-  if(level<tail) return {start:first+Math.floor((level-first)/12)*12,count:12};
-  return level<tail+8 ? {start:tail,count:8} : {start:tail+8,count:6};
-}
+const pageSize = 12;
+const pageStart = (level:number) => 1 + Math.floor((level-1)/pageSize)*pageSize;
 const art = "/assets/cafegard/club/";
 type Props = {
   fa: boolean;
@@ -24,8 +19,8 @@ type Props = {
 export function ReplayStages({fa,n,city,stars,selected,select,busy,play}:Props) {
 
   const chapter = cityIndex(selected);
-  const {start,count}=pageFor(selected);
-  const end=start+count;
+  const start=pageStart(selected);
+  const end=start+pageSize;
   const cleared = Object.keys(stars).map(Number).filter(id=>id<=totalStages && stars[id]);
 
   const previous = cleared.filter(id=>id<start).at(-1);
@@ -52,10 +47,10 @@ export function ReplayStages({fa,n,city,stars,selected,select,busy,play}:Props) 
   },[start]);
 
   function grid(level:number, position:number) {
-    const {start:page,count}=pageFor(level);
-    return <div data-count={count} key={page} className="replay-grid" dir="ltr" aria-hidden={position!==0}
+    const page=pageStart(level);
+    return <div key={page} className="replay-grid" dir="ltr" aria-hidden={position!==0}
       style={{left:position*100+"%"}}>
-      {Array.from({length:count},(_,i)=>{
+      {Array.from({length:pageSize},(_,i)=>{
         const id=page+i, score=stars[id]??0;
         return <button key={id} disabled={!score || busy} tabIndex={position===0?0:-1} aria-pressed={id===selected}
           aria-label={stageLabel+n(id)+(score?" · "+n(score)+(fa?" ستاره":" stars"):fa?" · قفل":" · Locked")}

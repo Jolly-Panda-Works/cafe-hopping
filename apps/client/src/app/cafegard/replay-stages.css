@@ -59,6 +59,3 @@
   height:68%;font-size:min(8cqw,4.2cqh);background:url("/assets/cafegard/shop/controls/gold.webp") center/100% 100% no-repeat;
 }
 .replay-screen button:enabled:active {scale:.96}
-
-.replay-grid[data-count="8"] {grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:13cqw}
-.replay-grid[data-count="6"] {grid-template-rows:repeat(2,minmax(0,1fr));padding-block:10cqh}
