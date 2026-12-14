@@ -30,6 +30,7 @@ import { SceneTransitionManager } from "./scene-transition-manager";
 import { getTestGlass, glassSets, prepareGlassTextures, type GlassSet } from "./glass-test";
 import { BazaarSettings } from "./bazaar-settings";
 import { bazaarOffers, creditReceipt, deliverBazaar, hasBazaar } from "./bazaar";
+import "./rewarded-ads";
 import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
