@@ -67,8 +67,12 @@ canvas{height:100%;width:100%;display:block}
 .lid{inset:-16% -4% auto;height:27%;background-image:url("./art/lid.webp")}
 .belt{inset:32% -12% auto;height:36%;background-image:url("./art/lock.webp")}
 .chain{inset:19% -6% 20%;background-image:url("./art/chain.webp")}
-.key,.moving-key{width:34%;aspect-ratio:303/350;left:50%;top:var(--key-y);translate:-50% -50%;background:url("./art/key.webp") center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);pointer-events:none}
-.moving-key{position:absolute;width:clamp(16px,5vw,25px);z-index:9}
+.key,.moving-key{transform:rotate(53deg);width:43%;aspect-ratio:303/350;left:50%;top:var(--key-y);translate:-50% -50%;background:url("./art/key.webp") center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .vessel:not(.flying) .key{animation:key-float 1.15s ease-in-out infinite alternate}
+ @keyframes key-float{from{translate:-53% -52%}to{translate:-47% -42%}}
+}
+.moving-key{position:absolute;width:clamp(16px,7vw,32px);z-index:9}
 .cup:has(.flying){z-index:6;pointer-events:none}
 .cup .vessel.flying{transition:none;will-change:transform}
 .flying .secret{visibility:hidden}
