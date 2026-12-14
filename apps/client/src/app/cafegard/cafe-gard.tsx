@@ -28,6 +28,7 @@ import { Glass, PourAnimation, type Pour } from "./pour-animation";
 import { openPanel, preparePanelMotion } from "./panel-motion";
 import { SceneTransitionManager } from "./scene-transition-manager";
 import { getTestGlass, glassSets, prepareGlassTextures, type GlassSet } from "./glass-test";
+import { BazaarSettings } from "./bazaar-settings";
 import { bazaarOffers, creditReceipt, deliverBazaar, hasBazaar } from "./bazaar";
 import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
@@ -1047,6 +1048,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                 </button>
               ))}
             </div>
+            {bazaarEnabled && <BazaarSettings playing={screen === "play"} />}
             {screen === "play" && <div className="cafe-settings-actions">
               <button type="button" className="cafe-settings-home" aria-label={ui.home} onClick={leaveGame} />
               <button type="button" className="cafe-settings-resume" aria-label={ui.resume} onClick={() => setDialog(null)} autoFocus />

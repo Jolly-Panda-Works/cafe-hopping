@@ -77,6 +77,10 @@ public class BazaarStore extends Plugin {
         run(call, () -> {
             String details = "bazaar://details?id=" + getContext().getPackageName();
             switch (call.getString("action", "")) {
+                case "contact":
+                    getActivity().startActivity(new Intent(Intent.ACTION_SENDTO,
+                        Uri.parse("mailto:contact@useffarahmand.com?subject=Cafe%20Hopping")));
+                    break;
                 case "review":
                     start(Intent.ACTION_EDIT, details);
                     break;
