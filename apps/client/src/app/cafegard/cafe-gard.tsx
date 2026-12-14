@@ -43,7 +43,7 @@ const settingsArt = (name: string) => `${art}/scenes/settings-${name}.png`;
 const extraGlassCost = 100;
 const sampleDrink: Color[] = Array(capacity).fill("apple");
 const emptyDrink: Color[] = [];
-const ticketArt = (index: number) => sceneArt(`ticket-${cities[index % 4]![2]}`);
+const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
 const garnish = (color: Color) => "/assets/cafegard/garnish/" + (color==="cyan"?"lime":color==="pink"?"apple":color) + ".webp";
 const vibrationMs = { pour: 14, invalid: 45, complete: 100 };
 const garnishColors: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
@@ -218,7 +218,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       ...["frame", "close", "restart", "vibration", "sound"].map(settingsArt),
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
       ...skins.map(name => `${art}/ui/${name}.webp`),
-      ...cities.slice(0,4).map((_, index) => ticketArt(index)),
+      ticketArt(previewCity >= 0 ? previewCity : readProgress(key).arrivedCity),
       ...headerImages, sceneArt("wallet"), shopArt("cafe"), ...cityAssets,
     ];
     let active = true;
