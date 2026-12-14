@@ -732,3 +732,17 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border:1px solid #fac961; border-radius:50%; color:#ffedc5; background:#003531;
   font: bold 7cqw/1 sans-serif; padding:0; cursor:pointer;
 }
+
+.lobby-activities {
+  position:absolute;z-index:3;right:2cqw;top:calc(max(13cqw,48px) + var(--cafe-top-safe) + 1.6cqh);
+  display:flex;flex-direction:column;gap:1cqh;
+}
+.lobby-activities .lobby-shortcut {position:relative;bottom:auto;width:clamp(42px,12.8cqw,7.2cqh)}
+.streak-dialog .club-cups {width:100%;margin:1rem auto}
+.streak-dialog .cup-icon {max-width:19%}
+.streak-dialog p {font-size:1.28rem;text-align:center;line-height:1.6}
+.streak-dialog button {
+  display:block;margin:.75rem auto;width:65%;padding:.55rem;border:none;cursor:pointer;
+  background:url("/assets/cafegard/shop/controls/gold.webp") center/100% 100% no-repeat;
+  color:#002621;font:inherit;font-size:1.45rem;
+}

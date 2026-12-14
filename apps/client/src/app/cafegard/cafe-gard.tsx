@@ -66,7 +66,7 @@ const music = `${audio}/cafe-acoustic.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { transition: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
 type Screen = "upgrades" | "daily" | "replay" | "gifts" | "club" | "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
-type DialogName = "settingsWarning" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
+type DialogName = "streak" | "settingsWarning" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
 const multiSelectDelay = 350;
 const entryDuration = 260;
@@ -144,6 +144,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const [addedGlass, setAddedGlass] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [activityOrigin,setActivityOrigin]=useState<"club"|"lobby">("club");
   const [storeOrigin, setStoreOrigin] = useState<Screen>("lobby");
   const [shopTab, setShopTab] = useState<ShopTab>("glasses");
   const coinShop = shopTab === "coins";
@@ -783,7 +784,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
           <GameHeader fa={fa} back={screen==="club" || screen==="upgrades" || screen==="daily" || screen==="gifts" || screen==="replay"} title={screen==="upgrades" ? (fa?"ارتقای کافه":"Upgrades") : screen==="daily" || (screen==="play" && daily) ? (fa?"چالش روزانه":"Daily challenge") : screen==="replay" ? (fa?"تکرار مراحل":"Replay") : screen==="gifts" ? (fa?"هدیه روزانه":"Daily gift") : screen==="club" ? (fa?"باشگاه کافه":"Café club") : screen === "play" ? ui.level(n(level)) : screen === "lobby" ? undefined : fa ? "فروشگاه" : "Shop"}
             actionLabel={screen === "store" || screen==="club" || screen==="upgrades" || screen==="daily" || screen==="gifts" || screen==="replay" ? ui.back : ui.settings}
             onAction={() => {
-              if (screen==="upgrades" || screen==="daily" || screen==="gifts" || screen==="replay") return changeScene(()=>setScreen("club"));
+              if (screen==="upgrades" || screen==="daily" || screen==="gifts" || screen==="replay") return changeScene(()=>setScreen(activityOrigin));
               if (screen==="club") return changeScene(()=>setScreen("lobby"));
               if (screen !== "store") return setDialog("settings");
               changeScene(() => { setShopTab("glasses"); setScreen(storeOrigin); });
@@ -805,10 +806,30 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             </button>
             <button type="button" className="lobby-shortcut club-button"
               aria-label={(fa?"باشگاه کافه":"Café club") + (clubAvailable ? (fa?"، فعالیت روزانه در دسترس است":", daily activity available") : "")}
-              onClick={()=>{setToday(dayKey());setReplay(progress.stars[currentLevel] ? currentLevel : Math.max(1,currentLevel-1));setNotice("");changeScene(()=>setScreen("club"));}}>
+              onClick={()=>{setActivityOrigin("club");setToday(dayKey());setReplay(progress.stars[currentLevel] ? currentLevel : Math.max(1,currentLevel-1));setNotice("");changeScene(()=>setScreen("club"));}}>
               <img src="/assets/cafegard/club/coffee.webp" alt=""/>
               {clubAvailable && <img className="club-dot" src="/assets/cafegard/club/dot.webp" alt=""/>}
             </button>
+            <nav className="lobby-activities" aria-label={fa?"فعالیت‌ها":"Activities"}>
+              {([
+                ["gifts",fa?"هدیه روزانه":"Daily gift",progress.loginDay!==today],
+                ["daily",fa?"چالش روزانه":"Daily challenge",progress.dailyDay!==today],
+                ["upgrades",fa?"ارتقای کافه":"Upgrade café",false],
+                ["streak",fa?"برد متوالی":"Win streak",false]
+              ] as const).map(([target,label,available])=>
+                <button key={target} type="button" className="lobby-shortcut" aria-label={label} title={label}
+                  disabled={lockedControls || !!dialog}
+                  onClick={()=>{
+                    if(target==="streak")return setDialog("streak");
+                    setToday(dayKey());
+                    setActivityOrigin("lobby");
+                    setNotice("");
+                    changeScene(()=>setScreen(target));
+                  }}>
+                  <img src={"/assets/cafegard/club/nav-"+target+".webp"} alt=""/>
+                  {available && <img className="club-dot" src="/assets/cafegard/club/dot.webp" alt=""/>}
+                </button>)}
+            </nav>
             <section className="cafe-order-ticket"
               style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
               <TicketLabel city={city(visibleCity)} stage={ui.level(n(playStage))} />
@@ -1025,6 +1046,13 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
           notice={notice}/>}
         {screen==="replay" && <ReplayStages fa={fa} n={n} city={city} stars={progress.stars}
           selected={replay} select={setReplay} busy={busy} play={()=>start(replay,false)} />}
+        {dialog==="streak" && <Modal title={fa?"برد متوالی":"Win streak"} tone="velvet" className="streak-dialog" dismiss={()=>setDialog(null)}>
+          <div className="club-cups" dir="ltr" role="img" aria-label={n(progress.streak)+" / "+n(5)}>
+            {Array.from({length:5},(_,i)=><i key={i} className="club-icon cup-icon" data-hot={i<progress.streak}/>)}
+          </div>
+          <p>{fa?"با ۵ برد پشت سر هم، ۵۰ سکه جایزه بگیر!":"Win 5 in a row for 50 coins!"}</p>
+          <button onClick={()=>setDialog(null)}>{fa?"باشه":"OK"}</button>
+        </Modal>}
         {dialog === "settings" && (
           <Modal title={ui.settings} className="cafe-settings" dismiss={() => setDialog(null)}>
             <button type="button" className="cafe-settings-close" aria-label={language === "fa" ? "بستن" : "Close"}
