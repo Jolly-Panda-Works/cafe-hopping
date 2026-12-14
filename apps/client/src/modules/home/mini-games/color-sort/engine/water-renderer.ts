@@ -35,6 +35,8 @@ const colors: Record<LayerColor, [string, string, string]> = {
   grapes: ["#da80fa", "#a20be1", "#410b63"],
   lime: ["#c6ed65", "#63d509", "#214b12"],
   orange: ["#ffc456", "#ff6206", "#962b0d"],
+  cyan: ["#a6fff8","#00ebcf","#008984"],
+  pink: ["#ffb0dd","#ff329b","#b50b6a"],
   blue: ["#8cd4ff", "#087fff", "#133d89"],
   hidden: ["#6e7497", "#3b4569", "#252640"],
 };

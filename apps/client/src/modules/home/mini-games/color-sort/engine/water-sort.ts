@@ -29,7 +29,7 @@ export function mountWaterSort(root: HTMLElement, requestedLevel?: number): () =
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const initialMessage = "لیوان مبدأ و سپس مقصد رو انتخاب کن.";
   const number = new Intl.NumberFormat("fa");
-  const names: Record<DisplayColor, string> = { hidden: "پنهان", apple: "قرمز", pear: "زرد", grapes: "بنفش", lime: "سبز", orange: "نارنجی", blue: "آبی" };
+  const names: Record<DisplayColor, string> = { hidden: "پنهان", apple: "قرمز", pear: "زرد", grapes: "بنفش", lime: "سبز", orange: "نارنجی", blue: "آبی", cyan: "فیروزه‌ای", pink: "صورتی" };
   const winLines = [
     { text: "شربت‌ها آماده‌ان!", clip: "/assets/home/color-sort/stage-win-1.wav" },
     { text: "عالی شد، آمادهٔ سروه!", clip: "/assets/home/color-sort/stage-win-2.wav" },

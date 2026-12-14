@@ -21,7 +21,7 @@ const persian = {
   glassComplete: "یک لیوان کامل شد! لیوان بعدی را انتخاب کن.",
   noMoves: "حرکت مجازی باقی نمانده. مرحله را از نو شروع کن.",
   victory: "سفارش آماده شد!",
-  colors: { apple: "قرمز", pear: "زرد", grapes: "بنفش", lime: "سبز", orange: "نارنجی", blue: "آبی" } satisfies Record<Color, string>,
+  colors: { apple: "قرمز", pear: "زرد", grapes: "بنفش", lime: "سبز", orange: "نارنجی", blue: "آبی", cyan:"فیروزه‌ای", pink:"صورتی" } satisfies Record<Color, string>,
 };
 
 const english: typeof persian = {
@@ -43,7 +43,7 @@ const english: typeof persian = {
   glassComplete: "One glass complete! Choose the next glass.",
   noMoves: "No moves left. Restart the level to try again.",
   victory: "Order Ready!",
-  colors: { apple: "red", pear: "yellow", grapes: "purple", lime: "green", orange: "orange", blue: "blue" },
+  colors: { apple: "red", pear: "yellow", grapes: "purple", lime: "green", orange: "orange", blue: "blue", cyan:"turquoise", pink:"pink" },
 };
 
 export const cafeMessages = { fa: persian, en: english };

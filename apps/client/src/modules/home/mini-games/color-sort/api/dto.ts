@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ColorSchema = z.enum(["apple", "pear", "grapes", "lime", "orange", "blue"]);
+export const ColorSchema = z.enum(["apple", "pear", "grapes", "lime", "orange", "blue", "cyan", "pink"]);
 export type Color = z.infer<typeof ColorSchema>;
 const DisplayColorSchema = z.union([ColorSchema, z.literal("hidden")]);
 export type DisplayColor = z.infer<typeof DisplayColorSchema>;

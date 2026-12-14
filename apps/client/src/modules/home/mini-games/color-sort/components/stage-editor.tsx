@@ -17,6 +17,8 @@ const palette = {
   grapes: { label: "بنفش", paint: "#9025ba" },
   lime: { label: "سبز", paint: "#65b321" },
   orange: { label: "نارنجی", paint: "#f16e19" },
+  cyan: { label: "فیروزه‌ای", paint: "#00ebcf" },
+  pink: { label: "صورتی", paint: "#ff329b" },
   blue: { label: "آبی", paint: "#267fda" },
 } satisfies Record<Color, { label: string; paint: string }>;
 const numbers = new Intl.NumberFormat("fa-IR");
