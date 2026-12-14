@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
+import { ChallengeArt, Objective } from "./challenge-view";
 import { challengeFor, challengeTubes } from "./challenges";
 import { blocked, bonus, choices, pour, served, won, seconds, type Board } from "../../lab/rules";
 import { completedGlass, pourVisible, visibleColor } from "./visibility";
@@ -489,11 +490,20 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       return { x: x - bounds.x, y: y - bounds.y, width, height };
     };
     const move: Pour = {
+      hasKey:challenge?.mode==="key" && !challenge.key && from===0,
       source: from, destination: index, amount: next[index]!.length - tube.length,
       color: tubes[from]!.at(-1)!, before: tubes, after: next,
       origin: localRect(source), target: localRect(target),
     };
     if (update) setChallenge(update);
+    if (move.hasKey) {
+      const lock = board.querySelector('[data-glass="2"] .cafe-drink');
+      if (lock) {
+        const rect = localRect(lock);
+        move.lockX = rect.x + rect.width/2;
+        move.lockY = rect.y + rect.height/2;
+      }
+    }
     batch.current.active.add(move);
     batch.current.board = next;
     batch.current.count++;
@@ -727,6 +737,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             style={{ "--entry-duration": `${entryDuration}ms`, "--exit-duration": `${exitDuration}ms` } as CSSProperties}>
             <div className="cafe-counter-scene" data-table={progress.equippedTable} aria-hidden="true"
               style={{ "--table-art": "url(" + shopArt(progress.equippedTable) + ")" } as CSSProperties} />
+            {challenge && <Objective board={challenge} n={n} fa={fa} left={remaining}/>}
             <div key={attempt} className="cafe-board" role="group" aria-label={copy.board}
               style={{ "--columns": columns } as CSSProperties}>
               {[0, 1].map(row => {
@@ -757,7 +768,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           onClick={e => { if (!e.detail) choose(index, e.shiftKey); }}>
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
-                            <Glass layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
+                            <Glass order={challenge?.mode==="order" && challenge.tip===null && tube.includes("apple")} layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
+                            {challenge && !move && <ChallengeArt board={challenge} i={index} fa={fa}/>}
+                            {challenge?.tip && tube[0]==="apple" && filled && !progress.stars[level] && !move &&
+                              <span className="stage-tip" dir="ltr">+{n(15)}{[0,1,2].map(k=><img alt="" key={k} src={art+"/header/coin.webp"}/>)}</span>}
                             {filled && completedGlass(tube) && !move && <Garnish color={tube[0]!} set={activeGlassSet}
                               decorSrc={progress.equippedDecor === "fruit" ? undefined : shopArt(progress.equippedDecor)} />}
                           </span>

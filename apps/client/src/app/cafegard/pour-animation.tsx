@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
+import { lightOrder } from "./order-light";
 import { visibleColor } from "./visibility";
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import {
@@ -10,8 +11,8 @@ import {
 import { getTestGlass, paintTestGlass, glassGeometry, type GlassSet } from "./glass-test";
 
 export function Glass({
-  layers, added = 0, removed = 0, moving = false, extra = false, tray = false, reducedMotion = false, glassSet,
-}: { layers: Color[]; added?: number; removed?: number; moving?: boolean; extra?: boolean; tray?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
+  order = false, layers, added = 0, removed = 0, moving = false, extra = false, tray = false, reducedMotion = false, glassSet,
+}: { order?:boolean; layers: Color[]; added?: number; removed?: number; moving?: boolean; extra?: boolean; tray?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
   const drawing = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export function Glass({
       const eased = 1 - (1 - progress) ** 2;
       const boundary = layers.length - (added || removed);
       const fill = layers.map((_, index) => ({
-        color: visibleColor(layers, index), amount: index < boundary ? 1 : added ? eased : 1 - eased,
+        paintBand:order && layers[index]==="apple" ? lightOrder : undefined, color: visibleColor(layers, index), amount: index < boundary ? 1 : added ? eased : 1 - eased,
       }));
       const transform = moving ? getComputedStyle(canvas!.parentElement!).transform : "none";
       const matrix = transform === "none" ? null : new DOMMatrixReadOnly(transform);
@@ -53,9 +54,12 @@ export function Glass({
       }
     }
 
+    let last = 0;
     function tick(now: number) {
+      if (order && duration && !moving && now-last < 40) { frame=requestAnimationFrame(tick); return; }
+      last=now;
       paint(now);
-      if (moving || (changing && now - start < duration)) frame = requestAnimationFrame(tick);
+      if ((order && duration) || moving || (changing && now - start < duration)) frame = requestAnimationFrame(tick);
     }
 
     const repaint = () => paint(performance.now());
@@ -68,12 +72,13 @@ export function Glass({
       resize.disconnect();
       art.removeEventListener("load", repaint);
     };
-  }, [layers, added, removed, moving, extra, tray, reducedMotion, glassSet]);
+  }, [order, layers, added, removed, moving, extra, tray, reducedMotion, glassSet]);
 
   return <canvas ref={drawing} className="cafe-glass" aria-hidden="true" />;
 }
 
 export type Pour = {
+  hasKey?: boolean; lockX?: number; lockY?: number;
   source: number;
   destination: number;
   amount: number;
@@ -95,6 +100,7 @@ type Props = {
 export function PourAnimation({ move, reducedMotion, onTransfer, onFinish, glassSet = "classic" }: Props) {
   const source = useRef<HTMLCanvasElement>(null);
   const target = useRef<HTMLCanvasElement>(null);
+  const keyIcon = useRef<HTMLSpanElement>(null);
   const stream = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -160,6 +166,27 @@ export function PourAnimation({ move, reducedMotion, onTransfer, onFinish, glass
       jet.style.height = `${distance * (head ** 2 - tail ** 2)}px`;
       jet.style.width = `${g.w * .085 * Math.min(1, head * 3, (1 - tail) * 3)}px`;
       jet.style.opacity = head > tail ? "1" : "0";
+      const key = keyIcon.current;
+      if (key) {
+        const slide = color==="blue" ? smooth(clamp((t/drain-.06)/.5)) : 0;
+        const x = sign*g.radius*(.32*reach+.68*slide);
+        const slope = Math.tan(tilt);
+        const y = g.top+g.surface(Math.min(2.5,remaining),slope)-x*slope;
+        const flight = smooth(clamp((back+50)/320));
+        if (slide < 1) {
+          key.style.left = a.x+a.width/2+x+"px";
+          key.style.top = a.y+Math.max(pivotY,y*(1-slide)+pivotY*slide)+"px";
+          key.style.transformOrigin = "calc(50% + "+(pivotX-a.width/2-x)+"px) calc(50% + "+(pivotY-parseFloat(key.style.top)+a.y)+"px)";
+          key.style.transform = "translate("+dx+"px,"+dy+"px) rotate("+tilt+"rad)";
+        } else {
+          key.style.transform = "rotate("+(flight*270)+"deg)";
+          key.style.transformOrigin = "center";
+          const fall = clamp((t-drain*.56)/travel);
+          const ty = exitY+distance*fall**2;
+          key.style.left = center+((move.lockX ?? center)-center)*flight+"px";
+          key.style.top = ty+((move.lockY ?? ty)-ty)*flight-52*Math.sin(Math.PI*flight)+"px";
+        }
+      }
       if (back >= lift) onFinish(move);
       else frame = requestAnimationFrame(tick);
     }
@@ -172,6 +199,7 @@ export function PourAnimation({ move, reducedMotion, onTransfer, onFinish, glass
     <div className="cafe-pour" aria-hidden="true">
       <canvas className="cafe-flying-glass" ref={target} style={position(move.target)} />
       <canvas className="cafe-flying-glass" ref={source} style={position(move.origin)} />
+      {move.hasKey && <span ref={keyIcon} style={{position:"absolute",width:move.origin.width*.42,aspectRatio:"303/350",translate:"-50% -50%",zIndex:5}}><span className="stage-key" style={{width:"100%",top:"50%"}}/></span>}
       <div className="cafe-stream" ref={stream} style={{ "--liquid": glassLiquidColor(move.color) } as CSSProperties} />
     </div>
   );
