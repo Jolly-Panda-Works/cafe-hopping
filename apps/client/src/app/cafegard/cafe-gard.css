@@ -560,7 +560,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   text-shadow: none;
   background: url("/assets/cafegard/scenes/settings-title.webp") center / contain no-repeat;
 }
-.cafe-settings-options { position: absolute; inset: 30% 9% auto; display: grid; gap: 2.5cqw; }
+.cafe-settings-options { position: absolute; inset: 36% 9% auto; display: grid; gap: 4cqw; }
 .cafe-settings-option {
   width: 100%; height: 15cqw; display: grid; align-items: center;
   grid-template-columns: 11cqw minmax(0, 1fr) 18cqw;
@@ -570,7 +570,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 .cafe-settings-option img { width: 100%; height: 10cqw; object-fit: contain; }
 .cafe-settings-option > span:first-of-type { direction: rtl; text-align: left; }
-.cafe-settings-option:disabled { opacity: .7; }
 .cafe-settings-toggle {
   position: relative; display: block; width: 100%; aspect-ratio: 2;
   filter: drop-shadow(0 .55cqw .6cqw #0009);

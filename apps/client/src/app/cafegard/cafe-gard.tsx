@@ -155,7 +155,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const destination = cityIndex(currentLevel);
   const travelPending = destination > progress.arrivedCity;
   const homeScreen = travelPending || (progress.stars[totalStages] && !progress.finalSeen) ? "complete" : "lobby";
-  const reducedMotion = isSystemReduced || progress.reducedMotion;
+  const reducedMotion = isSystemReduced;
   const showStudioIntro = screen === "intro";
 
   useEffect(() => {
@@ -194,7 +194,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         "ticket-play", "nav-home", "nav-shop",
         "barista-win", "barista-loss", "result-retry", "result-plus", "bundle"].map(sceneArt),
       ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
-      ...["frame", "close", "restart", "vibration", "sound", "motion"].map(settingsArt),
+      ...["frame", "close", "restart", "vibration", "sound"].map(settingsArt),
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
       ...skins.map(name => `${art}/ui/${name}.webp`),
       ...cities.map((_, index) => ticketArt(index)),
@@ -823,17 +823,15 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             <div className="cafe-settings-options">
               {[
                 { icon: "sound", label: ui.sound, checked: !progress.muted, toggle: toggleSound },
-                { icon: "motion", label: ui.reduced, checked: reducedMotion, disabled: isSystemReduced,
-                  toggle: () => setProgress(state => ({ ...state, reducedMotion: !state.reducedMotion })) },
                 { icon: "vibration", label: language === "fa" ? "ویبره" : "Vibration", checked: progress.vibration,
                   toggle: () => {
                     if (!progress.vibration) navigator.vibrate?.(25);
                     else navigator.vibrate?.(0);
                     setProgress(state => ({ ...state, vibration: !state.vibration }));
                   } },
-              ].map(({ icon, label, checked, disabled, toggle }) => (
+              ].map(({ icon, label, checked, toggle }) => (
                 <button key={icon} type="button" className="cafe-settings-option" role="switch"
-                  aria-checked={checked} disabled={disabled} onClick={toggle}>
+                  aria-checked={checked} onClick={toggle}>
                   <img src={settingsArt(icon)} alt="" />
                   <span>{label}</span><span className="cafe-settings-toggle" aria-hidden="true" />
                 </button>

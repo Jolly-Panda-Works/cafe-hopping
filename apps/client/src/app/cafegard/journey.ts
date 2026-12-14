@@ -38,7 +38,6 @@ export type Progress = {
   adsClaimed: number;
   stars: Record<number, number>;
   muted: boolean;
-  reducedMotion: boolean;
   vibration: boolean;
   arrivedCity: number;
   finalSeen?: boolean;
@@ -51,13 +50,13 @@ export type Progress = {
 };
 
 export const emptyProgress: Progress = {
-  coins: 0, adDay: "", adsClaimed: 0, stars: {}, muted: false, reducedMotion: false,
+  coins: 0, adDay: "", adsClaimed: 0, stars: {}, muted: false,
   vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic",
   ownedDecor: ["fruit"], equippedDecor: "fruit", ownedTables: ["jade"], equippedTable: "jade",
 };
 
 export function readProgress(key: string): Progress {
-  const defaultProgress = { ...emptyProgress, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches };
+  const defaultProgress = { ...emptyProgress };
   try {
     const saved: Partial<Progress> | null = JSON.parse(localStorage.getItem(key) ?? "null");
     if (!saved) return defaultProgress;
@@ -92,7 +91,6 @@ export function readProgress(key: string): Progress {
       ownedGlassSets,
       equippedGlassSet,
       muted: typeof saved.muted === "boolean" ? saved.muted : defaultProgress.muted,
-      reducedMotion: typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : defaultProgress.reducedMotion,
       vibration: saved.vibration === true,
     };
   } catch {
