@@ -1052,8 +1052,8 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                   </div>
                 ) : !addedGlass && (!timed || remaining > 0) && (
                   <button type="button" className="result-extra" onClick={openHelp} aria-haspopup="dialog">
-                    <img src={sceneArt("result-plus")} alt="" />
-                    {ui.extra}
+                    <img src={art+"/shop/empty-classic.webp"} alt="" />
+                    {fa?"ادامه با لیوان اضافه":"Continue with extra glass"}
                   </button>
                 )}
               </div>
@@ -1076,8 +1076,11 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               ) : <div className="result-actions">
                 <button type="button" aria-label={ui.home} disabled={busy} onClick={leaveGame}><img src={sceneArt("nav-home")} alt="" /></button>
                 {screen === "loss"
-                  ? <button type="button" onClick={() => start()}>
-                      <img src={sceneArt("result-retry")} alt="" />{ui.retry}
+                  ? <button type="button" className="result-retry" disabled={busy} onClick={() => start()}>
+                      <bdi>{ui.retry}</bdi>
+                      <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 13a11 11 0 1 1 1 9M5 5v8h8"/>
+                      </svg>
                     </button>
                   : <button type="button" className="result-next" disabled={busy} onClick={() => daily || replaying ? leaveGame() : level < totalStages && !travelPending ? start(level + 1,false) : leaveGame()}>
                       <bdi>{daily || replaying ? ui.home : travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
