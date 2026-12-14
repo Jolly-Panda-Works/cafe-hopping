@@ -28,8 +28,8 @@ export function equipRoom(p:Progress,id:string,index:number,alternate:boolean):P
 
 // Anchor, touch area and camera magnification in the lobby's 450-unit coordinate system.
 const areas = [
-  [197,94,116,94,2.4], [410,402,80,164,2.15], [253,356,220,105,1.58],
-  [205,218,87,142,2], [107,249,51,75,3.3], [49,52,98,93,2.5],
+  [197,94,116,94,2.4], [380,412,132,147,2.05], [253,356,220,105,1.58],
+  [205,218,87,142,2], [95,245,80,85,2.65], [49,52,98,93,2.5],
 ] as const;
 
 export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
@@ -53,8 +53,11 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
   const centerY=y;
   const close=()=>{setFocus(null);drag.current=null;setShift(0)};
   return <section className="upgrade-screen" onKeyDown={e=>{if(e.key==="Escape")close()}}>
-    <div className="room-camera" style={{transform:focus===null?"translateY(clamp(0px, 100% - 187.5cqw, 34cqw))":
-      "translate("+dx+"%,calc(28cqh - "+centerY*zoom/4.5+"cqw)) scale("+zoom+")"}}>
+    <div className="room-camera" style={{
+      width:(focus===null?100:zoom*100)+"%",
+      left:(focus===null?0:dx)+"%",
+      top:focus===null?"clamp(0px, 100% - 187.5cqw, 34cqw)":"calc(28cqh - "+centerY*zoom/4.5+"cqw)"
+    }}>
       {preview(focus===null?mask:alt?mask|bit:mask&~bit)}
       {focus===null && areas.map(([cx,cy,w,h],i)=>
         <button key={i} className="room-target" aria-label={improvements[i]![fa?0:1]}
@@ -98,23 +101,36 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
   </section>;
 }
 
-// Registered to the tall painting. Even-odd cutouts keep the lamp and flowers independent.
-const lamp="M137 291Q137 235 181 217L181 205L197 187L213 205V217Q256 235 256 291Q204 308 137 291Z";
-const bouquet="M360 543Q376 530 374 510L385 494L398 484L415 477L431 472L450 475V598L393 596L404 557L370 566L382 542Z";
-const regions=[
-  lamp,
-  bouquet+" M393 595Q385 640 422 643Q450 643 450 620V595Z",
-  "M123 525Q128 458 171 459L450 452V597Q286 565 131 570L138 539Z",
-  "M210 80L342 28L257 275Q243 348 220 399L231 456L157 459L180 392L167 289L207 208Z",
-  "M42 357H121V444H42Z",
-  "M0 178L30 174Q86 203 107 255L74 259L64 284L0 276Z"
-];
+// The two room paintings share a 450 x 1000 coordinate system.
+// Keep the foreground props independent of every upholstery combination.
+const surfaces = [
+  [5,"M0 174L29 168Q76 187 107 252L69 262L68 288L0 279Z"],
+  [3,"M149 456L155 303L194 78L348 18Q277 157 265 258L228 379L232 455Z"],
+  [2,"M124 526Q125 460 169 458L450 449V624Q328 571 132 570L138 539Z"]
+] as const;
+
 export function InteriorDetails({mask,id}:{mask:number;id:string}) {
-  return <>
-    {[5,3,2,1,0,4].map(i=>!(mask&(1<<i))?null:<g key={i}>
-      <clipPath id={id+i}><path clipRule="evenodd" d={regions[i]} transform="translate(0 -156)"/></clipPath>
-      <clipPath id={id+"cut"+i}><path clipRule="evenodd" d={"M0 0H450V660H0Z "+(i===2?bouquet:i===3?lamp:"")} transform="translate(0 -156)"/></clipPath>
-      <g clipPath={"url(#"+id+"cut"+i+")"}><image href={art+"interior.webp"} width="450" height="659" y="-156" preserveAspectRatio="none" clipPath={"url(#"+id+i+")"}/></g>
+  const prop=(i:number)=>art+((mask&(1<<i))?"upgrade-":"original-")+i+".webp";
+  return <g transform="translate(0 -156)">
+    {surfaces.map(([i,path])=>!(mask&(1<<i))?null:<g key={i}>
+      <clipPath id={id+i}><path d={path}/></clipPath>
+      <image href={art+"interior.webp"} width="450" height="625" preserveAspectRatio="none" clipPath={"url(#"+id+i+")"}/>
     </g>)}
-  </>;
+    <defs>
+      <radialGradient id={id+"light"}>
+        <stop stopColor="#ffba44" stopOpacity=".4"/><stop offset="1" stopColor="#ffa22c" stopOpacity="0"/>
+      </radialGradient>
+      <radialGradient id={id+"shade"}>
+        <stop stopOpacity=".8"/><stop offset="1" stopOpacity="0"/>
+      </radialGradient>
+    </defs>
+    <path d="M197 85V166" stroke="#43210e" strokeWidth="4"/>
+    <path d="M197 85V166" stroke="#dd9c47" strokeWidth="2" strokeDasharray="2 4"/>
+    <ellipse cx="197" cy="279" rx="98" ry="76" fill={"url(#"+id+"light)"}/>
+    <image href={prop(0)} x="118" y={mask&1?153:143} width="158" height="158"/>
+    <ellipse cx="94" cy="445" rx="49" ry="5" fill={"url(#"+id+"shade)"}/>
+    <image href={prop(4)} x="49" y={mask&16?360:361} width="91" height="91"/>
+    <ellipse cx="384" cy="627" rx="49" ry="11" fill={"url(#"+id+"shade)"}/>
+    <image href={prop(1)} x="313" y={mask&2?492:490} width="142" height="142"/>
+  </g>;
 }

@@ -225,7 +225,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0 }: { upgrades?:
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
-        {!!upgrades && <InteriorDetails mask={upgrades} id={id+"room"} />}
+        <InteriorDetails mask={upgrades} id={id+"room"} />
         <g id={id+"staff"}><Barista reduced={reduced} /></g>
         <defs>
           <linearGradient id={id + "mist"} x1="0" x2="0" y1="1" y2="0">
