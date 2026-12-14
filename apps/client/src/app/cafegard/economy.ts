@@ -21,13 +21,13 @@ export function stageReward(level: number) {
   return score < 14 ? 50 : score < 23 ? 75 : 100;
 }
 
-export function winStage(state: Progress, level: number, stars: number): Progress {
+export function winStage(state: Progress, level: number, stars: number, bonus = 0): Progress {
   const previous = state.stars[level] ?? 0;
   const earned = { ...state.stars, [level]: Math.max(previous, stars) };
   return { ...state,
     ownedDecor: collection(decor, state.ownedDecor, earned),
     ownedTables: collection(tables, state.ownedTables, earned),
-    coins: state.coins + (previous ? 0 : stageReward(level)),
+    coins: state.coins + (previous ? 0 : stageReward(level) + bonus),
     stars: earned };
 }
 
