@@ -481,9 +481,9 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       setReward(after.coins-progress.coins);
       setWinDetails(daily ? (fa?"چالش روزانه":"Daily challenge") : [
         challenge.mode==="gold" && count>par ? (fa?"خارج از سقف حرکت":"Over par"):"",
-        tip && !progress.claimedTips.includes(level) ? (fa?"انعام +۱۵":"Tip +15"):"",
-        stars===3 && (progress.stars[level]??0)<3 ? (fa?"سه ستاره +":"Stars +")+n(starBonus(level)):"",
-        !progress.stars[level] && !after.streak ? (fa?"پنج برد +۵۰":"Streak +50"):""
+        tip && !progress.claimedTips.includes(level) ? (fa?"انعام \u2066+۱۵\u2069":"Tip +15"):"",
+        stars===3 && (progress.stars[level]??0)<3 ? (fa?"سه ستاره ":"Stars ")+"\u2066+"+n(starBonus(level))+"\u2069":"",
+        !progress.stars[level] && !after.streak ? (fa?"پنج برد \u2066+۵۰\u2069":"Streak +50"):""
       ].filter(Boolean).join(" · "));
       setProgress(after);
       setMessage(copy.victory);
@@ -1017,18 +1017,13 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             }} />
         )}
         {(screen === "win" || screen === "loss") && (
-          <section className="cafe-result" aria-label={ui.level(n(level))}>
+          <section className="cafe-result" data-result={screen} aria-label={ui.level(n(level))}>
             <div className="result-portrait">
               <img src={sceneArt("barista-" + screen)} alt="" />
               <span>{ui.level(n(level))}</span>
             </div>
-            {screen==="win" && <div className="stage-breakdown">
-              <span>{"★".repeat(starsWon)} {winDetails}</span>
-              {reward>0 && !doubled && window.cafeHoppingServices?.rewardedCoins && <button disabled={busy} onClick={()=>void service(async()=>{
-                if(await window.cafeHoppingServices?.rewardedCoins?.()!=="earned"){setNotice(ui.adFailed);return;}
-                setProgress(p=>({...p,coins:p.coins+reward}));setReward(reward*2);setDoubled(true);
-              },ui.adFailed)}>▶ {fa?"دو برابر":"Double"}</button>}
-              {notice && <small>{notice}</small>}
+            {screen==="win" && <div className="win-stars" role="img" aria-label={n(starsWon)+(fa?" از ۳ ستاره":" of 3 stars")}>
+              {[1,2,3].map(i=><img key={i} alt="" data-earned={starsWon>=i} src={art+"/club/star.webp"}/>)}
             </div>}
             <div className="result-body">
               <h2>{screen === "win" ? (fa ? "برنده شدی!" : "You won!") : timed && !remaining ? (fa ? "وقت تموم شد!" : "Time’s up!") : (fa ? "حرکتی نمونده!" : "No moves left!")}</h2>
@@ -1047,6 +1042,14 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                   </button>
                 )}
               </div>
+              {screen==="win" && <>
+                {winDetails && <div className="win-details">{winDetails}</div>}
+                {reward>0 && !doubled && window.cafeHoppingServices?.rewardedCoins && <button className="win-double" disabled={busy} onClick={()=>void service(async()=>{
+                  if(await window.cafeHoppingServices?.rewardedCoins?.()!=="earned"){setNotice(ui.adFailed);return;}
+                  setProgress(p=>({...p,coins:p.coins+reward}));setReward(reward*2);setDoubled(true);
+                },ui.adFailed)}><img alt="" src={art+"/shop/controls/play.webp"}/>{fa?"دو برابر کن":"Double reward"}</button>}
+                {notice && <small role="status">{notice}</small>}
+              </>}
               <div className="result-actions">
                 <button type="button" aria-label={ui.home} disabled={busy} onClick={leaveGame}><img src={sceneArt("nav-home")} alt="" /></button>
                 {screen === "loss"

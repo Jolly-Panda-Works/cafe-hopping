@@ -415,6 +415,33 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   color: #fff0c7; text-align: center;
   text-shadow: 0 .45cqw 1cqw #0009;
 }
+.cafe-result[data-result="win"] {grid-template-rows:54% 1fr}
+.win-stars {
+  position:absolute;top:54%;left:50%;translate:-50% -55%;
+  display:flex;align-items:center;gap:1.6cqw;direction:ltr;pointer-events:none;
+}
+.win-stars img {width:min(13cqw,6.6cqh);filter:drop-shadow(0 .6cqw .6cqw #001c1a)}
+.win-stars img:nth-child(2) {width:min(16cqw,8cqh);translate:0 -12%;animation-delay:.15s}
+.win-stars img:last-child {animation-delay:.3s}
+.win-stars img[data-earned=false] {filter:grayscale(1) brightness(.55)}
+@media (prefers-reduced-motion:no-preference) {
+  .win-stars img[data-earned=true] {animation:win-star-in .38s cubic-bezier(.2,.8,.4,1.4) backwards}
+  @keyframes win-star-in {from {scale:.4;opacity:0;rotate:-18deg}}
+}
+.cafe-result[data-result="win"] .result-body {
+  display:flex;flex-direction:column;justify-content:space-evenly;
+  padding:4cqh 3% calc(1.5cqh + var(--cafe-bottom-safe));line-height:1.1;
+}
+.win-details,.result-body small[role=status] {font-size:min(4.6cqw,2.4cqh);color:#ffe8b6;text-wrap:balance}
+.result-body button.win-double {
+  display:flex;align-items:center;justify-content:center;gap:2cqw;direction:ltr;
+  width:53cqw;height:6.5cqh;background:url("/assets/cafegard/shop/controls/video.webp") center/100% 100% no-repeat;
+  font-size:min(5.3cqw,2.7cqh);
+}
+.win-double img {width:min(9cqw,5cqh)}
+.result-body:has(.win-double) h2 {font-size:min(9cqw,4.6cqh)}
+.result-body:has(.win-double) .result-reward img {width:min(11cqw,5.5cqh)}
+.result-body:has(.win-double) .result-reward {font-size:min(8cqw,4cqh)}
 .result-portrait { position: relative; }
 .result-portrait img {
   width: 100%; height: 100%; object-fit: cover; object-position: center bottom;
