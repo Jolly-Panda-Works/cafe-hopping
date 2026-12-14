@@ -1,7 +1,7 @@
 // Run from apps/client with node --experimental-strip-types --test src/lab/rules.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial, examples, modes, pour, lock, capacity, bonus, won, solution } from "./rules.ts";
+import { initial, examples, modes, pour, lock, capacity, bonus, won, served, solution } from "./rules.ts";
 
 function move(board, from, to) {
   const next = pour(board, from, to);
@@ -76,4 +76,12 @@ test("guided examples unlock, tip and demonstrate the jug without trapping the p
     if (mode === "pitcher") assert.deepEqual(end.cups.slice(4),["Y","G"]);
     assert.ok(solution(end));
   }
+});
+
+test("blue stays movable until served in the target glass", () => {
+  const board = { ...initial("ring"), cups:["RRRR","GGGG","","YYYY","","BBBB"] };
+  assert.equal(won(board),false);
+  assert.equal(served(board,5),false);
+  assert.equal(won(move(board,5,4)),true);
+  assert.equal(won(move(move(move(initial("ring"),1,4),2,5),2,4)),false);
 });

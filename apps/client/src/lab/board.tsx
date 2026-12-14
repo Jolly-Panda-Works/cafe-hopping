@@ -43,6 +43,7 @@ function mark(b: Board, i: number) {
   const seal = lock(b,i);
   if (seal) return seal;
   if (served(b,i)) return "✓ آماده";
+  if (b.mode === "ring" && b.cups[i] === "BBBB") return "بریز در ۵";
   if (b.mode === "key" && !i && !b.key) return "کلید آبی";
   if (b.mode === "chain" && i === [0,3][b.chain]) return "از اینجا";
   if (b.mode === "lid" && i===1 && lock(b,2)) return "هدف "+fa(b.cups[1]!.length ? b.cups[1]!.split("").filter(c=>c===b.cups[1]![0]).length : 0)+"/۴";
