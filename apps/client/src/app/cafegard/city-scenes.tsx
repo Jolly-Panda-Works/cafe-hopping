@@ -7,10 +7,10 @@ import "./city-scenes.css";
 const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
 const paintings = cities.map(([, , id], index) => {
   const view = index < 4 ? art("view-" + id) : "/assets/cafegard/cities/window-" + id + ".webp";
-  return { view, mirror:view, medal:index < 4 ? art("medal-" + id) : null };
+  return { view, mirror:view, medal:art("medal-" + id) };
 });
 export const cityAssets = [...new Set([art("lobby"), art("tea"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
-  ...paintings.slice(0,4).flatMap(p => Object.values(p).filter(path => path !== null))])];
+  ...paintings.slice(0,4).flatMap(p => Object.values(p))])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
 const rainBands = [65, 36, 16].map((count, band) =>
@@ -267,7 +267,6 @@ export function CityScene({ city, arrival }: { city: number; arrival: boolean })
         Q279 512 258 509L258 477L271 466L271 461L390 457Q431 455 424 419
         Q419 365 387 362L282 357L296 308Q585 278 887 281V941L140 946Q87 909 0 884Z"/></clipPath>
       <clipPath id={id+"mirror"}><path d="M120 435Q122 380 155 378Q280 362 386 376Q406 377 412 429Q414 444 388 445L143 452Q120 451 120 435Z"/></clipPath>
-      <clipPath id={id+"inlay"}><circle cx="310" cy="762" r="87"/></clipPath>
       <clipPath id={id+"disk"}><path d="M172 645H450V909H351Q310 886 271 906H172Z"/></clipPath>
     </defs>
     <image href={art(arrival ? "car" : "celebration")} width="887" height="1774"/>
@@ -279,12 +278,9 @@ export function CityScene({ city, arrival }: { city: number; arrival: boolean })
         <image href={mirror} x="-415" y="252" width="300" height="300" transform="scale(-1 1)" opacity=".74"/>
       </g>
     </> : <>
-      <g clipPath={`url(#${id}window)`}><image href={view} x={medal ? -255 : 25} y={city === 0 ? 52 : -15} width={medal ? 950 : 680} height={medal ? 950 : 560} preserveAspectRatio="xMidYMid slice"/>
+      <g clipPath={`url(#${id}window)`}><image href={view} x={city < 4 ? -255 : 25} y={city === 0 ? 52 : -15} width={city < 4 ? 950 : 680} height={city < 4 ? 950 : 560} preserveAspectRatio="xMidYMid slice"/>
       </g>
-      {medal ? <image href={medal} preserveAspectRatio="xMidYMid slice" x="175" y="642" width="267" height="267" clipPath={`url(#${id}disk)`}/> : <>
-        <image href={view} x="223" y="675" width="174" height="174" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}inlay)`} style={{filter:"sepia(1) saturate(3)"}}/>
-        <circle cx="310" cy="762" r="87" fill="none" stroke="#ffca55" strokeWidth="5"/>
-      </>}
+      <image href={medal} preserveAspectRatio="xMidYMid slice" x="175" y="642" width="267" height="267" clipPath={`url(#${id}disk)`}/>
     </>}
   </svg>;
 }
