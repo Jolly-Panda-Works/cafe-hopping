@@ -956,11 +956,25 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               })}
             </div>
             <div className="stage-tools">
-              <button disabled={lockedControls || !history.current.length} onClick={()=>aid("undo")}>{fa?"برگشت":"Undo"} · {n(20)}</button>
-              <button disabled={lockedControls || !!hint} onClick={()=>aid("hint")}>{fa?"راهنما":"Hint"} · {progress.hints?(fa?"رایگان":"Free"):n(40)}</button>
+              <button disabled={lockedControls || !history.current.length} onClick={()=>aid("undo")}>
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 4 2 15l12 10v-6c8-1 12 2 15 9 1-13-5-18-15-17Z"/></svg>
+                {fa?"برگشت":"Undo"}<span>{n(20)}<img alt="" src={art+"/header/coin.webp"}/></span>
+              </button>
+              <button disabled={lockedControls || !!hint} onClick={()=>aid("hint")}>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M12 22c0-5-5-5-5-11a9 9 0 1 1 18 0c0 6-5 6-5 11Z M12 25h8v2h-8z M14 29h4l-2 2Z"/>
+                  <path fill="none" stroke="#fff" strokeWidth="2" d="M11 11q0-5 5-5"/>
+                </svg>
+                {fa?"راهنما":"Hint"}<span>{progress.hints?(fa?"رایگان":"Free"):<>{n(40)}<img alt="" src={art+"/header/coin.webp"}/></>}</span>
+              </button>
               {challenge?.mode==="hidden" && <button disabled={lockedControls || selected[0]===undefined || !/[a-z]/.test(challenge.cups[selected[0]]!)}
-                onClick={()=>aid("show")}>{fa?"آشکار کن":"Reveal"} · {n(60)}</button>}
-              {window.cafeHoppingServices?.rewardedCoins && <button disabled={lockedControls} onClick={()=>aid("hint",true)}>▶ {fa?"راهنما":"Hint"}</button>}
+                onClick={()=>aid("show")}>
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path fillRule="evenodd" d="M1 16Q16-5 31 16Q16 37 1 16M10 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0"/><circle cx="16" cy="16" r="3"/></svg>
+                {fa?"آشکار کن":"Reveal"}<span>{n(60)}<img alt="" src={art+"/header/coin.webp"}/></span>
+              </button>}
+              {window.cafeHoppingServices?.rewardedCoins && <button disabled={lockedControls} onClick={()=>aid("hint",true)}>
+                <img alt="" src={art+"/shop/controls/play.webp"}/>{fa?"راهنما":"Hint"}<span>{fa?"ویدیو":"Video"}</span>
+              </button>}
             </div>
             <p className="sr-only" role="status">{message}</p>
             {glassTest && <label className="cafe-glass-test">

@@ -32,7 +32,25 @@
 .stage-host{width:7cqw;height:7cqw;object-fit:cover;object-position:center 25%;vertical-align:middle;border-radius:50%;margin-inline-end:2cqw}
 
 .stage-tools,.stage-breakdown{position:absolute;inset:auto 2% calc(3cqh + var(--cafe-bottom-safe));display:flex;justify-content:center;align-items:center;gap:1.6cqw;z-index:3}
-.stage-tools button,.club-list button,.club-list select,.stage-breakdown button{
+.stage-tools {bottom:calc(2cqh + var(--cafe-bottom-safe));gap:2.5cqw}
+.stage-tools button {
+ display:grid;grid-template-columns:9cqw 1fr;grid-template-rows:1fr 1fr;align-items:center;
+ width:35cqw;height:clamp(44px,14cqw,9cqh);padding:min(1.55cqw,.8cqh) 2.4cqw;border:0;border-radius:9cqw;
+ background:linear-gradient(#12584a,#002723) padding-box,linear-gradient(#fff1a4,#ce780e,#ffce57) border-box;
+ border:.48cqw solid transparent;box-shadow:inset 0 0 0 .45cqw #001f1b,inset 0 1cqw 1cqw #ffebac38;
+ font:inherit;font-size:min(4.4cqw,2.7cqh);line-height:1;color:#fff0c1;text-shadow:0 2px 3px #001c19;
+ cursor:pointer;white-space:nowrap;filter:drop-shadow(0 .7cqw .6cqw #0008)
+}
+.stage-tools:has(:nth-child(3)) button {width:30cqw;grid-template-columns:8cqw 1fr;padding-inline:1.7cqw}
+.stage-tools button:active:enabled {scale:.95}
+.stage-tools button>svg,.stage-tools button>img {grid-row:1/3;width:8cqw;fill:#ffd365;filter:drop-shadow(0 1px 1px #461700)}
+.stage-tools span {display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:3.8cqw;color:#ffdd82}
+.stage-tools span img {width:4.6cqw}
+.stage-tools:has(:nth-child(4)) button {grid-template-columns:1fr;padding-inline:0;font-size:3.6cqw}
+.stage-tools:has(:nth-child(4)) svg {display:none}
+.stage-tools:has(:nth-child(4)) button:last-child {grid-template-columns:6cqw 1fr;padding-inline:1.5cqw}
+.stage-tools:has(:nth-child(4)) button>img {width:6cqw}
+.club-list button,.club-list select,.stage-breakdown button{
  background:linear-gradient(#12534b,#002b28);border:1px solid #e8ba60;border-radius:6cqw;
  font:inherit;font-size:3.7cqw;color:#ffefc2;padding:1.6cqw 2.4cqw;box-shadow:0 2px 3px #001c1a8c;cursor:pointer
 }
