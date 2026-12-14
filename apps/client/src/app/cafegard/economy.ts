@@ -1,6 +1,6 @@
 import { collection, decor, tables, type Cosmetic } from "./catalog";
 import type { GlassSet } from "./glass-test";
-import type { Progress } from "./journey";
+import { stagesPerCity, type Progress } from "./journey";
 import stages from "./stages.json";
 
 export const glassPrices: Record<GlassSet,number> = {
@@ -24,7 +24,7 @@ export function winStage(state:Progress, level:number, stars:number, tip=0):Prog
   const earned = { ...state.stars, [level]: Math.max(previous,stars) };
   const streak = previous ? state.streak : (state.streak+1)%5;
   const gold = stages[level-1]!.mode==="gold";
-  const first = previous ? 0 : (gold?40:stageReward(level))+(streak===0?50:0)+(level%100===0?500:0);
+  const first = previous ? 0 : (gold?40:stageReward(level))+(streak===0?50:0)+(level%stagesPerCity===0?500:0);
   const extra = stars===3 && previous<3 ? (gold?30:10) : 0;
   const tipped = tip>0 && !state.claimedTips.includes(level);
   return {...state,streak,stars:earned,trial:Math.max(0,state.trial-1),

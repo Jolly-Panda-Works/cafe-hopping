@@ -5,11 +5,12 @@ import { cities } from "./journey";
 import "./city-scenes.css";
 
 const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
-const paintings = cities.map(([, , id]) => ({
-  view: art("view-" + id), medal: art("medal-" + id), mirror: art("view-" + id)
-}));
+const paintings = cities.map(([, , id], index) => {
+  const view = index < 4 ? art("view-" + id) : "/assets/cafegard/club/" + id + ".webp";
+  return { view, mirror:view, medal:index < 4 ? art("medal-" + id) : view };
+});
 export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
-  ...paintings.flatMap(p => Object.values(p))])];
+  ...paintings.slice(0,4).flatMap(p => Object.values(p))])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
 const rainBands = [65, 36, 16].map((count, band) =>
@@ -274,7 +275,7 @@ export function CityScene({ city, arrival }: { city: number; arrival: boolean })
     <image href={art(arrival ? "car" : "celebration")} width="887" height="1774"/>
     {arrival ? <>
       <g clipPath={`url(#${id}glass)`}>
-        <image href={view} y="160" width="887" height="887"/>
+        <image href={view} preserveAspectRatio="xMidYMid slice" y="160" width="887" height="887"/>
       </g>
       <g clipPath={`url(#${id}mirror)`}>
         <image href={mirror} x="-415" y="252" width="300" height="300" transform="scale(-1 1)" opacity=".74"/>
@@ -282,7 +283,7 @@ export function CityScene({ city, arrival }: { city: number; arrival: boolean })
     </> : <>
       <g clipPath={`url(#${id}window)`}><image href={view} x="-255" y={city === 0 ? 52 : -15} width="950" height="950"/>
       </g>
-      <image href={medal} x="175" y="642" width="267" height="267" clipPath={`url(#${id}disk)`}/>
+      <image href={medal} preserveAspectRatio="xMidYMid slice" x="175" y="642" width="267" height="267" clipPath={`url(#${id}disk)`}/>
     </>}
   </svg>;
 }

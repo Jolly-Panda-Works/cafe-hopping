@@ -3,14 +3,29 @@ import { collection, decor, tables, type Decor, type Table } from "./catalog";
 
 import { glassSets, type GlassSet } from "./glass-test";
 
-export const stagesPerCity = 100;
-const stops = [
+export const stagesPerCity = 50;
+export const cities = [
   ["تهران", "Tehran", "tehran"],
   ["مشهد", "Mashhad", "mashhad"],
   ["رشت", "Rasht", "rasht"],
   ["اصفهان", "Isfahan", "isfahan"],
+  ["شیراز", "Shiraz", "shiraz"],
+  ["یزد", "Yazd", "yazd"],
+  ["تبریز", "Tabriz", "tabriz"],
+  ["کرمان", "Kerman", "kerman"],
+  ["کاشان", "Kashan", "kashan"],
+  ["همدان", "Hamadan", "hamadan"],
+  ["قزوین", "Qazvin", "qazvin"],
+  ["اردبیل", "Ardabil", "ardabil"],
+  ["کرمانشاه", "Kermanshah", "kermanshah"],
+  ["سنندج", "Sanandaj", "sanandaj"],
+  ["اهواز", "Ahvaz", "ahvaz"],
+  ["بوشهر", "Bushehr", "bushehr"],
+  ["بندرعباس", "Bandar Abbas", "bandar-abbas"],
+  ["کیش", "Kish", "kish"],
+  ["ساری", "Sari", "sari"],
+  ["گرگان", "Gorgan", "gorgan"],
 ] as const;
-export const cities = Array.from({length:10},(_,i)=>stops[i%stops.length]!);
 export const totalStages = cities.length * stagesPerCity;
 export const cityIndex = (level: number) => Math.min(cities.length - 1, Math.floor((level - 1) / stagesPerCity));
 export const firstStage = (city: number) => city * stagesPerCity + 1;
@@ -34,6 +49,7 @@ export type Progress = {
   stars: Record<number, number>;
   muted: boolean;
   vibration: boolean;
+  citySpan: number;
   arrivedCity: number;
   finalSeen?: boolean;
   ownedDecor: Decor[];
@@ -47,7 +63,7 @@ export type Progress = {
 export const emptyProgress: Progress = {
   bundles:[],streak:0,hints:0,glasses:0,loginDay:"",loginIndex:0,dailyDay:"",trial:0,upgrades:{},claimedTips:[],
   bazaarTokens: [], coins: 150, adDay: "", adsClaimed: 0, stars: {}, muted: false,
-  vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic",
+  vibration: false, citySpan: stagesPerCity, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic",
   ownedDecor: ["fruit"], equippedDecor: "fruit", ownedTables: ["jade"], equippedTable: "jade",
 };
 
@@ -71,7 +87,7 @@ export function readProgress(key: string): Progress {
     const ownedDecor = collection(decor, saved.ownedDecor, stars);
     const ownedTables = collection(tables, saved.ownedTables, stars);
     const unlockedCity = cityIndex(unlockedStage({ ...emptyProgress, stars }));
-    const savedCity = saved.arrivedCity;
+    const savedCity = saved.citySpan === stagesPerCity ? saved.arrivedCity : unlockedCity;
     const arrivedCity = typeof savedCity === "number" && Number.isInteger(savedCity)
       ? Math.max(0, Math.min(savedCity, unlockedCity)) : unlockedCity;
     const counter = (v:unknown,max=9999)=>typeof v==="number" && Number.isSafeInteger(v) && v>=0 && v<=max ? v : 0;
@@ -87,7 +103,7 @@ export function readProgress(key: string): Progress {
       adDay: typeof saved.adDay === "string" ? saved.adDay : "",
       adsClaimed: Number.isSafeInteger(saved.adsClaimed) ? Math.max(0, saved.adsClaimed!) : 0,
       stars,
-      arrivedCity,
+      citySpan: stagesPerCity, arrivedCity,
       finalSeen: !!stars[totalStages] && saved.finalSeen === true,
       ownedDecor, ownedTables,
       equippedDecor: saved.equippedDecor && ownedDecor.includes(saved.equippedDecor) ? saved.equippedDecor : "fruit",
