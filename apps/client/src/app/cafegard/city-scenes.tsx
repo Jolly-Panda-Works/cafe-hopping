@@ -47,6 +47,7 @@ const stirStart = 352;
 const waveStart = stirStart + 64;
 const walkStart = waveStart + 128;
 const fps = 48;
+const smoothStep = (t: number) => t * t * (3 - 2 * t);
 // Sample 24 fps video clips on the same timeline as the 48 fps poses.
 const clip = (start: number, end: number) =>
   range(start * 2, end * 2).map(tick => tick / 2);
@@ -92,9 +93,16 @@ function Barista({ reduced }: { reduced: boolean }) {
     }
 
     function visit() {
-      const frames: { index: number; x: number; y: number; mirrored: boolean }[] = [];
+      const frames: { tick: number; index: number; x: number; y: number; mirrored: boolean }[] = [];
       function frame(index: number, y = 0, mirrored = false) {
-        frames.push({ index, x, y, mirrored });
+        const prev = frames.at(-1);
+        // Keep the source cadence within clips. Give discontinuities their own
+        // time interval, even when turning mirrors the very same atlas cell.
+        const turning = prev && prev.mirrored !== mirrored;
+        const cut = prev && Math.abs(prev.index - index) > 1;
+        const ticks = turning ? 6 : cut ? 10 : 1;
+        const tick = prev ? prev.tick + ticks : 0;
+        frames.push({ tick, index, x, y, mirrored });
       }
       function walk(to: number, entering: boolean) {
         const from = x;
@@ -123,7 +131,7 @@ function Barista({ reduced }: { reduced: boolean }) {
         const pause = Math.round(random(22, 46));
         for (let i = 1; i <= pause; i++) {
           const t = i / pause;
-          x = from + (target - from) * t * t * (3 - 2 * t);
+          x = from + (target - from) * smoothStep(t);
           frame(waveStart, Math.sin(t * Math.PI) * 1.2);
         }
         action.forEach((pose, i) => frame(pose, Math.sin(i / (action.length - 1) * Math.PI * 2) * .75));
@@ -136,20 +144,24 @@ function Barista({ reduced }: { reduced: boolean }) {
 
       // Sample both position and pose from the same clock, including on high-refresh screens.
       const clock = { frame: 0 };
-      const lastFrame = frames.length - 1;
+      const lastFrame = frames[frames.length - 1]!.tick;
+      let i = 0;
       playback = gsap.to(clock, {
         frame: lastFrame, duration: lastFrame / fps, ease: "none",
         onUpdate() {
-          const i = Math.floor(clock.frame);
+          while (i + 1 < frames.length && frames[i + 1]!.tick <= clock.frame) i++;
           const a = frames[i]!;
           const b = frames[i + 1] ?? a;
-          const t = clock.frame - i;
+          const span = b.tick - a.tick;
+          const progress = span ? (clock.frame - a.tick) / span : 0;
+          const t = span > 1 ? smoothStep(progress) : progress;
           // Never sample across atlas gaps or between independent clips.
           const adjacent = a.index >= stirStart && Math.abs(a.index - b.index) === .5;
           const sample = a.index + (b.index - a.index) * t;
           const first = adjacent ? Math.floor(sample) : a.index;
           const second = adjacent ? Math.ceil(sample) : b.index;
-          const blend = adjacent ? sample - first : a.index === b.index ? 0 : t;
+          const samePose = a.index === b.index && a.mirrored === b.mirrored;
+          const blend = adjacent ? sample - first : samePose ? 0 : t;
           body!.setAttribute("transform", `translate(${a.x + (b.x-a.x)*t} ${a.y + (b.y-a.y)*t})`);
           draw(sprite!, first, 1 - blend, a.mirrored);
           draw(overlay!, second, blend, b.mirrored);
@@ -157,6 +169,7 @@ function Barista({ reduced }: { reduced: boolean }) {
         onComplete: visit,
       });
     }
+    draw(sprite, waveStart, 1);
     visit();
     return () => {
       playback.kill();
