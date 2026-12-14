@@ -1,6 +1,6 @@
 import { getTestGlass, glassGeometry, paintTestGlass, type GlassSet } from "../app/cafegard/glass-test";
 import { glassLiquidColor, paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
-import { capacity, type Board } from "./rules";
+import { capacity, orderColor, type Board } from "./rules";
 
 export const paints = { R:"apple", B:"blue", Y:"pear", G:"lime" } as const;
 type Shade = keyof typeof paints;
@@ -31,10 +31,31 @@ export function vessel(canvas: HTMLCanvasElement, size:number, form:GlassSet) {
   node.style.setProperty("--key-y",surface(2.5)+"px");
   node.style.setProperty("--rim",g.top+"px");
   node.style.setProperty("--glass-width",g.w+"px");
+  const glow = node.querySelector<HTMLElement>(".order-glow");
   function paint(layers:string, volume=layers.length, tilt=0) {
     const fill = Array.from(layers,(c,i)=>({
       color:paints[c as Shade] ?? "hidden", amount:clamp(volume-i)*4/size,
     })).filter(layer=>layer.amount>0);
+    // The order layout starts with a single contiguous red band per glass.
+    // Follow the same liquid planes as the renderer, even during a pour.
+    if (glow) {
+      const first = layers.indexOf(orderColor);
+      const end = Math.min(volume,layers.lastIndexOf(orderColor)+1);
+      glow.hidden = first < 0 || end <= first;
+      if (!glow.hidden) {
+        const slope = Math.tan(tilt);
+        const top = g.surface(end,slope), bottom = g.surface(first,slope);
+        const mid = (top+bottom)/2;
+        const x = clamp((mid-g.base)/Math.max(.001,Math.abs(slope)*radius))*Math.sign(slope)*radius;
+        const y = mid - x*slope;
+        const w = Math.max(0, g.wall(y)-Math.abs(x));
+        glow.style.left = (center+x)+"px";
+        glow.style.top = (g.top+y)+"px";
+        glow.style.width = w*1.82+"px";
+        glow.style.height = (bottom-top)*Math.cos(tilt)*.88+"px";
+        glow.style.rotate = -tilt+"rad";
+      }
+    }
     if (!jug) return paintTestGlass(ctx,{width,height},fill,set,tilt,g);
     ctx.clearRect(0,0,width,height);
     ctx.save();

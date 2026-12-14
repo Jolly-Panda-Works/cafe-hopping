@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RimFruit } from "../app/cafegard/rim-fruit";
 import { getTestGlass, glassSets, type GlassSet } from "../app/cafegard/glass-test";
 import { animatePour, paints, vessel } from "./pour";
-import { blocked, bonus, capacity, goldLimit, examples, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
+import { blocked, bonus, capacity, goldLimit, orderColor, examples, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
 const names = { R:"قرمز", B:"آبی", Y:"زرد", G:"سبز" };
@@ -52,9 +52,10 @@ function Cup({ b, i, form, picked, hint, click, previous }: {
   const guide = hint?.[0] === i ? "مبدأ" : hint?.[1] === i ? "مقصد" : "";
   return <button className="cup" data-blue={b.mode==="ring" && i===4} data-index={i} data-size={size} data-seal={seal}
     data-done={served(b,i)} data-guide={!!guide} aria-pressed={picked}
-    aria-label={["لیوان "+fa(i+1),label,description,guide].filter(Boolean).join("، ")} onClick={click}>
+    aria-label={["لیوان "+fa(i+1),label,description,b.mode==="order" && b.tip===null && layers.includes(orderColor) ? "رنگ سفارش مشتری" : "",guide].filter(Boolean).join("، ")} onClick={click}>
     <span className="vessel">
       <Vessel layers={layers} size={size} set={size===2 ? "tea" : form}/>
+      {b.mode==="order" && b.tip===null && <span className="order-glow" aria-hidden="true" />}
       {seal === "پارچه" && <span className="cloth" />}
       {seal === "یخ" && <span key={b.moves} className="ice" data-cracks={b.moves} />}
       {(seal === "پارچه" || seal === "یخ") && <span key={"counter"+b.moves} className="count"

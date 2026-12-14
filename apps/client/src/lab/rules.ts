@@ -20,6 +20,7 @@ export type Mode = typeof modes[number][0];
 export type Board = {
   mode: Mode; cups: string[]; moves: number; key: boolean; chain: number; tip: boolean | null;
 };
+export const orderColor = "R";
 export const seconds = 45;
 export const goldLimit = 5;
 export const thawMoves = 3;
@@ -80,7 +81,7 @@ export function pour(b: Board, from: number, to: number): Board | string {
   const next = { ...b, cups, moves: b.moves + 1 };
   if (b.mode === "key" && from === 0 && cups[0]!.length <= 2) next.key = true;
   if (b.mode === "chain" && from === [0,3][b.chain]) next.chain++;
-  if (b.mode === "order" && b.tip === null && served(next,to)) next.tip = top === "R";
+  if (b.mode === "order" && b.tip === null && served(next,to)) next.tip = top === orderColor;
   return next;
 }
 export function bonus(b: Board) {
