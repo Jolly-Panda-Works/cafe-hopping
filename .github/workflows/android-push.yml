@@ -119,3 +119,15 @@ jobs:
               gh release edit "$tag" --draft=false --latest=false
             fi
           fi
+      - name: Test Bazaar release safeguards
+        run: node --test scripts/bazaar-release.test.mjs
+      - name: Submit verified Persian APK to Bazaar for review
+        if: vars.BAZAAR_DISABLED != 'true'
+        env:
+          BAZAAR_PISHKHAN_TOKEN: ${{ secrets.BAZAAR_PISHKHAN_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          AUTO_PUBLISH: ${{ vars.BAZAAR_AUTO_PUBLISH }}
+          CHANGELOG_FA: ${{ vars.BAZAAR_CHANGELOG_FA }}
+          CHANGELOG_EN: ${{ vars.BAZAAR_CHANGELOG_EN }}
+        run: node scripts/bazaar-release.mjs
