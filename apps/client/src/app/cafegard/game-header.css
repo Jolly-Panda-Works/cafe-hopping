@@ -68,3 +68,9 @@
   filter:drop-shadow(0 2px 2px #0009);
   color: #002829; text-shadow: none;
 }
+[data-screen="lobby"] .game-header-row {
+  background: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+[data-screen="lobby"] .game-header-row::after { content: none; }
