@@ -66,7 +66,7 @@ const music = `${audio}/cafe-acoustic.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { transition: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
 type Screen = "upgrades" | "daily" | "replay" | "gifts" | "club" | "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
-type DialogName = "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
+type DialogName = "settingsWarning" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
 const multiSelectDelay = 350;
 const entryDuration = 260;
@@ -1046,7 +1046,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                 </button>
               ))}
             </div>
-            {screen !== "play" && fa && ready && <BazaarSettings />}
+            {screen !== "play" && fa && ready && <BazaarSettings warn={message => { setNotice(message); setDialog("settingsWarning"); }} />}
             {screen === "play" && <div className="cafe-settings-actions">
               <button type="button" className="cafe-settings-home" aria-label={ui.home} onClick={leaveGame} />
               <button type="button" className="cafe-settings-resume" aria-label={ui.resume} onClick={() => setDialog(null)} autoFocus />
@@ -1079,9 +1079,9 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             <DecorButton onClick={() => setDialog(null)} autoFocus>{ui.resume}</DecorButton>
           </Modal>
         )}
-        {(dialog === "warning" || dialog === "insufficientCoins") && (
+        {(dialog === "warning" || dialog === "settingsWarning" || dialog === "insufficientCoins") && (
           <WarningPopup message={notice || ui.storeUnavailable} language={language}
-            dismiss={() => { setNotice(""); setDialog(null); }}
+            dismiss={() => { setNotice(""); setDialog(dialog === "settingsWarning" ? "settings" : null); }}
             action={dialog === "insufficientCoins" ? {
               label: fa ? "دریافت سکه" : "Get coins",
               onClick: () => { setDialog(null); openStore(true); },

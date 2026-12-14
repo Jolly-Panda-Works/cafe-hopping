@@ -11,13 +11,12 @@ const store = registerPlugin<{
   open(options: {action: "contact" | "review" | "games" | "update" | "install" | "details"}): Promise<void>;
 }>("BazaarStore");
 
-export function BazaarSettings() {
+export function BazaarSettings({ warn }: { warn: (message: string) => void }) {
   const native = Capacitor.isPluginAvailable("BazaarStore");
   const local = !Capacitor.isNativePlatform() && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const [signedIn, setSignedIn] = useState(false);
   const [version, setVersion] = useState<Update>("UNKNOWN");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
   useEffect(() => {
     if (!native) return;
     let current = true;
@@ -38,27 +37,25 @@ export function BazaarSettings() {
   async function run(action: "login" | "version" | "contact" | "review" | "games") {
     if (!native) {
       if (action === "contact") {
-        setMessage("contact@useffarahmand.com");
         window.location.href = "mailto:contact@useffarahmand.com?subject=Cafe%20Hopping";
       } else {
-        setMessage("این گزینه در نسخهٔ اندروید فعال است");
+        warn("این گزینه در نسخهٔ اندروید فعال است");
       }
       return;
     }
     setBusy(true);
-    setMessage("");
     try {
       if (action === "login") {
         const account = await store.login();
         setSignedIn(account.signedIn);
-        setMessage(account.signedIn ? "ورود با بازار انجام شد" : "ورود انجام نشد");
+        if (!account.signedIn) warn("ورود انجام نشد");
       } else if (action === "version") {
-        if (version === "NO_NEW_VERSION") setMessage("بازی به‌روز است");
+        if (version === "NO_NEW_VERSION") warn("بازی به‌روز است");
         else await store.open({ action: version === "NEW_VERSION_DOWNLOADED" ? "install"
           : version === "NEW_VERSION_AVAILABLE" ? "update" : "details" });
       } else await store.open({ action });
     } catch {
-      setMessage(action === "contact" ? "contact@useffarahmand.com" : "بازار را نصب یا به‌روز کنید");
+      warn(action === "contact" ? "برنامهٔ ایمیل در دسترس نیست" : "بازار را نصب یا به‌روز کنید");
     } finally { setBusy(false); }
   }
   if (!native && !local) return null;
@@ -71,6 +68,5 @@ export function BazaarSettings() {
     <button disabled={busy} onClick={() => run("review")}><i aria-hidden="true" />امتیاز و نظر</button>
     <button disabled={busy} onClick={() => run("games")}><i aria-hidden="true" />سایر بازی‌ها</button>
     <button disabled={busy} onClick={() => run("contact")}><i aria-hidden="true" />ارتباط با سازنده</button>
-    <span role="status">{message}</span>
   </section>;
 }
