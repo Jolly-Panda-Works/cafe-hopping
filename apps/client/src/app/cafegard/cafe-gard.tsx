@@ -37,6 +37,7 @@ const sampleDrink: Color[] = Array(capacity).fill("apple");
 const emptyDrink: Color[] = [];
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
 const garnish = (color: Color) => "/assets/cafegard/garnish/" + color + ".webp";
+const vibrationMs = { pour: 14, invalid: 45, complete: 100 };
 const garnishColors: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
 
 function Garnish({ color, set, decorSrc }: { decorSrc?: string; color: Color; set: GlassSet }) {
@@ -393,6 +394,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     setPours([...active]);
     const filled = completedGlass(move.after[move.destination]!);
     if (filled) completedCups.current.push(move.destination);
+    if (progress.vibration) navigator.vibrate?.(filled ? vibrationMs.complete : vibrationMs.pour);
     sound(filled ? "filled" : "land");
     if (active.size) return;
     if (next.every(tube => !tube.length || completedGlass(tube))) {
@@ -408,10 +410,10 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     } else {
       setMessage(filled ? copy.glassComplete : copy.guide);
     }
-  }, [changeScene, copy, level, progress.stars, sound]);
+  }, [changeScene, copy, level, progress.stars, progress.vibration, sound]);
 
   function reject(index: number, hint: string) {
-    if (progress.vibration) navigator.vibrate?.(35);
+    if (progress.vibration) navigator.vibrate?.(vibrationMs.invalid);
     setInvalid(previous => ({ index, count: (previous?.count ?? 0) + 1 }));
     setMessage(hint);
     sound("select");
@@ -434,7 +436,6 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       if (!tube.length) { reject(index, copy.chooseFilled); return; }
       setInvalid(null);
       setSelected([...selected, index]);
-      if (progress.vibration) navigator.vibrate?.(15);
       setMessage(copy.destination);
       sound("select");
       return;
