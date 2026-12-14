@@ -957,14 +957,11 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             </div>
             <div className="stage-tools">
               <button disabled={lockedControls || !history.current.length} onClick={()=>aid("undo")}>
-                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 4 2 15l12 10v-6c8-1 12 2 15 9 1-13-5-18-15-17Z"/></svg>
+                <img className="aid-icon" alt="" src={art+"/header/undo.webp"}/>
                 {fa?"برگشت":"Undo"}<span>{n(20)}<img alt="" src={art+"/header/coin.webp"}/></span>
               </button>
               <button disabled={lockedControls || !!hint} onClick={()=>aid("hint")}>
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                  <path d="M12 22c0-5-5-5-5-11a9 9 0 1 1 18 0c0 6-5 6-5 11Z M12 25h8v2h-8z M14 29h4l-2 2Z"/>
-                  <path fill="none" stroke="#fff" strokeWidth="2" d="M11 11q0-5 5-5"/>
-                </svg>
+                <img className="aid-icon" alt="" src={art+"/header/hint.webp"}/>
                 {fa?"راهنما":"Hint"}<span>{progress.hints?(fa?"رایگان":"Free"):<>{n(40)}<img alt="" src={art+"/header/coin.webp"}/></>}</span>
               </button>
               {challenge?.mode==="hidden" && <button disabled={lockedControls || selected[0]===undefined || !/[a-z]/.test(challenge.cups[selected[0]]!)}

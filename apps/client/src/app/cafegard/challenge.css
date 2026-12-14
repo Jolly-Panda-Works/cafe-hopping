@@ -47,7 +47,7 @@
 .stage-tools span {display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:3.8cqw;color:#ffdd82}
 .stage-tools span img {width:4.6cqw}
 .stage-tools:has(:nth-child(4)) button {grid-template-columns:1fr;padding-inline:0;font-size:3.6cqw}
-.stage-tools:has(:nth-child(4)) svg {display:none}
+.stage-tools:has(:nth-child(4)) :is(svg,.aid-icon) {display:none}
 .stage-tools:has(:nth-child(4)) button:last-child {grid-template-columns:6cqw 1fr;padding-inline:1.5cqw}
 .stage-tools:has(:nth-child(4)) button>img {width:6cqw}
 .club-list button,.club-list select,.stage-breakdown button{
