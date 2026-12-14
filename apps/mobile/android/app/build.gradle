@@ -5,7 +5,14 @@ def releasePassword = providers.environmentVariable('CAFE_KEY_PASSWORD')
 def releaseVersionName = providers.environmentVariable('CAFE_VERSION_NAME')
 def releaseVersionCode = providers.environmentVariable('CAFE_VERSION_CODE')
 
+def tapsellKey = providers.environmentVariable('TAPSELL_APP_KEY').getOrElse('').trim()
+def rewardedZone = providers.environmentVariable('TAPSELL_REWARDED_ZONE_ID').getOrElse('').trim()
+def enableTapsell = !tapsellKey.isEmpty() && !rewardedZone.isEmpty()
+
 android {
+    sourceSets {
+        persian.java.srcDir(enableTapsell ? 'src/tapsell/java' : 'src/noAds/java')
+    }
     namespace = "com.jollypanda.cafe_hopping"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -24,6 +31,10 @@ android {
     flavorDimensions += 'language'
     productFlavors {
         persian {
+            if (enableTapsell) {
+                manifestPlaceholders['TapsellMediationAppKey'] = tapsellKey
+                resValue 'string', 'tapsell_rewarded_zone', rewardedZone
+            }
             dimension 'language'
         }
         english {
@@ -60,12 +71,24 @@ tasks.matching { it.name ==~ /pre(?:Persian|English)ReleaseBuild/ }.configureEac
 }
 
 repositories {
+    if (enableTapsell) {
+        maven {
+            url = uri('https://maven.tapsell.ir')
+            content { includeGroupByRegex 'ir[.]tapsell([.].*)?' }
+        }
+    }
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
     }
 }
 
 dependencies {
+    if (enableTapsell) {
+        persianImplementation 'ir.tapsell:tapsell:1.4.0'
+        persianImplementation 'ir.tapsell.mediation.adapter:legacy:1.4.0'
+        persianImplementation 'com.google.android.gms:play-services-appset:16.1.0'
+        persianImplementation 'com.google.android.gms:play-services-ads-identifier:18.2.0'
+    }
     persianImplementation 'com.github.cafebazaar.CafeBazaarAuth:auth:1.1.0'
     persianImplementation 'com.github.cafebazaar:bazaarUpdater:1.2.0'
     persianImplementation 'org.jetbrains.kotlin:kotlin-stdlib:2.1.21'
