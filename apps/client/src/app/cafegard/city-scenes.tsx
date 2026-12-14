@@ -7,7 +7,7 @@ const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
 const paintings = cities.map(([, , id]) => ({
   view: art("view-" + id), medal: art("medal-" + id), mirror: art("view-" + id)
 }));
-export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.flatMap(p => Object.values(p))])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
@@ -44,7 +44,12 @@ const cell = 88;
 const columns = 16;
 const coffee = 192;
 const stirStart = 352;
+const waveStart = stirStart + 64;
+const walkStart = waveStart + 128;
 const fps = 48;
+// Sample 24 fps video clips on the same timeline as the 48 fps poses.
+const clip = (start: number, end: number) =>
+  range(start * 2, end * 2).map(tick => tick / 2);
 // The 24 fps clip ends just before the spoon changes shape. Retrace the lift to lower it.
 const stirFrames = Array.from({ length: 221 }, (_, tick) => stirStart + Math.min(tick, 220 - tick) / 2);
 // Keep even the extended pitcher to the left of the machine controls.
@@ -58,12 +63,12 @@ function withProp(first: number, action: number[]) {
   return [...range(first, first + 6), ...action, ...range(first + 6, first)];
 }
 const tasks = {
-  greet: () => [...range(0, 56), ...range(55, 42), ...range(43, 56), ...range(55, 0)],
+  greet: () => clip(waveStart, waveStart + 127),
   pour: () => withProp(185, [...range(128, 184), ...hold(184, 24), ...range(183, 128)]),
   taste: () => withProp(57, [...range(coffee, coffee + 90), ...hold(coffee + 90, 18),
     ...range(coffee + 91, coffee + 159), ...range(coffee + 54, coffee)]),
   stir: () => withProp(57, stirFrames),
-  glance: () => [...range(0, 24), ...hold(24, 16), ...range(23, 0)],
+  glance: () => [...clip(waveStart, waveStart + 18), ...hold(waveStart + 18, 16), ...clip(waveStart + 18, waveStart)],
 };
 
 function Barista({ reduced }: { reduced: boolean }) {
@@ -80,40 +85,36 @@ function Barista({ reduced }: { reduced: boolean }) {
     let last: keyof typeof tasks | undefined;
     let returning = false;
     let playback: gsap.core.Tween;
-    function draw(layer: SVGGElement, index: number, weight: number) {
-      layer.setAttribute("transform", `translate(-${index % columns * cell} -${Math.floor(index / columns) * cell})`);
+    function draw(layer: SVGGElement, index: number, weight: number, mirrored = false) {
+      const facing = mirrored ? `translate(${cell} 0) scale(-1 1) ` : "";
+      layer.setAttribute("transform", `${facing}translate(-${index % columns * cell} -${Math.floor(index / columns) * cell})`);
       layer.style.opacity = String(weight);
     }
 
     function visit() {
-      const frames: { index: number; x: number; y: number }[] = [];
-      function frame(index: number, y = 0) {
-        frames.push({ index, x, y });
+      const frames: { index: number; x: number; y: number; mirrored: boolean }[] = [];
+      function frame(index: number, y = 0, mirrored = false) {
+        frames.push({ index, x, y, mirrored });
       }
       function walk(to: number, entering: boolean) {
         const from = x;
-        const steps = Math.ceil(Math.abs(to - from) / 1.8);
+        const steps = 62;
         for (let i = 0; i <= steps; i++) {
           const t = i / steps;
           const progress = entering ? Math.sin(t * Math.PI / 2) : 1 - Math.cos(t * Math.PI / 2);
-          const phase = progress * Math.PI * 4;
           x = from + (to - from) * progress;
-          const pose = entering ? 64 + Math.round(4 - 4 * Math.cos(phase)) : 112 + Math.round(8 * Math.sin(phase));
-          frame(pose, 1.1 * Math.sin(phase * 2));
+          frame(walkStart + i / 2, 0, !entering);
         }
       }
 
-      if (returning) {
-        walk(random(-4, counterLimit), true);
-        for (const i of range(127, 121)) frame(i);
-      }
+      if (returning) walk(random(-4, counterLimit), true);
       returning = true;
       const choices = Object.keys(tasks) as (keyof typeof tasks)[];
       const count = Math.random() < .5 ? 2 : 3;
       for (let j = 0; j < count; j++) {
         const available = choices.filter(name => name !== last &&
           !(last === "taste" && name === "stir") && !(last === "stir" && name === "taste"));
-        const task = available[Math.floor(Math.random() * available.length)]!;
+        const task = !last ? "greet" : available[Math.floor(Math.random() * available.length)]!;
         choices.splice(choices.indexOf(task), 1);
         last = task;
         const action = tasks[task]();
@@ -123,14 +124,15 @@ function Barista({ reduced }: { reduced: boolean }) {
         for (let i = 1; i <= pause; i++) {
           const t = i / pause;
           x = from + (target - from) * t * t * (3 - 2 * t);
-          frame(0, Math.sin(t * Math.PI) * 1.2);
+          frame(waveStart, Math.sin(t * Math.PI) * 1.2);
         }
         action.forEach((pose, i) => frame(pose, Math.sin(i / (action.length - 1) * Math.PI * 2) * .75));
       }
-      for (const i of range(121, 127)) frame(i);
-      for (const i of range(64, 111)) frame(i);
+      // Turn through the front-facing pose before departing to the left.
+      for (const pose of clip(waveStart, waveStart + 29)) frame(pose);
+      for (const pose of clip(waveStart + 29, waveStart)) frame(pose, 0, true);
       walk(-96, false);
-      for (let i = Math.round(random(64, 148)); i > 0; i--) frame(112);
+      for (let i = Math.round(random(64, 148)); i > 0; i--) frame(walkStart + 31, 0, true);
 
       // Sample both position and pose from the same clock, including on high-refresh screens.
       const clock = { frame: 0 };
@@ -142,15 +144,15 @@ function Barista({ reduced }: { reduced: boolean }) {
           const a = frames[i]!;
           const b = frames[i + 1] ?? a;
           const t = clock.frame - i;
-          // Resolve fractional source frames only within the contiguous stir sequence.
-          const stir = a.index >= stirStart && b.index >= stirStart;
+          // Never sample across atlas gaps or between independent clips.
+          const adjacent = a.index >= stirStart && Math.abs(a.index - b.index) === .5;
           const sample = a.index + (b.index - a.index) * t;
-          const first = stir ? Math.floor(sample) : a.index;
-          const second = stir ? Math.ceil(sample) : b.index;
-          const blend = stir ? sample - first : a.index === b.index ? 0 : t;
+          const first = adjacent ? Math.floor(sample) : a.index;
+          const second = adjacent ? Math.ceil(sample) : b.index;
+          const blend = adjacent ? sample - first : a.index === b.index ? 0 : t;
           body!.setAttribute("transform", `translate(${a.x + (b.x-a.x)*t} ${a.y + (b.y-a.y)*t})`);
-          draw(sprite!, first, 1 - blend);
-          draw(overlay!, second, blend);
+          draw(sprite!, first, 1 - blend, a.mirrored);
+          draw(overlay!, second, blend, b.mirrored);
         },
         onComplete: visit,
       });
@@ -174,6 +176,8 @@ function Barista({ reduced }: { reduced: boolean }) {
               <image href={art("barista-actions")} width="1408" height="1056" />
               <image href={art("barista-poses")} y="1056" width="1408" height="880" />
               <image href={art("barista-stir")} y="1936" width="1408" height="352" />
+              <image href={art("barista-wave")} y="2288" width="1408" height="704" />
+              <image href={art("barista-walk")} y="2992" width="1408" height="176" />
             </g>
           ))}
         </g>
