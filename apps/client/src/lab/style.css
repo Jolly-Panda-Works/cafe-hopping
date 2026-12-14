@@ -67,10 +67,17 @@ canvas{height:100%;width:100%;display:block}
 .lid{inset:-16% -4% auto;height:27%;background-image:url("./art/lid.webp")}
 .belt{inset:32% -12% auto;height:36%;background-image:url("./art/lock.webp")}
 .chain{inset:19% -6% 20%;background-image:url("./art/chain.webp")}
-.key{width:44%;height:25%;left:28%;bottom:49%;background-image:url("./art/key.webp");filter:drop-shadow(0 1px 2px #000)}
+.key,.moving-key{width:34%;aspect-ratio:303/350;left:50%;top:var(--key-y);translate:-50% -50%;background:url("./art/key.webp") center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);pointer-events:none}
+.moving-key{position:absolute;width:clamp(16px,5vw,25px);z-index:9}
+.cup:has(.flying){z-index:6;pointer-events:none}
+.cup .vessel.flying{transition:none;will-change:transform}
+.flying .secret{visibility:hidden}
+.jet{position:absolute;z-index:5;pointer-events:none;translate:-50% 0;border-radius:4px;box-shadow:inset 1px 0 1px #fff6}
+.table:has(.flying){z-index:3}
+
 .form-choice{display:flex;align-items:center;justify-content:center;gap:12px;padding:5px}
 .form-choice select{display:block;width:auto;font-size:14px;padding:4px 12px}
-.base{width:var(--socket);aspect-ratio:350/224;left:50%;bottom:-8%;translate:-50% 0;background-image:url("./art/base.webp")}
+.base{width:var(--socket);height:23%;left:50%;bottom:-4%;translate:-50% 0;background-image:url("./art/base.webp")}
 .base.back{z-index:-1}
 .base.front{clip-path:polygon(0 0,15% 0,16% 18%,26% 27%,50% 32%,74% 27%,84% 18%,85% 0,100% 0,100% 100%,0 100%)}
 .cup[data-blue=true] canvas{filter:drop-shadow(2px 0 #4adfff) drop-shadow(-2px 0 #2eaaff) drop-shadow(0 2px #007bff) drop-shadow(0 -2px #007bff) drop-shadow(0 0 7px #007bff)}
@@ -162,3 +169,12 @@ header:after{content:"";position:absolute;left:50%;bottom:-1px;width:7px;height:
 .example button{flex:none;padding:6px 12px;border-radius:22px;border-color:#ffc657;color:#ffda8b}
 
 .play:has([data-seal="درپوش"]) .cup[data-index="1"] .vessel{filter:drop-shadow(0 0 6px #ffcd5c)}
+
+.stats{gap:6px;justify-content:space-evenly}
+.preview{border:1px solid #e8ad41;color:#fff4ce;font:600 13px/1.6 Mikhak;padding:4px 12px;border-radius:22px;white-space:nowrap;min-height:32px}
+.example{min-height:50px}
+.release{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .release{animation:release .46s ease-in both}
+ @keyframes release{0%{opacity:1}30%{scale:1.2;opacity:1;filter:brightness(1.7)}100%{translate:0 40%;opacity:0;rotate:18deg}}
+}

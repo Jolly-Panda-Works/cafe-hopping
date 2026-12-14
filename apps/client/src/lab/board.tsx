@@ -1,71 +1,26 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RimFruit } from "../app/cafegard/rim-fruit";
-import { paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
-import type { DisplayColor } from "@/modules/home/mini-games/color-sort/api/dto";
-import { getTestGlass, glassGeometry, glassSets, paintTestGlass, type GlassSet } from "../app/cafegard/glass-test";
+import { getTestGlass, glassSets, type GlassSet } from "../app/cafegard/glass-test";
+import { animatePour, paints, vessel } from "./pour";
 import { blocked, bonus, capacity, goldLimit, examples, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
-const paints = { R:"apple", B:"blue", Y:"pear", G:"lime" } as const;
 const names = { R:"قرمز", B:"آبی", Y:"زرد", G:"سبز" };
 type Shade = keyof typeof paints;
 
-// The generated pitcher has an off-centre cavity, leaving the handle on the right.
-function paintPitcher(ctx: CanvasRenderingContext2D, width: number, height: number,
-  fill: { color: DisplayColor; amount: number }[]) {
-  ctx.clearRect(0,0,width,height);
-  ctx.save();
-  ctx.translate(width * .405, 0);
-  const half = width * .27;
-  ctx.beginPath();
-  ctx.roundRect(-half,height*.1,half*2,height*.78,[2,2,height*.08,height*.08]);
-  ctx.clip();
-  paintGlassLiquid(ctx,half,height,fill,0,level => height*(.84-.176*level),()=>half);
-  ctx.restore();
-}
-
-function Vessel({ layers, size, set }: { layers: string; size: number; set: GlassSet }) {
+function Vessel({ layers, size, set }: { layers:string; size:number; set:GlassSet }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const previous = useRef(layers);
-  useEffect(() => {
-    const canvas = ref.current!;
-    const art = getTestGlass(set);
-    const ctx = canvas.getContext("2d", { willReadFrequently:true })!;
-    const old = previous.current;
-    previous.current = layers;
-    const duration = old.length === layers.length || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 185;
-    const started = performance.now();
-    let frame = 0;
-    const draw = () => {
-      if (!art.naturalWidth) return;
-      const width = canvas.clientWidth, height = canvas.clientHeight;
-      if (!width || !height) return;
-      const dpr = Math.min(2,devicePixelRatio);
-      if (canvas.width !== Math.round(width*dpr)) canvas.width = Math.round(width*dpr);
-      if (canvas.height !== Math.round(height*dpr)) canvas.height = Math.round(height*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      const geo = glassGeometry({width,height},set);
-      const vessel = canvas.parentElement!;
-      vessel.style.setProperty("--socket", (geo.h-geo.dst[2]!) / (geo.depth+.055) / .64 + "px");
-      vessel.style.setProperty("--key-y", geo.top + geo.surface(2.5) + "px");
-      vessel.style.setProperty("--rim", geo.top + "px");
-      vessel.style.setProperty("--glass-width", geo.w + "px");
-      const t = duration ? Math.min(1,(performance.now()-started)/duration) : 1;
-      const volume = layers.length + (old.length-layers.length)*(1-t)**2;
-      const colors = layers.length < old.length && t < 1 ? old : layers;
-      const fill = Array.from(colors, (c,i) => ({
-        color: paints[c as Shade] ?? "hidden", amount: Math.min(1,Math.max(0,volume-i))*4/size,
-      }));
-      if (size === 6) paintPitcher(ctx,width,height,fill);
-      else paintTestGlass(ctx,{ width,height },fill,set,0);
-      cancelAnimationFrame(frame);
-      if (t < 1) frame = requestAnimationFrame(draw);
+  useLayoutEffect(()=>{
+    const canvas=ref.current!;
+    const art=getTestGlass(set);
+    const draw=()=>{
+      if (art.naturalWidth && canvas.clientWidth && canvas.clientHeight) vessel(canvas,size,set).paint(layers);
     };
-    const observer = new ResizeObserver(draw);
+    const observer=new ResizeObserver(draw);
     observer.observe(canvas);
     art.addEventListener("load",draw);
     draw();
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); art.removeEventListener("load",draw); };
+    return ()=>{ observer.disconnect(); art.removeEventListener("load",draw); };
   },[layers,size,set]);
   return <canvas ref={ref} aria-hidden="true" />;
 }
@@ -107,8 +62,8 @@ function Cup({ b, i, form, picked, hint, click, previous }: {
       {opening === "پارچه" && <span className="cloth lift-off" />}
       {opening === "یخ" && <span className="shards" />}
       {(seal === "درپوش" || opening === "درپوش") && <span className={opening ? "lid lift-off" : "lid"} />}
-      {seal === "قفل" && <span className="belt" />}
-      {seal === "زنجیر" && <span className="chain" />}
+      {(seal === "قفل" || opening === "قفل") && <span className={opening ? "belt release" : "belt"} />}
+      {(seal === "زنجیر" || opening === "زنجیر") && <span className={opening ? "chain release" : "chain"} />}
       {label === "کلید آبی" && <span className="key" />}
       {b.mode==="fixed" && i===4 && <><span className="base back" /><span className="base front" /></>}
 
@@ -126,7 +81,17 @@ const tip = (b:Board) => b.mode === "order" && b.tip !== null
 export function Play({mode, next}: {mode:Mode; next:()=>void}) {
   const [form,setForm] = useState<GlassSet>("classic");
   const [history,setHistory] = useState(() => [initial(mode)]);
+  const table = useRef<HTMLDivElement>(null);
+  const [shown,show] = useState(0);
+  const [preview,playPreview] = useState(false);
+  const [version,remount] = useState(0);
   const b = history.at(-1)!;
+  const visible = history[shown]!;
+  const pending = history[shown+1];
+  useLayoutEffect(()=>{
+    if (!pending || !table.current) return;
+    return animatePour(table.current,visible,pending,form,()=>show(n=>n+1),preview);
+  },[visible,pending,form,preview]);
   const [source,select] = useState<number>();
   const [message,tell] = useState("");
   const [hint,guide] = useState<Move>();
@@ -143,14 +108,37 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     return () => clearInterval(id);
   },[deadline,done,expired]);
   function reset() {
+    playPreview(false);
     route.current = [];
-    setHistory([initial(mode)]); select(undefined); tell(""); guide(undefined); start(0); time(seconds);
+    show(0); remount(n=>n+1); setHistory([initial(mode)]); select(undefined); tell(""); guide(undefined); start(0); time(seconds);
   }
+  function demonstrate() {
+    const startBoard = initial(mode);
+    const moves = examples[mode]?.steps ?? solution(startBoard)?.slice(0,2) ?? [];
+    const sequence = [startBoard];
+    for (const [from,to] of moves) {
+      const result = pour(sequence.at(-1)!,from,to);
+      if (typeof result === "string") return;
+      sequence.push(result);
+    }
+    reset();
+    playPreview(true);
+    setHistory(sequence);
+  }
+  useEffect(()=>{
+    if (new URLSearchParams(location.search).get("demo") !== mode) return;
+    const id = window.setTimeout(demonstrate,900);
+    const cancel = () => window.clearTimeout(id);
+    window.addEventListener("pointerdown",cancel,{once:true});
+    return ()=>{ cancel(); window.removeEventListener("pointerdown",cancel); };
+  },[mode]);
   function undo() {
     route.current = [];
-    setHistory(history.slice(0,-1)); select(undefined); tell(""); guide(undefined);
+    show(shown-1); setHistory(history.slice(0,-1)); select(undefined); tell(""); guide(undefined);
   }
   function click(i:number, from = source) {
+    if (preview && pending) return;
+    playPreview(false);
     if (done || expired || (deadline && Date.now() >= deadline)) return;
     tell("");
     if (from === i) { select(undefined); guide(undefined); return; }
@@ -185,16 +173,17 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     tell(move ? "از لیوان "+fa(move[0]+1)+" به لیوان "+fa(move[1]+1)+" بریز." : "مسیر حل پیدا نشد. یک حرکت برگرد.");
   }
   const demo = examples[mode];
-  const step = demo?.steps[b.moves];
-  const followsExample = demo && step && history.slice(1).every((state,k) => {
+  const step = demo?.steps[visible.moves];
+  const followsExample = demo && step && history.slice(1,shown+1).every((state,k) => {
     const [from,to] = demo.steps[k]!;
     const expected = pour(history[k]!,from,to);
     return typeof expected !== "string" && expected.cups.join("|") === state.cups.join("|");
   });
   return <div className="play">
     <div className="stats">
-      <span>{fa(b.moves)} حرکت</span>
-      <span>{fa(b.cups.filter((_,i)=>served(b,i)).length)} از ۴ آماده</span>
+      <span>{fa(visible.moves)} حرکت</span>
+      <button className="preview" onClick={pending ? reset : demonstrate}>{pending ? "توقف و بازنشانی" : "▶ نمایش ریختن"}</button>
+      <span>{fa(visible.cups.filter((_,i)=>served(visible,i)).length)} از ۴ آماده</span>
     </div>
     {mode === "rush" && <div className="challenge" data-low={left<=10}>
       <strong role="timer">{fa(left)} ثانیه</strong>
@@ -207,19 +196,24 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
       <small>{b.moves >= goldLimit && !bonus(b) ? "بدون جایزه" : "۶۰ سکه"}</small>
     </div>}
     {followsExample && <div className="example">
-      <span>{demo.captions[b.moves]}</span>
-      <button onClick={()=>click(step[1],step[0])}>اجرای گام {fa(b.moves+1)}</button>
+      <span>{demo.captions[shown]}</span>
+      <button disabled={!!pending} onClick={()=>click(step[1],step[0])}>اجرای گام {fa(shown+1)}</button>
     </div>}
-    {!followsExample && mode==="chain" && b.chain < 2 && <div className="example">{b.chain ? "از ۴ شربت بریز تا زنجیر بشکند." : "از ۱ شربت بریز تا ۴ باز شود."}</div>}
-    {!followsExample && mode==="lid" && lock(b,2) && <div className="example">فقط لیوان ۲ را تک‌رنگ و پر کن تا درپوش ۳ برداشته شود.</div>}
+    {!followsExample && mode==="chain" && visible.chain < 2 && <div className="example">{visible.chain ? "از ۴ شربت بریز تا زنجیر بشکند." : "از ۱ شربت بریز تا ۴ باز شود."}</div>}
+    {!followsExample && mode==="lid" && lock(visible,2) && <div className="example">فقط لیوان ۲ را تک‌رنگ و پر کن تا درپوش ۳ برداشته شود.</div>}
+    {demo && !followsExample && !(mode==="chain" && visible.chain<2) && !(mode==="lid" && lock(visible,2)) &&
+      <div className="example">{mode==="key" && visible.key ? "کلید به قفل رسید و لیوان ۳ آزاد شد." :
+        mode==="lid" ? "لیوان ۲ کامل شد و درپوش ۳ برداشته شد." :
+        mode==="chain" ? "هر دو لیوان آزاد شدند." : tip(visible) || "مرتب کردن رنگ‌ها را ادامه بده."}</div>}
     {mode==="fixed" && <label className="form-choice">فرم لیوان
-      <select value={form} onChange={event=>setForm(event.target.value as GlassSet)}>
+      <select disabled={!!pending} value={form} onChange={event=>setForm(event.target.value as GlassSet)}>
         {glassSets.map(([key,name])=><option key={key} value={key}>{name}</option>)}
       </select>
     </label>}
-    <div className="table">
-      {b.cups.map((_,i) => <Cup key={i} b={b} form={form} previous={history.at(-2)} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
-      {(done || expired) && <div className="outcome" role="status">
+    <div className="table" key={version} ref={table}>
+      <span className="jet" hidden /><span className="moving-key" hidden />
+      {visible.cups.map((_,i) => <Cup key={i} b={visible} form={form} previous={history[shown-1]} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
+      {!pending && (done || expired) && <div className="outcome" role="status">
         <img className="portrait" alt="" src={"/assets/cafegard/scenes/barista-"+(expired?"loss":"win")+".webp"} />
         <h2>{expired ? "زمان تموم شد!" : "نوشیدنی‌ها آماده‌ان!"}</h2>
         <p>{fa(b.moves)} حرکت {bonus(b)>0 ? " · "+fa(bonus(b))+" سکهٔ آزمایشی" :
@@ -227,10 +221,10 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
         <button className="gold" onClick={expired ? reset : next}>{expired ? "دوباره امتحان کن" : "حالت بعدی ←"}</button>
       </div>}
     </div>
-    <div className="feedback" role="status">{done || expired ? "نظرت را دربارهٔ این حالت ثبت کن." :
+    <div className="feedback" role="status">{pending ? "در حال ریختن شربت…" : done || expired ? "نظرت را دربارهٔ این حالت ثبت کن." :
       message || tip(b) || (source !== undefined ? "مقصد را انتخاب کن." : "یک لیوان را انتخاب کن، بعد روی مقصد بزن.")}</div>
     <div className="tools">
-      <button disabled={history.length===1 || expired || (done && mode==="rush")} onClick={undo}>↶ برگشت</button>
+      <button disabled={!!pending || history.length===1 || expired || (done && mode==="rush")} onClick={undo}>↶ برگشت</button>
       <button disabled={done || expired} onClick={help}>راهنمای حرکت</button>
       <button onClick={reset}>↻ از اول</button>
     </div>
