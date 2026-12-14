@@ -1144,19 +1144,21 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               onClick={canDismissHelp} disabled={busy} />
             <div className="cafe-extra-preview"><Glass layers={[]} glassSet={activeGlassSet} /></div>
             <div className="cafe-extra-actions">
-              <button type="button" className="cafe-extra-coins"
+              <button type="button" className="cafe-extra-coins" data-free={!!progress.glasses}
+                aria-label={progress.glasses ? undefined : (fa ? "خرید با "+n(extraGlassCost)+" سکه" : "Buy for "+n(extraGlassCost)+" coins")}
                 onClick={() => requestExtraGlass("coins")} disabled={busy || addedGlass}>
                 {progress.glasses ? (fa?"استفاده رایگان":"Use free glass") : <>
                   <img src={art+"/header/coin.webp"} alt={fa?"سکه":"coins"}/>
-                  <bdi>{fa?"خرید با ":"Buy for "}{n(extraGlassCost)}</bdi>
+                  <bdi>{n(extraGlassCost)}</bdi>
                 </>}
               </button>
-              {!progress.glasses && window.cafeHoppingServices?.rewardedGlass &&
-                <button type="button" className="cafe-extra-video"
+              {!progress.glasses && window.cafeHoppingServices?.rewardedGlass && <>
+                <span>{fa?"یا":"or"}</span>
+                <button type="button" className="cafe-extra-video" aria-label={ui.watch}
                   onClick={() => requestExtraGlass("video")} disabled={busy || addedGlass}>
                   <img src={art+"/scenes/reward-tv.webp"} alt=""/>
-                  {fa?"تماشای ویدیو":"Watch video"}
-                </button>}
+                </button>
+              </>}
             </div>
             {(busy || notice) && <p className="cafe-extra-status" role="status">{busy ? ui.waiting : notice}</p>}
           </Modal>

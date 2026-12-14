@@ -706,19 +706,21 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-extra-dialog .cafe-settings-close { top: 9%; right: 6%; width: 15cqw; }
 .cafe-extra-preview { position: absolute; inset: 33% 29% 35%; }
 .cafe-extra-actions {
-  position:absolute; inset:65% 12% 11%; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:1cqw; direction:ltr;
+  position:absolute; inset:65% 12% 11%; display:flex;
+  align-items:center; justify-content:center; gap:4cqw; direction:rtl; font-size:6.5cqw;
 }
 .cafe-extra-actions button {
   display:flex; align-items:center; justify-content:center; gap:3cqw;
-  width:64cqw; height:15cqw; padding:0; border:0; cursor:pointer;
+  width:38cqw; height:16cqw; padding:0; border:0; cursor:pointer;
   background:center / 100% 100% no-repeat; font:inherit; font-size:6.4cqw;
 }
 .cafe-extra-actions button:disabled {opacity:.65}
 .cafe-extra-actions button:active:enabled {scale:.96}
-.cafe-extra-actions img {width:9cqw}
+.cafe-extra-actions img {width:10cqw}
+.cafe-extra-actions .cafe-extra-coins[data-free=true] {width:60cqw}
+.cafe-extra-actions .cafe-extra-video img {width:17cqw;filter:drop-shadow(0 1cqw 1cqw #0008)}
 .cafe-extra-actions .cafe-extra-video {
-  color:#fff0c7; background-image:url("/assets/cafegard/shop/controls/video.webp");
+  width:20cqw; height:20cqw; background:none;
 }
 .cafe-extra-actions .cafe-extra-coins {
   color:#003434; background-image:url("/assets/cafegard/shop/controls/gold.webp");
