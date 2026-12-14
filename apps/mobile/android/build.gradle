@@ -21,7 +21,11 @@ allprojects {
     repositories {
         maven {
             url = uri('https://jitpack.io')
-            content { includeGroup 'com.github.cafebazaar.Poolakey' }
+            content {
+                includeGroup 'com.github.cafebazaar.Poolakey'
+                includeGroup 'com.github.cafebazaar.CafeBazaarAuth'
+                includeModule 'com.github.cafebazaar', 'bazaarUpdater'
+            }
         }
         google()
         mavenCentral()
