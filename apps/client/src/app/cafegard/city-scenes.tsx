@@ -217,8 +217,8 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0 }: { upgrades?:
             <path d="M288 279V130L359 99V278Z M370 94L419 72V277H370Z M430 68L450 60V276H431Z
               M292 117Q310 52 358 10V87Z M370 82V2Q394 -16 418 -23V61Z M430 55V-27L450 -32V46Z"/>
           </clipPath></defs>
-          {city !== 0 && <image href={paintings[city]!.view} x="284" y="-33" width="170" height="313"
-            preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>}
+          <image href={"/assets/cafegard/cities/window-"+cities[city]![2]+".webp"} x="284" y="-33" width="170" height="313"
+            preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>
           {rainy && <g clipPath={`url(#${id})`} className="window-rain">
             {rainBands.map((path, i) => <g key={i}>
               <path d={path} transform="translate(0 -420)" />
