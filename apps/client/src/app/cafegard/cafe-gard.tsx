@@ -66,7 +66,7 @@ const music = `${audio}/cafe-acoustic.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { transition: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
 type Screen = "upgrades" | "daily" | "replay" | "gifts" | "club" | "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
-type DialogName = "streak" | "settingsWarning" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
+type DialogName = "settingsWarning" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
 const multiSelectDelay = 350;
 const entryDuration = 260;
@@ -148,6 +148,31 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const [storeOrigin, setStoreOrigin] = useState<Screen>("lobby");
   const [shopTab, setShopTab] = useState<ShopTab>("glasses");
   const coinShop = shopTab === "coins";
+  const [streakBalance, setStreakBalance] = useState<number | null>(null);
+  const streakPending = streakBalance !== null;
+  const streakCoin = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!streakPending || screen !== "lobby") return;
+    const coin = streakCoin.current;
+    const wallet = document.querySelector(".game-balance img");
+    if (!coin || !wallet || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStreakBalance(null);
+      return;
+    }
+    const a = coin.getBoundingClientRect(), b = wallet.getBoundingClientRect();
+    const x = b.left - a.left + (b.width - a.width) / 2;
+    const y = b.top - a.top + (b.height - a.height) / 2;
+    const flight = coin.animate([
+      {transform:"scale(1)"},
+      {transform:"translateY(12%) scale(1.45)", filter:"brightness(1.5)", offset:.32},
+      {transform:"translate("+x+"px,"+y+"px) rotate(360deg) scale(1)"}
+    ], {delay:500, duration:820, easing:"ease-in-out"});
+    flight.onfinish = () => {
+      wallet.animate([{transform:"scale(1)"},{transform:"scale(1.25)",filter:"brightness(1.7)"},{transform:"scale(1)"}],320);
+      setStreakBalance(null);
+    };
+    return () => flight.cancel();
+  }, [screen, streakPending]);
   const [reward, setReward] = useState(0);
   const [today, setToday] = useState(dayKey);
   const fa = language === "fa";
@@ -454,6 +479,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       const tip=challenge.tip ? 15 : 0;
       const after=daily ? winDaily(progress,day) : winStage(progress,level,stars,tip);
       setStarsWon(stars);
+      if (!daily && !progress.stars[level] && progress.streak === 4 && after.streak === 0) setStreakBalance(after.coins);
       setReward(after.coins-progress.coins);
       setWinDetails(daily ? (fa?"چالش روزانه":"Daily challenge") : [
         challenge.mode==="gold" && count>par ? (fa?"خارج از سقف حرکت":"Over par"):"",
@@ -751,6 +777,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const prize = reward > 0 && <div role="status" className="coin-prize"><img src={shopArt("pack-500")} alt="" />+{coins(reward)}</div>;
   const canDismissHelp = busy ? undefined : () => setDialog(null);
 
+  const shownBalance = screen === "lobby" && streakBalance === progress.coins ? progress.coins - 50 : progress.coins;
   return (
     <div className="cafe-surround">
       <section className={`cafe-shell cafe-screen-${screen}`} lang={language} dir={language === "fa" ? "rtl" : "ltr"}
@@ -789,7 +816,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               if (screen !== "store") return setDialog("settings");
               changeScene(() => { setShopTab("glasses"); setScreen(storeOrigin); });
             }}
-            balance={n(progress.coins)} walletLabel={coins(progress.coins) + (fa ? "، خرید سکه" : ", buy coins")}
+            balance={n(shownBalance)} walletLabel={coins(shownBalance) + (fa ? "، خرید سکه" : ", buy coins")}
             disabled={lockedControls || !!dialog} onCoins={() => openStore(true)}
             tab={screen === "store" ? shopTab : undefined}
             onTab={tab => {
@@ -810,17 +837,20 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               <img src="/assets/cafegard/club/coffee.webp" alt=""/>
               {clubAvailable && <img className="club-dot" src="/assets/cafegard/club/dot.webp" alt=""/>}
             </button>
+            <div className="lobby-streak" dir="ltr" role="img"
+              aria-label={(fa?"برد متوالی":"Win streak")+" "+n(streakPending?5:progress.streak)+"/"+n(5)+(fa?"، جایزه ۵۰ سکه":", 50 coin reward")}>
+              {[0,1,2,3].map(i=><i key={i} className="club-icon cup-icon" data-hot={streakPending || i<progress.streak}/>)}
+              <span><img ref={streakCoin} alt="" src={art+"/header/coin.webp"}/><b>{n(50)}</b></span>
+            </div>
             <nav className="lobby-activities" aria-label={fa?"فعالیت‌ها":"Activities"}>
               {([
                 ["gifts",fa?"هدیه روزانه":"Daily gift",progress.loginDay!==today],
                 ["daily",fa?"چالش روزانه":"Daily challenge",progress.dailyDay!==today],
                 ["upgrades",fa?"ارتقای کافه":"Upgrade café",false],
-                ["streak",fa?"برد متوالی":"Win streak",false]
               ] as const).map(([target,label,available])=>
                 <button key={target} type="button" className="lobby-shortcut" aria-label={label} title={label}
                   disabled={lockedControls || !!dialog}
                   onClick={()=>{
-                    if(target==="streak")return setDialog("streak");
                     setToday(dayKey());
                     setActivityOrigin("lobby");
                     setNotice("");
@@ -1046,13 +1076,6 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
           notice={notice}/>}
         {screen==="replay" && <ReplayStages fa={fa} n={n} city={city} stars={progress.stars}
           selected={replay} select={setReplay} busy={busy} play={()=>start(replay,false)} />}
-        {dialog==="streak" && <Modal title={fa?"برد متوالی":"Win streak"} tone="velvet" className="streak-dialog" dismiss={()=>setDialog(null)}>
-          <div className="club-cups" dir="ltr" role="img" aria-label={n(progress.streak)+" / "+n(5)}>
-            {Array.from({length:5},(_,i)=><i key={i} className="club-icon cup-icon" data-hot={i<progress.streak}/>)}
-          </div>
-          <p>{fa?"با ۵ برد پشت سر هم، ۵۰ سکه جایزه بگیر!":"Win 5 in a row for 50 coins!"}</p>
-          <button onClick={()=>setDialog(null)}>{fa?"باشه":"OK"}</button>
-        </Modal>}
         {dialog === "settings" && (
           <Modal title={ui.settings} className="cafe-settings" dismiss={() => setDialog(null)}>
             <button type="button" className="cafe-settings-close" aria-label={language === "fa" ? "بستن" : "Close"}

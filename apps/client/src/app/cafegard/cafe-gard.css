@@ -738,11 +738,14 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   display:flex;flex-direction:column;gap:1cqh;
 }
 .lobby-activities .lobby-shortcut {position:relative;bottom:auto;width:clamp(42px,12.8cqw,7.2cqh)}
-.streak-dialog .club-cups {width:100%;margin:1rem auto}
-.streak-dialog .cup-icon {max-width:19%}
-.streak-dialog p {font-size:1.28rem;text-align:center;line-height:1.6}
-.streak-dialog button {
-  display:block;margin:.75rem auto;width:65%;padding:.55rem;border:none;cursor:pointer;
-  background:url("/assets/cafegard/shop/controls/gold.webp") center/100% 100% no-repeat;
-  color:#002621;font:inherit;font-size:1.45rem;
+.lobby-streak {
+  position:absolute;z-index:6;left:46%;transform:translateX(-50%);
+  top:calc(max(13cqw,48px) + var(--cafe-top-safe) + 1.4cqh);
+  width:53cqw;height:9cqw;display:flex;align-items:center;justify-content:space-around;
+  background:linear-gradient(#07534b,#001e1d);border:1.5px solid #ffc658;border-radius:9cqw;
+  box-shadow:inset 0 0 0 .45cqw #001c19,0 .6cqw 1cqw #0009;pointer-events:none;
 }
+.lobby-streak .cup-icon {width:8cqw}
+.lobby-streak span {display:flex;align-items:center;color:#ffedbb;font-size:4cqw;padding-right:1.5cqw}
+.lobby-streak img {width:9cqw;aspect-ratio:1}
+.lobby-streak b {font-weight:inherit;text-shadow:0 2px 3px #000}
