@@ -1,17 +1,17 @@
-.coin-prize {
-  color:#ffe4aa; border:2px solid #e8ab54; border-radius:4cqw;
-  background:linear-gradient(155deg,#096467,#02343a 60%,#002027);
-  box-shadow:inset 0 1px 3px #f7f4bf66,0 4px 8px #0007;
-  display:flex; align-items:center; justify-content:center; gap:2cqw;
-  text-shadow:0 2px 3px #00171c;
+.city-finish {
+  position:relative;display:grid;justify-items:center;gap:1.6cqh;
 }
+.city-finish .journey-cta {font-size:min(5.5cqw,3cqh)}
 .coin-prize {
-  position:absolute; z-index:2; top:calc(1.6cqh + var(--cafe-top-safe)); right:3%;
-  padding:.55cqw 2cqw; font-size:4.7cqw; border-radius:8cqw; direction:ltr;
+  display:flex;align-items:center;justify-content:center;direction:ltr;gap:2cqw;
+  padding:1.4cqw 4cqw;border:.45cqw solid #f6be57;border-radius:12cqw;
+  background:linear-gradient(#074841,#001e1d);color:#fff0c7;
+  box-shadow:inset 0 0 0 .45cqw #001d19,0 .8cqw 2cqw #0009;
+  font-size:5cqw;text-shadow:0 2px 3px #00171c;
 }
-.coin-prize img { width:8cqw; }
-.coin-prize { right:50%; translate:50% 0; padding:1cqw 5cqw; white-space:nowrap; font-size:6cqw; }
-.cafe-journey .coin-prize { top:auto; bottom:17%; }
+.coin-prize img {width:9cqw}
+.coin-prize>bdi {font-size:6.5cqw;color:#ffda36}
+.coin-prize small {border-left:1px solid #ffc96c85;padding-left:2cqw}
 .cafe-shell .wallet {
   position:absolute; z-index:6; right:3cqw; top:calc(var(--cafe-top-safe) + 1cqh);
   width:36cqw; height:12cqw; min-height:44px; padding:0 0 .4cqw; border:0;

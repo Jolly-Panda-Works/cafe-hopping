@@ -33,7 +33,7 @@ import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
 
-import { bundles, grantBundle, packs, adReward, dayKey, remainingAds, creditAd, starBonus, winStage, winDaily, claimGift, equipSet, equipCosmetic, glassPrices } from "./economy";
+import { bundles, grantBundle, packs, adReward, dayKey, remainingAds, creditAd, cityBonus, starBonus, winStage, winDaily, claimGift, equipSet, equipCosmetic, glassPrices } from "./economy";
 import "./coins.css";
 import { Shop } from "./shop";
 import { shopArt, type Cosmetic } from "./catalog";
@@ -402,7 +402,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     if (boardMotion === "exit") {
       changeScene(() => {
         setBoardMotion(null);
-        setScreen(!daily && level % stagesPerCity === 0 && (travelPending || level===totalStages) ? "complete" : "win");
+        setScreen(!daily && level % stagesPerCity === 0 && (travelPending || (level===totalStages && !replaying)) ? "complete" : "win");
       });
       return;
     }
@@ -410,7 +410,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       setBoardMotion(null);
     }, reducedMotion ? 0 : entryDuration);
     return () => window.clearTimeout(timer);
-  }, [attempt, boardMotion, changeScene, reducedMotion, level, daily, travelPending]);
+  }, [attempt, boardMotion, changeScene, reducedMotion, level, daily, travelPending, replaying]);
 
   const [doubled,setDoubled] = useState(false);
   const [starsWon,setStarsWon] = useState(0);
@@ -786,7 +786,6 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const lockedControls = busy || pours.length > 0 || !!boardMotion;
   const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
-  const prize = reward > 0 && <div role="status" className="coin-prize"><img src={shopArt("pack-500")} alt="" />+{coins(reward)}</div>;
   const canDismissHelp = busy ? undefined : () => setDialog(null);
 
   const shownBalance = screen === "lobby" && streakBalance === progress.coins ? progress.coins - 50 : progress.coins;
@@ -887,15 +886,23 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         )}
         {screen === "complete" && (
           <div className="cafe-entry cafe-journey">
-            <CityScene city={visibleCity} arrival={false} />{prize}
+            <CityScene city={visibleCity} arrival={false} />
             <h1>{city(visibleCity)} {language === "fa" ? "تکمیل شد!" : "complete!"}</h1>
-            <button type="button" className="journey-cta" onClick={() => changeScene(() => {
+            <div className="city-finish">
+              <div role="status" className="coin-prize">
+                <img src={art+"/header/coin.webp"} alt={fa?"سکه":"coins"}/>
+                <bdi dir="ltr">+{n(cityBonus)}</bdi>
+                <span>{fa?"جایزهٔ شهر":"City bonus"}</span>
+                {reward>cityBonus && <small>{fa?"مرحله":"Stage"} <bdi dir="ltr">+{n(reward-cityBonus)}</bdi></small>}
+              </div>
+              <button type="button" className="journey-cta" onClick={() => changeScene(() => {
               if (travelPending) setScreen("route");
               else {
                 setProgress(state => ({ ...state, finalSeen: true }));
                 setScreen("lobby");
               }
-            })}>{travelPending ? (language === "fa" ? "بزن بریم" : "Let’s go") : ui.home}</button>
+            })}>{travelPending ? (fa ? "سفر به " : "Visit ") + city(destination) : ui.home}</button>
+            </div>
           </div>
         )}
         {screen === "route" && (
