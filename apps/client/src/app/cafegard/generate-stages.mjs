@@ -4,29 +4,32 @@ import {initial, solution, pour, served, won} from "../../lab/rules.ts";
 import assert from "node:assert/strict";
 let seed=1729;
 const rand=n=>Math.floor((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296*n);
-const alphabet="RGBYPO";
+const alphabet="RGBYPOCK";
 const seen=new Set(), stages=[];
 const mix=["cccccccccc","sssscccccc","sssscccccc","sssscccccc","ssssccddcc","ssssccddcc","ssssdddcch","ssssdddcch","ssdddddhhh","dddddhhhhh"];
 const main=["classic","hidden","fixed","cloth","ring","ice","order","key","lid","rush"];
 const pool=["fixed","ring","ice","cloth","key","lid","order","hidden"];
-const permutations=[[""]];
-for(let i=1;i<=6;i++) permutations.push(permutations[i-1].flatMap(p=>Array.from({length:i},(_,j)=>p.slice(0,j)+alphabet[i-1]+p.slice(j))));
-// Renaming every color then sorting glasses makes the signature invariant to both permutations.
-function signature(cups,n){
-  const indices=cups.map(s=>[...s].map(c=>alphabet.indexOf(c)));
-  let best;
-  for(const p of permutations[n]){
-    const id=indices.map(([a,b,c,d])=>p[a]+p[b]+p[c]+p[d]).sort().join("");
-    if(!best || best>id) best=id;
-  }
-  return best;
+// Normalize colors by first use. Only tied minimal prefixes need further branching.
+function signature(cups, names=""){
+  if (!cups.length) return "";
+  const candidates=cups.map((cup,i)=>{
+    let map=names, code="";
+    for(const c of cup){
+      if(!map.includes(c))map+=c;
+      code+=map.indexOf(c);
+    }
+    return {i,map,code};
+  }).sort((a,b)=>a.code.localeCompare(b.code));
+  const first=candidates[0].code;
+  return first+candidates.filter(x=>x.code===first)
+    .map(x=>signature(cups.filter((_,i)=>i!==x.i),x.map)).sort()[0];
 }
 for(let level=1;level<=1000;level++){
   const k=(level-1)%100, decade=Math.floor(k/10), city=Math.floor((level-1)/100);
   const kind=mix[decade][k%10];
   const mode=kind==="c"?"classic":kind==="h"?(k%2?"gold":"rush"):
     kind==="s" && (!city || k%2===0)?main[decade]:pool[rand(city?8:Math.min(8,decade-2))];
-  const n=level<=5?3:level<40?4:level<100?4+rand(2):level<300?4+rand(3):5+rand(2);
+  const n=level<=5?3:level<40?4:level<100?4+rand(2):level<300?4+rand(3):level<=400?5+rand(2):level===1000?8:5+rand(level<650?3:4);
   for(let tries=0;;tries++){
     assert.ok(tries<500,"level "+level+" "+mode);
     const pieces=[...alphabet.slice(0,n).repeat(4)];
@@ -38,13 +41,13 @@ for(let level=1;level<=1000;level++){
     }
     const cups=Array.from({length:n},(_,i)=>pieces.slice(i*4,i*4+4).join(""));
     if(cups.some(c=>new Set(c).size<2))continue;
-    const id=signature(cups,n);
+    const id=signature(cups);
     if(seen.has(id))continue;
     const raw=cups.join(" ");
     if(mode==="hidden") cups.forEach((s,i)=>cups[i]=s.slice(0,3).toLowerCase()+s[3]);
     const b={...initial(mode),cups:[...cups,"",""],target:n};
     const route=solution(b,120);
-    if(!route || route.length>27 || (level<6 && route.length>level+4))continue;
+    if(!route || route.length>(n>6?38:27) || (level<6 && route.length>level+4))continue;
     let state=b, sequence="";
     for(const [a,d] of route){
       state=pour(state,a,d); assert.notEqual(typeof state,"string");

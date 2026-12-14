@@ -3,7 +3,7 @@ import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { withHiddenPrefix } from "./visibility";
 import stages from "./stages.json";
 
-export const colors: Record<string, Color> = { R:"apple", G:"lime", B:"blue", Y:"pear", P:"grapes", O:"orange" };
+export const colors: Record<string, Color> = { R:"apple", G:"lime", B:"blue", Y:"pear", P:"grapes", O:"orange", C:"cyan", K:"pink" };
 export function challengeFor(level: number): Board {
   const stage = stages[level-1]!;
   const mode = stage.mode as Mode;

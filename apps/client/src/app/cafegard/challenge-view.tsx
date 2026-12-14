@@ -3,8 +3,8 @@ import "./challenge.css";
 
 export function Objective({board:b,fa,n,left}:{board:Board;fa:boolean;n:(v:number)=>string;left:number}) {
   const count = n(Math.max(0,3-b.moves));
-  const shade:Record<string,string> = fa ? {R:"قرمز",B:"آبی",G:"سبز",Y:"زرد",P:"بنفش",O:"نارنجی"} :
-    {R:"Red",B:"Blue",G:"Green",Y:"Yellow",P:"Purple",O:"Orange"};
+  const shade:Record<string,string> = fa ? {R:"قرمز",B:"آبی",G:"سبز",Y:"زرد",P:"بنفش",O:"نارنجی",C:"فیروزه‌ای",K:"صورتی"} :
+    {R:"Red",B:"Blue",G:"Green",Y:"Yellow",P:"Purple",O:"Orange",C:"Turquoise",K:"Pink"};
   const request = b.order && (b.tip===null ? (fa?"اول آماده کن · ":"Serve first · ")+
     [...b.order.slice(b.delivered??0)].map(c=>shade[c]).join(fa?" ← ":" → ")+(fa?" · ۱۵ سکه":" · 15 coins") :
     b.tip ? (fa?"۱۵ سکه انعام با برد مرحله":"15 coin tip on victory") : (fa?"انعام از دست رفت؛ ادامه بده":"Tip missed. Keep going."));

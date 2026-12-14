@@ -42,7 +42,7 @@ export function capacity(b: Board, i: number) {
 export function served(b: Board, i: number) {
   if (b.mode === "ring" && i === (b.target ?? 4)) return b.cups[i] === "BBBB";
   if (b.mode === "ring" && b.cups[i] === "BBBB") return false;
-  return capacity(b,i) === 4 && /^([RGBYPO])\1{3}$/.test(b.cups[i]!);
+  return capacity(b,i) === 4 && /^([RGBYPOCK])\1{3}$/.test(b.cups[i]!);
 }
 export function won(b: Board) {
   return b.cups.every((c,i) => !c || served(b,i)) &&

@@ -40,7 +40,7 @@ const extraGlassCost = 100;
 const sampleDrink: Color[] = Array(capacity).fill("apple");
 const emptyDrink: Color[] = [];
 const ticketArt = (index: number) => sceneArt(`ticket-${cities[index]![2]}`);
-const garnish = (color: Color) => "/assets/cafegard/garnish/" + color + ".webp";
+const garnish = (color: Color) => "/assets/cafegard/garnish/" + (color==="cyan"?"lime":color==="pink"?"apple":color) + ".webp";
 const vibrationMs = { pour: 14, invalid: 45, complete: 100 };
 const garnishColors: Color[] = ["apple", "pear", "grapes", "lime", "orange", "blue"];
 
