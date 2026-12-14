@@ -155,7 +155,19 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     setStreakTip(false);
     return () => window.clearTimeout(tipTimeout.current);
   }, [screen]);
-  const [table] = useState(()=>import.meta.env?.DEV ? loadLayout() : defaults());
+  const [tablesByRatio] = useState(()=>{
+    const read = import.meta.env?.DEV ? loadLayout : defaults;
+    return {regular:read(), tall:read(true)};
+  });
+  const [tallTable,setTallTable] = useState(false);
+  useLayoutEffect(()=>{
+    const query=matchMedia("(orientation:portrait) and (max-aspect-ratio:1/2)");
+    const sync=()=>setTallTable(query.matches);
+    sync();
+    query.addEventListener("change",sync);
+    return ()=>query.removeEventListener("change",sync);
+  },[]);
+  const table = tallTable ? tablesByRatio.tall : tablesByRatio.regular;
   const streakCount = streakPending ? 5 : progress.streak;
   const streakLabel = language==="fa" ? n(streakCount)+" از ۵ برد متوالی" : n(streakCount)+" of 5 consecutive wins";
   const streakCoin = useRef<HTMLImageElement>(null);
@@ -861,6 +873,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               }}>
               <i className="club-icon ticket" aria-hidden="true"/>
             </button>
+            <img className="table-sugar" data-piece="sugar" alt="" style={placement(table.sugar)} src={sceneArt("sugar-jar")}/>
             <img className="table-vase" data-piece="vase" alt="" style={placement(table.vase)}
               src={"/assets/cafegard/club/"+(roomMask(progress,room)&2?"upgrade":"original")+"-1.webp"}/>
             {[0,1,2,3,4].map(i=><button key={i} type="button" className="streak-cup"
@@ -872,7 +885,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                 setStreakTip(true);
                 tipTimeout.current = window.setTimeout(()=>setStreakTip(false),4000);
               }}>
-                <span className="streak-china"><img alt="" src={sceneArt("tea")}/></span>
+                <span className="streak-china"><img alt="" src={sceneArt(i===4?"tea-gold":"tea")}/></span>
                 <span className="streak-steam" hidden={i>=streakCount} aria-hidden="true"/>
                 {i===4 && streakPending && <img className="streak-coin" ref={streakCoin} alt="" src={art+"/header/coin.webp"}/>}
             </button>)}

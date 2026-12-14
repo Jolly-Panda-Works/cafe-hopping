@@ -9,7 +9,7 @@ const paintings = cities.map(([, , id], index) => {
   const view = index < 4 ? art("view-" + id) : "/assets/cafegard/cities/window-" + id + ".webp";
   return { view, mirror:view, medal:art("medal-" + id) };
 });
-export const cityAssets = [...new Set([art("lobby"), art("tea"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([art("lobby"), art("tea"), art("tea-gold"), art("sugar-jar"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.slice(0,4).flatMap(p => Object.values(p))])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
@@ -225,7 +225,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
-        {clearTable && <image href={art("clear-table")} x="0" y="342" width="203.57" height="160.32" preserveAspectRatio="none"/>}
+        {clearTable && <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>}
         <InteriorDetails hideVase={clearTable} mask={upgrades} id={id+"room"} />
         <g id={id+"staff"}><Barista reduced={reduced} /></g>
         <defs>

@@ -788,6 +788,11 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-lobby {--tea-line:calc(50% + 15cqw)}
 @media (orientation:portrait) and (max-aspect-ratio:1/2) {
   .cafe-lobby {--tea-line:calc(50% + 27cqw)}
+  .cafe-shell .cafe-lobby .cafe-order-ticket {bottom:min(17%,calc(50% - 72cqw))}
+}
+.table-sugar {
+  position:absolute;left:1%;width:15cqw;top:calc(var(--tea-line) + 1.5cqw);
+  filter:drop-shadow(0 1.1cqw 1cqw #210800bf);pointer-events:none;
 }
 .table-vase {
   position:absolute;left:69.56%;width:31.56%;top:calc(var(--tea-line) - 30cqw);
@@ -802,14 +807,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-lobby .lobby-shortcut,.cafe-lobby .lobby-activities {z-index:9}
 .streak-china {display:block;position:relative;width:120%;margin-left:-10%;filter:drop-shadow(0 .8cqw .45cqw #220900bf)}
 .streak-china img {display:block;width:100%}
-.streak-cup[data-piece="cup5"] .streak-china {filter:sepia(1) saturate(3.6) brightness(1.05) drop-shadow(0 .8cqw .45cqw #220900bf)}
 .streak-china::after {
   content:"";position:absolute;left:26%;width:49%;top:8%;height:19%;border-radius:50%;
   background:radial-gradient(ellipse at 50% 98%,#ffedcd 20%,#ddaf77 65%,#8c5225);
   transition:opacity .45s;
 }
 .streak-cup[data-full=true] .streak-china::after {opacity:0}
-.streak-cup[data-piece="cup5"][data-full=true] .streak-china::after {opacity:1;background:radial-gradient(ellipse,#ad2010,#640b06 70%)}
 .streak-steam::before,.streak-steam::after {
   content:"";position:absolute;bottom:79%;left:44%;width:2cqw;height:8cqw;
   border-left:.9cqw solid #fff9e6;border-radius:50%;filter:blur(.28cqw);opacity:.7;
