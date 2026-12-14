@@ -3,11 +3,13 @@ import { defaults, layoutKey, loadLayout, parseLayout, pieces, placement, type P
 const get = (id:string) => document.getElementById(id)!;
 const frame = document.querySelector("iframe")!;
 const report = (message:string) => document.querySelector("output")!.textContent=message;
-let layout = loadLayout();
+let phone = false;
+const drafts = [loadLayout(),loadLayout(true)];
+let layout = drafts[0]!;
 let selected:Piece = "cup1";
 let preview = false;
 const controls = new Map<keyof Placement, HTMLInputElement[]>();
-const names = ["فنجان ۱","فنجان ۲","فنجان ۳","فنجان ۴","طلایی","گلدان","بلیط"];
+const names = ["فنجان ۱","فنجان ۲","فنجان ۳","فنجان ۴","طلایی","گلدان","بلیط","قندون"];
 const item = (id:Piece) => frame.contentDocument?.querySelector<HTMLElement>('[data-piece="'+id+'"]');
 const clamp = (n:number) => Math.min(100,Math.max(-100,Math.round(n*10)/10));
 
@@ -47,7 +49,7 @@ pieces.forEach((id,i)=>{
   get("items").append(button);
 });
 for(const [key,title,min,max,step] of [
-  ["x","افقی",-100,100,.1],["y","عمودی",-100,100,.1],["size","اندازه ٪",25,200,1],["layer","لایه",1,7,1]
+  ["x","افقی",-100,100,.1],["y","عمودی",-100,100,.1],["size","اندازه ٪",25,200,1],["layer","لایه",1,8,1]
 ] as const) {
   const row=document.createElement("label");
   row.textContent=title;
@@ -93,18 +95,24 @@ function bind() {
   doc.addEventListener("lostpointercapture",()=>{drag=undefined});
 }
 bind();
-get("ratio").onchange=e=>frame.style.aspectRatio=(e.target as HTMLSelectElement).value;
+get("ratio").onchange=e=>{
+  drafts[Number(phone)]=layout;
+  frame.style.aspectRatio=(e.target as HTMLSelectElement).value;
+  phone=(e.target as HTMLSelectElement).value==="9/19.5";
+  layout=drafts[Number(phone)]!;
+  render();
+};
 get("preview").onclick=()=>{preview=!preview;get("preview").textContent=preview?"نمایش کادر":"نمایش بدون کادر";render()};
-get("reset").onclick=()=>{layout[selected]=defaults()[selected];changed()};
-get("all").onclick=()=>{layout=defaults();changed()};
+get("reset").onclick=()=>{layout[selected]=defaults(phone)[selected];changed()};
+get("all").onclick=()=>{layout=defaults(phone);changed()};
 get("save").onclick=()=>{
-  localStorage.setItem(layoutKey,JSON.stringify(layout));
+  localStorage.setItem(layoutKey(phone),JSON.stringify(layout));
   report("ذخیره شد. برای دیدن تغییرات، لابی لوکال را تازه کن.");
 };
 get("export").onclick=()=>{
   const link=document.createElement("a");
   link.href=URL.createObjectURL(new Blob([JSON.stringify(layout,null,2)],{type:"application/json"}));
-  link.download="cafe-table.json";
+  link.download=phone?"cafe-table-tall.json":"cafe-table-regular.json";
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
