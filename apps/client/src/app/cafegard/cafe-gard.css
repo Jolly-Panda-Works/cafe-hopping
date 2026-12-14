@@ -728,10 +728,16 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 
 .cafe-warning .warning-close {
-  position:absolute; top:19%; right:8%; width:10cqw; aspect-ratio:1;
-  border:1px solid #fac961; border-radius:50%; color:#ffedc5; background:#003531;
-  font: bold 7cqw/1 sans-serif; padding:0; cursor:pointer;
+  position:absolute; top:24%; right:13%; transform:translate(50%,-50%);
+  width:max(44px,12cqw); aspect-ratio:1; padding:0; border:0; border-radius:50%;
+  font-size:0; background:transparent; cursor:pointer;
 }
+.cafe-warning .warning-close::before {
+  content:""; display:block; width:12cqw; aspect-ratio:1; margin:auto;
+  background:url("/assets/cafegard/header/plus.webp") center/contain no-repeat;
+  transform:rotate(45deg); filter:drop-shadow(0 .6cqw .6cqw #0009);
+}
+.cafe-warning .warning-close:active::before {transform:rotate(45deg) scale(.92)}
 
 .lobby-activities {
   position:absolute;z-index:3;right:2cqw;top:calc(max(13cqw,48px) + var(--cafe-top-safe) + 1.6cqh);
