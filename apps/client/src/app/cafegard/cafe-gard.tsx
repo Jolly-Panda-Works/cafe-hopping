@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
+import { improvements, UpgradeMenu } from "./cafe-upgrades";
 import { ChallengeArt, Objective } from "./challenge-view";
 import stages from "./stages.json";
 import { colors, challengeFor, challengeTubes } from "./challenges";
@@ -707,6 +708,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const shownTubes = tubes.map((tube, i) =>
     pours.find(p => p.source === i || p.destination === i)?.before[i] ?? tube);
   const visibleCity = progress.arrivedCity;
+  const room = cities[visibleCity]![2];
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
   const lockedControls = busy || pours.length > 0 || !!boardMotion;
   const columns = Math.ceil((shownTubes.length + (addedGlass ? 0 : 1)) / 2);
@@ -760,7 +762,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
-            <LobbyInterior city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
+            <LobbyInterior upgrades={progress.upgrades[room]} city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
             <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()} />
             <button className="club-button" onClick={()=>{setToday(dayKey());setReplay(Math.max(1,currentLevel-1));setNotice("");setDialog("rewards");}}>
               {fa?"باشگاه کافه":"Café club"}{progress.loginDay!==dayKey()?" •":""}
@@ -952,6 +954,13 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
           </section>
         )}
 
+        {dialog==="upgrades" && <UpgradeMenu fa={fa} city={city(visibleCity)} n={n} progress={progress} id={room} close={()=>setDialog(null)}
+          buy={i=>{
+            const cost=improvements[i]![2];
+            if(progress.coins<cost)return warnInsufficientCoins(cost);
+            setProgress(p=>({...p,coins:p.coins-cost,upgrades:{...p.upgrades,[room]:(p.upgrades[room]??0)|(1<<i)}}));
+            setDialog(null);
+          }}/>}
         {dialog==="rewards" && <Modal title={fa?"باشگاه کافه":"Café club"} tone="velvet" dismiss={canDismissHelp}>
           <div className="club-list">
             <p>{fa?"برد متوالی":"Win streak"} {n(progress.streak)} / {n(5)} · {fa?"پاداش ۵۰ سکه":"50 coins"}</p>
@@ -963,6 +972,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             <button disabled={busy || progress.dailyDay===today} onClick={()=>start(dailyStage(dayKey()),true)}>
               {fa?"چالش روزانه · ۷۵ سکه":"Daily challenge · 75 coins"}{progress.dailyDay===today?" ✓":""}
             </button>
+            <button disabled={busy} onClick={()=>setDialog("upgrades")}>{fa?"ارتقای کافه":"Upgrade café"}</button>
             {currentLevel>1 && <div>
               <select aria-label={fa?"انتخاب مرحله":"Choose stage"} value={replay} onChange={e=>setReplay(Number(e.target.value))}>
                 {Array.from({length:currentLevel-1},(_,i)=><option key={i} value={i+1}>{ui.level(n(i+1))} {"★".repeat(progress.stars[i+1]??0)}</option>)}
