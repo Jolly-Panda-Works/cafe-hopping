@@ -1,4 +1,5 @@
-import { Modal } from "./interface";
+import { useState, type ReactNode } from "react";
+import "./cafe-upgrades.css";
 import type {Progress} from "./journey";
 
 export const improvements = [
@@ -11,15 +12,36 @@ export const improvements = [
   ["پیش‌بند رنگی","Tinted apron",500]
 ] as const;
 
-export function UpgradeMenu({fa,city,progress,id,n,buy,close}:{
-  fa:boolean;city:string;progress:Progress;id:string;n:(x:number)=>string;buy:(i:number)=>void;close:()=>void;
+export function UpgradeMenu({fa,city,progress,id,n,buy,busy,preview}:{
+  fa:boolean;city:string;progress:Progress;id:string;n:(x:number)=>string;buy:(i:number)=>void;
+  busy:boolean;preview:(mask:number)=>ReactNode;
 }){
-  return <Modal title={city+" · "+n(progress.coins)+(fa?" سکه":" coins")} tone="velvet" dismiss={close}>
-    <div className="club-list">{improvements.map(([label,en,cost],i)=>{
-      const owned=!!((progress.upgrades[id]??0)&(1<<i));
-      return <button key={en} disabled={owned} onClick={()=>buy(i)}>{fa?label:en} · {owned?"✓":n(cost)}</button>
-    })}<button onClick={close}>{fa?"بازگشت":"Back"}</button></div>
-  </Modal>;
+  const mask=progress.upgrades[id]??0;
+  const [selected,select]=useState(()=>Math.max(0,improvements.findIndex((_,i)=>!(mask&(1<<i)))));
+  const [label,en,cost]=improvements[selected]!;
+  const owned=!!(mask&(1<<selected));
+  const coin="/assets/cafegard/header/coin.webp";
+  return <section className="upgrade-screen">
+    <div className="upgrade-preview" data-item={selected}>
+      {preview(mask|(1<<selected))}
+      <span>{city} · {owned?(fa?"فعال":"Active"):(fa?"پیش‌نمایش":"Preview")}</span>
+    </div>
+    <h2>{fa?label:en}</h2>
+    <button className="upgrade-buy" disabled={busy||owned} onClick={()=>buy(selected)}>
+      {owned?(fa?"✓ فعال":"✓ Active"):<>{fa?"خرید":"Buy"} {n(cost)}<img src={coin} alt={fa?"سکه":"coins"}/></>}
+    </button>
+    <div className="upgrade-list">
+      {improvements.map(([name,english,price],i)=>{
+        const active=!!(mask&(1<<i));
+        return <button key={english} aria-pressed={selected===i} disabled={busy}
+          aria-label={(fa?name:english)+" · "+(active?(fa?"فعال":"Active"):n(price))}
+          onClick={()=>select(i)}>
+          <img alt="" src={"/assets/cafegard/club/upgrade-"+i+".webp"}/>
+          {active?<b>✓</b>:<span dir="ltr">{n(price)}<img src={coin} alt=""/></span>}
+        </button>
+      })}
+    </div>
+  </section>;
 }
 
 // Registered to the same 450-unit lobby painting as the animated barista.
@@ -37,12 +59,5 @@ export function InteriorDetails({mask,id,href,offset,height}:{mask:number;id:str
     <image href={href} width="450" height={height} y={-offset} preserveAspectRatio="none"
       clipPath={"url(#"+id+i+")"} style={{filter:"hue-rotate("+hue+"deg) saturate(1.45)"}}/>
   </g>)}
-  {!!(mask&16) && <g transform="translate(73 235)" stroke="#4c2510" strokeWidth="1">
-    <linearGradient id={id+"brass"}><stop stopColor="#854509"/><stop offset=".38" stopColor="#ffe99d"/><stop offset="1" stopColor="#a7520b"/></linearGradient>
-    <rect width="52" height="42" rx="4" fill={"url(#"+id+"brass)"}/>
-    <rect x="4" y="13" width="44" height="24" rx="2" fill="#211814"/>
-    <circle cx="26" cy="7" r="5" fill="#fff3c3"/><path d="M26 8l2-4"/>
-    <path d="M16 14v8m20-8v8" stroke="#fddc99" strokeWidth="4"/>
-    {[10,30].map(x=><path key={x} transform={"translate("+x+" 26)"} fill="#fff0d3" d="M0 0h12l-2 9H2Z"/>)}
-  </g>}</>;
+  {!!(mask&16) && <image href="/assets/cafegard/club/upgrade-4.webp" x="68" y="221" width="65" height="65"/>}</>;
 }
