@@ -44,3 +44,13 @@
 .club-list select{background:#063b36;margin-inline-end:2cqw}
 .stage-breakdown{inset:56% auto auto 50%;translate:-50% -50%;width:max-content;max-width:96%;color:#ffdc68;background:#002a29ed;border-radius:5cqw;padding:.7cqw 3cqw;font-size:3.7cqw}
 .cafe-cup[data-hint] .cafe-drink{filter:drop-shadow(0 0 6px #65ff78) drop-shadow(0 0 2px gold)}
+
+.stage-objective>div:has(.stage-host){display:flex;align-items:center;justify-content:center;gap:1cqw}
+.stage-objective .stage-host{display:inline-block;flex:none;width:10cqw;height:10cqw}
+.stage-unseal{animation:stage-lift .48s ease-out both}
+.stage-unseal[data-seal="یخ"]{inset:0 -29%;background-image:url("../../lab/art/shards.webp");animation-name:stage-shatter}
+.stage-unseal[data-seal="قفل"]{animation-name:stage-release}
+@keyframes stage-lift{from{scale:1}50%{translate:0 -35%;opacity:1}to{translate:0 -90%;opacity:0}}
+@keyframes stage-shatter{from{scale:.68;filter:brightness(1.7)}to{scale:1.75;rotate:18deg;opacity:0}}
+@keyframes stage-release{30%{scale:1.18;filter:brightness(1.8)}to{translate:0 45%;rotate:17deg;opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage-unseal{display:none}}

@@ -78,6 +78,7 @@ export function Glass({
 }
 
 export type Pour = {
+  release?:string;
   hasKey?: boolean; lockX?: number; lockY?: number;
   source: number;
   destination: number;

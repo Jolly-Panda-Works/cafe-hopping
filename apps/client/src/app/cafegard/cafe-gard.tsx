@@ -9,7 +9,7 @@ import { improvements, UpgradeMenu } from "./cafe-upgrades";
 import { ChallengeArt, Objective } from "./challenge-view";
 import stages from "./stages.json";
 import { colors, challengeFor, challengeTubes } from "./challenges";
-import { blocked, solution, choices, pour, served, won, seconds, type Board } from "../../lab/rules";
+import { blocked, lock, solution, choices, pour, served, won, seconds, type Board } from "../../lab/rules";
 import { completedGlass, visibleColor } from "./visibility";
 import { getTubeArt } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 
@@ -97,7 +97,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const [glassSet, setGlassSet] = useState<GlassSet>("classic");
   const previewCity = typeof window !== "undefined" && location.hostname === "127.0.0.1"
     ? cities.findIndex(([, , id]) => id === new URLSearchParams(location.search).get("city-test")) : -1;
-  const testLevel = import.meta.env.DEV && typeof window !== "undefined" && location.hostname === "127.0.0.1"
+  const testLevel = import.meta.env?.DEV && typeof window !== "undefined" && location.hostname === "127.0.0.1"
     ? Number(new URLSearchParams(location.search).get("stage-test")) : 0;
   const sandbox = Number.isInteger(testLevel) && testLevel > 0 && testLevel <= totalStages;
   const key = `cafe-hopping-progress-${language}${glassTest ? "-glass-test" : ""}`;
@@ -125,6 +125,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const [clockStarted,runClock] = useState(false);
   const [remaining,tickClock] = useState(seconds);
   const history = useRef<Board[]>([]);
+  const [released,setReleased] = useState("");
   const [hint,setHint] = useState<[number,number]>();
   const [selected, setSelected] = useState<number[]>([]);
   const presses = useRef(new Map<number, number>());
@@ -401,7 +402,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       setReplaying(!isDaily && !!progress.stars[next]);
       setLevel(next);
       const special = challengeFor(next);
-      history.current=[]; setHint(undefined);
+      history.current=[]; setHint(undefined); setReleased("");
       setChallenge(special);
       runClock(false);
       tickClock(Math.max(seconds,(special.par ?? 0)*3));
@@ -429,6 +430,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     const challenge = latestChallenge.current;
     const { active, board: next, count } = batch.current;
     if (!active.delete(move)) return;
+    if (move.release) setReleased(move.release);
     setPours([...active]);
     const filled = served(challenge,move.destination);
     if (filled) completedCups.current.push(move.destination);
@@ -471,7 +473,9 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
 
   function choose(index: number, addSource = false) {
     if ((timed && !remaining) || busy || dialog || boardMotion || screen !== "play") return;
+    if (index===2 && pours.some(move=>move.release)) return;
     if (selected.includes(index)) {
+      setHint(undefined);
       setSelected(selected.filter(i => i !== index));
       setInvalid(null);
       setMessage(selected.length > 1 ? copy.destination : copy.guide);
@@ -510,11 +514,13 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       return { x: x - bounds.x, y: y - bounds.y, width, height };
     };
     const move: Pour = {
+      release:lock(challenge,2) && !lock(update,2) ? lock(challenge,2) : undefined,
       hasKey:challenge?.mode==="key" && !challenge.key && from===0,
       source: from, destination: index, amount: next[index]!.length - tube.length,
       color: tubes[from]!.at(-1)!, before: tubes, after: next,
       origin: localRect(source), target: localRect(target),
     };
+    setReleased("");
     history.current.push(challenge); setChallenge(update); setHint(undefined);
     if (move.hasKey) {
       const lock = board.querySelector('[data-glass="2"] .cafe-drink');
@@ -563,6 +569,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       setProgress(p=>({...p,coins:p.coins-cost,hints:p.hints-Number(kind==="hint"&&!video&&!!p.hints)}));
       setSelected([]);setHint(step);setInvalid(null);
       if(step){setSelected([step[0]]);return;}
+      setReleased("");
       if(kind==="undo")history.current.pop();
       const next = kind==="undo" ? previous! : {...challenge,cups:challenge.cups.map((c,i)=>i===chosen?c.toUpperCase():c)};
       const restored = addedGlass && next.cups.length<challenge.cups.length ? {...next,cups:[...next.cups,""]}:next;
@@ -702,6 +709,8 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     setProgress(state => ({ ...state, muted: !state.muted }));
   }
 
+  const beforeRelease = pours.some(m=>m.release) ? history.current.find(b=>lock(b,2) && b.moves===challenge.moves-1) ?? history.current.filter(b=>lock(b,2)).at(-1) : undefined;
+  const displayChallenge = beforeRelease ?? challenge;
   const running = runningPours(pours);
   const occupied = (index: number) => running.find(p => p.source === index || p.destination === index);
   // A queued glass keeps its previous contents until its animation takes over.
@@ -804,7 +813,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             <div className="cafe-counter-scene" data-table={progress.equippedTable} aria-hidden="true"
               style={{ "--table-art": "url(" + shopArt(progress.equippedTable) + ")" } as CSSProperties} />
             {level===1 && !challenge.moves && <div className="stage-objective">{fa?"اول یک لیوان پر و بعد یک لیوان خالی را انتخاب کن.":"Tap a full glass, then an empty one."}</div>}
-            {challenge && <Objective board={challenge} n={n} fa={fa} left={remaining}/>}
+            {challenge && <Objective board={displayChallenge} n={n} fa={fa} left={remaining}/>}
             <div key={attempt} className="cafe-board" role="group" aria-label={copy.board}
               style={{ "--columns": columns } as CSSProperties}>
               {[0, 1].map(row => {
@@ -837,7 +846,8 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
                             <Glass order={challenge?.tip===null && challenge.order ? colors[challenge.order[challenge.delivered??0]!] : undefined} layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
-                            {challenge && !move && <ChallengeArt board={challenge} i={index} fa={fa}/>}
+                            {challenge && !move && <ChallengeArt board={index===2 ? displayChallenge : challenge} i={index} fa={fa}/>}
+                            {index===2 && released && <span className="stage-seal stage-unseal" data-seal={released} aria-hidden="true"/>}
                             {challenge?.tip && tube[0]===colors[challenge.order!.at(-1)!] && filled && !progress.claimedTips.includes(level) && !daily && !move &&
                               <span className="stage-tip" dir="ltr">+{n(15)}{[0,1,2].map(k=><img alt="" key={k} src={art+"/header/coin.webp"}/>)}</span>}
                             {filled && completedGlass(tube) && !move && <Garnish color={tube[0]!} set={activeGlassSet}
@@ -858,7 +868,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             </div>
             <div className="stage-tools">
               <button disabled={lockedControls || !history.current.length} onClick={()=>aid("undo")}>{fa?"برگشت":"Undo"} · {n(20)}</button>
-              <button disabled={lockedControls} onClick={()=>aid("hint")}>{fa?"راهنما":"Hint"} · {progress.hints?(fa?"رایگان":"Free"):n(40)}</button>
+              <button disabled={lockedControls || !!hint} onClick={()=>aid("hint")}>{fa?"راهنما":"Hint"} · {progress.hints?(fa?"رایگان":"Free"):n(40)}</button>
               {challenge?.mode==="hidden" && <button disabled={lockedControls || selected[0]===undefined || !/[a-z]/.test(challenge.cups[selected[0]]!)}
                 onClick={()=>aid("show")}>{fa?"آشکار کن":"Reveal"} · {n(60)}</button>}
               {window.cafeHoppingServices?.rewardedCoins && <button disabled={lockedControls} onClick={()=>aid("hint",true)}>▶ {fa?"راهنما":"Hint"}</button>}
