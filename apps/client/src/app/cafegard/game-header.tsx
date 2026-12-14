@@ -17,18 +17,19 @@ type Props = {
   actionLabel: string;
   walletLabel: string;
   disabled: boolean;
+  back?: boolean;
   tab?: ShopTab;
   onAction: () => void;
   onCoins: () => void;
   onTab: (tab: ShopTab) => void;
 };
 
-export function GameHeader({ fa, title, balance, actionLabel, walletLabel, disabled, tab, onAction, onCoins, onTab }: Props) {
+export function GameHeader({ back, fa, title, balance, actionLabel, walletLabel, disabled, tab, onAction, onCoins, onTab }: Props) {
   return (
     <header className="game-header">
       <div className="game-header-row" dir="ltr">
         <button type="button" disabled={disabled} onClick={onAction} aria-label={actionLabel}>
-          <img src={art + (tab ? "/back.webp" : "/settings.webp")} alt="" />
+          <img src={art + (back || tab ? "/back.webp" : "/settings.webp")} alt="" />
         </button>
         {title && <strong dir={fa ? "rtl" : "ltr"}>{title}</strong>}
         <button type="button" className="game-balance" aria-label={walletLabel}
