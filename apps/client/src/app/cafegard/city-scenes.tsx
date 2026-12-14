@@ -7,7 +7,7 @@ const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
 const paintings = cities.map(([, , id]) => ({
   view: art("view-" + id), medal: art("medal-" + id), mirror: art("view-" + id)
 }));
-export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([art("lobby"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.flatMap(p => Object.values(p))])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
@@ -43,7 +43,10 @@ function RainAudio({ muted }: { muted: boolean }) {
 const cell = 88;
 const columns = 16;
 const coffee = 192;
+const stirStart = 352;
 const fps = 48;
+// The 24 fps clip ends just before the spoon changes shape. Retrace the lift to lower it.
+const stirFrames = Array.from({ length: 221 }, (_, tick) => stirStart + Math.min(tick, 220 - tick) / 2);
 // Keep even the extended pitcher to the left of the machine controls.
 const counterLimit = 7;
 const random = (min: number, max: number) => min + Math.random() * (max - min);
@@ -59,8 +62,7 @@ const tasks = {
   pour: () => withProp(185, [...range(128, 184), ...hold(184, 24), ...range(183, 128)]),
   taste: () => withProp(57, [...range(coffee, coffee + 90), ...hold(coffee + 90, 18),
     ...range(coffee + 91, coffee + 159), ...range(coffee + 54, coffee)]),
-  stir: () => withProp(57, [...range(coffee, coffee + 24), ...range(coffee + 23, coffee),
-    ...range(coffee + 1, coffee + 30), ...range(coffee + 29, coffee)]),
+  stir: () => withProp(57, stirFrames),
   glance: () => [...range(0, 24), ...hold(24, 16), ...range(23, 0)],
 };
 
@@ -140,10 +142,15 @@ function Barista({ reduced }: { reduced: boolean }) {
           const a = frames[i]!;
           const b = frames[i + 1] ?? a;
           const t = clock.frame - i;
-          const blend = a.index === b.index ? 0 : t;
+          // Resolve fractional source frames only within the contiguous stir sequence.
+          const stir = a.index >= stirStart && b.index >= stirStart;
+          const sample = a.index + (b.index - a.index) * t;
+          const first = stir ? Math.floor(sample) : a.index;
+          const second = stir ? Math.ceil(sample) : b.index;
+          const blend = stir ? sample - first : a.index === b.index ? 0 : t;
           body!.setAttribute("transform", `translate(${a.x + (b.x-a.x)*t} ${a.y + (b.y-a.y)*t})`);
-          draw(sprite!, a.index, 1 - blend);
-          draw(overlay!, b.index, blend);
+          draw(sprite!, first, 1 - blend);
+          draw(overlay!, second, blend);
         },
         onComplete: visit,
       });
@@ -166,6 +173,7 @@ function Barista({ reduced }: { reduced: boolean }) {
             <g key={i} ref={ref} style={{ opacity: 1 - i, mixBlendMode: "plus-lighter" }}>
               <image href={art("barista-actions")} width="1408" height="1056" />
               <image href={art("barista-poses")} y="1056" width="1408" height="880" />
+              <image href={art("barista-stir")} y="1936" width="1408" height="352" />
             </g>
           ))}
         </g>
