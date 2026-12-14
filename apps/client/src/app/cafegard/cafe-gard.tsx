@@ -914,10 +914,17 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                   {available && <img className="club-dot" src="/assets/cafegard/club/dot.webp" alt=""/>}
                 </button>)}
               {window.cafeHoppingServices?.rewardedCoins && !progress.ownedGlassSets.includes("vintage") && (
-                <button className="lobby-trial" disabled={busy || !!progress.trial || lockedControls || !!dialog} onClick={()=>void service(async()=>{
+                <button className="lobby-trial"
+                  aria-label={progress.trial
+                    ? (fa ? "لیوان ویژه، "+n(progress.trial)+" مرحله باقی مانده" : "Special glass, "+progress.trial+" levels left")
+                    : (fa ? "با تماشای ویدئو، لیوان ویژه برای ۳ مرحله" : "Watch a video for 3 levels with the special glass")} disabled={busy || !!progress.trial || lockedControls || !!dialog} onClick={()=>void service(async()=>{
                   if(await window.cafeHoppingServices?.rewardedCoins?.()==="earned")setProgress(p=>({...p,trial:3}));
                   else setNotice(ui.adFailed);
-                },ui.adFailed)}>▶ {fa?"لیوان ویژه":"Try stemware"} {progress.trial?n(progress.trial):""}</button>)}
+                },ui.adFailed)}>
+                  <img className="trial-glass" src={art+"/shop/empty-vintage.webp"} alt=""/>
+                  {!progress.trial && <img className="trial-video" src={art+"/scenes/reward-tv.webp"} alt=""/>}
+                  <span>{n(progress.trial || 3)} {fa?"مرحله":"levels"}</span>
+                </button>)}
             </nav>
             <section className="cafe-order-ticket" data-piece="ticket"
               style={{ ...placement(table.ticket), "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
