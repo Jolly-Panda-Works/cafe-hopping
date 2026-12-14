@@ -358,7 +358,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   useLayoutEffect(() => {
     if (reducedMotion) return;
     const elements = sceneLayer.current?.querySelectorAll(
-      ".game-header, .cafe-order-ticket, .lobby-shortcut, .result-body, .cafe-journey h1, .journey-cta, .cafe-loading-status"
+      ".game-header, .lobby-shortcut, .result-body, .cafe-journey h1, .journey-cta, .cafe-loading-status"
     );
     const animations = Array.from(elements ?? [], (node, i) =>
       openPanel(node, node.matches(".game-header, .result-body") ? .35 : .8, i * 35));
