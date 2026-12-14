@@ -6,10 +6,18 @@
 .replay-window {position:relative;border-bottom:2px solid #e8ad41;min-height:0}
 .replay-window>img {width:100%;height:100%;object-fit:cover}
 .replay-window>span {
-  position:absolute;top:3%;left:50%;translate:-50% 0;white-space:nowrap;line-height:1.2;
-  background:linear-gradient(#074739,#002521);border:.45cqw solid #ffca55;border-radius:4cqw;
-  color:#fff1bf;font-size:min(6cqw,3cqh);padding:.6cqw 6cqw;box-shadow:0 2px 4px #0009;
+  position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:center;
+  gap:3cqw;padding:8cqh 0 1.1cqh;line-height:1.15;
+  background:linear-gradient(transparent,rgba(0,20,18,.84) 76%,#001f1b);
+  color:#fff1bf;font-size:min(7.6cqw,3.8cqh);text-shadow:0 2px 3px #000;
 }
+.replay-window>span::before,.replay-window>span::after {
+  content:"";width:17cqw;height:2.2cqw;
+  background:linear-gradient(90deg,transparent,#ffd479);
+  clip-path:polygon(0 42%,87% 42%,93% 0,100% 50%,93% 100%,87% 58%,0 58%);
+}
+.replay-window>span::after {transform:scaleX(-1)}
+.replay-window>span {direction:ltr}
 .replay-viewport {overflow:hidden;min-height:0}
 .replay-track {position:relative;height:100%}
 .replay-grid[aria-hidden=true] {pointer-events:none}
