@@ -47,3 +47,5 @@
 .upgrade-buy img {height:59%}
 .upgrade-screen .upgrade-buy:disabled {background-image:url("/assets/cafegard/club/room-active.webp");width:38%;height:78%;font-size:min(5.5cqw,2.7cqh);color:#fff1bf;cursor:default}
 @media (prefers-reduced-motion:reduce) {.upgrade-screen * {transition:none}}
+
+.room-target[data-item="4"] i {translate:55% -90%}
