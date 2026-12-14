@@ -33,7 +33,7 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
   const active = tab === "tables" ? progress.equippedTable : tab === "decor" ? progress.equippedDecor : glass;
   const items: Item[] = money ? packs.map(amount => ({
     id: String(amount), name: n(amount) + (fa ? " سکه" : " coins"), price: amount, pack: amount,
-    offer: offers.find(o => o.coinAmount === amount), image: shopArt("pack-" + amount), owned: false
+    offer: offers.find(o => !o.bundle && o.coinAmount === amount), image: shopArt("pack-" + amount), owned: false
   })) : tab === "glasses" ? glassSets.map(([id, name], i) => ({
     id, name: fa ? name : glassNames[i]!, price: glassPrices[id], image: shopArt("empty-" + id),
     owned: progress.ownedGlassSets.includes(id), glass: id
@@ -44,6 +44,11 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
       owned: [...progress.ownedDecor, ...progress.ownedTables].includes(id),
       lock: level && !progress.stars[level] ? level : undefined };
   });
+  if(money) for(const offer of offers){
+    if(offer.bundle && !progress.bundles.includes(offer.bundle))items.push({
+      id:"bundle-"+offer.id,name:offer.title,image:"/assets/cafegard/scenes/bundle.webp",price:0,owned:false,offer
+    });
+  }
   const [mine, setMine] = useState(false);
   const [selection, select] = useState<string>(money ? String(packs[1]) : active);
   const swipe = useRef(0);
@@ -103,7 +108,7 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
           {value ? (fa ? "دارایی‌های من" : "My items") : (fa ? "همه" : "All")}
         </button>)}
     </div>
-    <div className="shop-grid" dir="ltr"
+    <div className="shop-grid" data-bundles={money && list.length>4} dir="ltr"
       onTouchStart={e => { swipe.current = e.touches[0]!.clientX; }}
       onTouchEnd={e => {
         const dx = swipe.current - e.changedTouches[0]!.clientX;
@@ -118,7 +123,7 @@ export function Shop({ tab, fa, progress, glass, n, busy, notice, today, offers,
           <img className="shop-thumb" src={item.image} alt="" />
           {item.offer && <bdi className="shop-cash-price">{item.offer.formattedPrice}</bdi>}
           {item.owned ? <img className="shop-check" src={shopArt(item.id === active ? "controls/equipped" : "controls/owned")} alt="" /> :
-            <span className="shop-price">{item.lock ? <ShopLock /> : <>{n(item.price)}<img src={coin} alt="" /></>}</span>}
+            <span className="shop-price">{item.offer?.bundle ? item.name : item.lock ? <ShopLock /> : <>{n(item.price)}<img src={coin} alt="" /></>}</span>}
         </button>)}
     </div>
     {money ? <button className="shop-ad" disabled={busy || !left} onClick={onAd}>

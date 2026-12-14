@@ -27,7 +27,7 @@ import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
 
-import { packs, adReward, dayKey, remainingAds, creditAd, winStage, winDaily, dailyStage, claimGift, gifts, equipSet, equipCosmetic, glassPrices } from "./economy";
+import { bundles, grantBundle, packs, adReward, dayKey, remainingAds, creditAd, winStage, winDaily, dailyStage, claimGift, gifts, equipSet, equipCosmetic, glassPrices } from "./economy";
 import "./coins.css";
 import { Shop } from "./shop";
 import { shopArt, type Cosmetic } from "./catalog";
@@ -631,13 +631,23 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     void service(async () => {
       const bridge = window.cafeHoppingServices;
       const list = bridge?.purchase ? await bridge.getOffers?.() : [];
-      const available = (list ?? []).filter(item => item.id && item.coinAmount && item.formattedPrice);
+      const available = (list ?? []).filter(item => item.id && (item.coinAmount || (item.bundle && Object.hasOwn(bundles,item.bundle))) && item.formattedPrice);
       setOffers(available);
     }, "");
   }
 
   function buy() {
     if (!offer) return;
+    if (offer.bundle) {
+      const id=offer.bundle;
+      if(progress.bundles.includes(id))return;
+      void service(async()=>{
+        if(await window.cafeHoppingServices?.purchase?.(offer.id)!=="purchased"){setNotice(ui.purchaseFailed);return;}
+        setProgress(s=>grantBundle(s,id));
+        setNotice(fa?"بسته به دارایی‌ها اضافه شد":"Bundle added");setDialog(null);
+      },ui.purchaseFailed);
+      return;
+    }
     if (offer.cosmetic) {
       const item = offer.cosmetic;
       if (progress.coins < item[3]) return warnInsufficientCoins(item[3]);
@@ -870,7 +880,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
             clearNotice={() => setNotice("")}
             choose={(item, pack) => {
               setNotice("");
-              if (item.pack) {
+              if (pack?.bundle) {
+                setOffer({...pack,items:bundles[pack.bundle][fa?"fa":"en"]});
+              } else if (item.pack) {
                 if (!pack) { setDialog("warning"); return; }
                 setOffer({ id: pack.id, coinAmount: item.pack, formattedPrice: pack.formattedPrice,
                   title: item.name, items: item.name });
@@ -923,7 +935,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                 )}
               </div>
               <div className="result-actions">
-                <button type="button" aria-label={ui.home} onClick={leaveGame}><img src={sceneArt("nav-home")} alt="" /></button>
+                <button type="button" aria-label={ui.home} disabled={busy} onClick={leaveGame}><img src={sceneArt("nav-home")} alt="" /></button>
                 {screen === "loss"
                   ? <button type="button" onClick={() => start()}>
                       <img src={sceneArt("result-retry")} alt="" />{ui.retry}
@@ -1029,7 +1041,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
         )}
         {dialog === "purchase" && offer && (
           <Modal title={offer.title} tone="velvet" dismiss={busy ? undefined : () => setDialog(null)}>
-            <p>{offer.formattedPrice}</p>
+            {offer.bundle && <p>{offer.items}</p>}<p>{offer.formattedPrice}</p>
             {notice && <p role="status">{notice}</p>}
             <DecorButton onClick={buy} disabled={busy}>{busy ? ui.waiting : ui.purchase}</DecorButton>
             <DecorButton tone="teal" onClick={() => setDialog(null)} disabled={busy}>{ui.back}</DecorButton>

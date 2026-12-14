@@ -34,7 +34,7 @@ export function boardForStage(level: number) {
 }
 
 export type Progress = {
-  streak:number; hints:number; glasses:number; loginDay:string; loginIndex:number; dailyDay:string;
+  bundles:string[]; streak:number; hints:number; glasses:number; loginDay:string; loginIndex:number; dailyDay:string;
   trial:number; upgrades:Record<string,number>; claimedTips:number[];
   coins: number;
   adDay: string;
@@ -53,7 +53,7 @@ export type Progress = {
 };
 
 export const emptyProgress: Progress = {
-  streak:0,hints:0,glasses:0,loginDay:"",loginIndex:0,dailyDay:"",trial:0,upgrades:{},claimedTips:[],
+  bundles:[],streak:0,hints:0,glasses:0,loginDay:"",loginIndex:0,dailyDay:"",trial:0,upgrades:{},claimedTips:[],
   coins: 150, adDay: "", adsClaimed: 0, stars: {}, muted: false,
   vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic",
   ownedDecor: ["fruit"], equippedDecor: "fruit", ownedTables: ["jade"], equippedTable: "jade",
@@ -84,6 +84,7 @@ export function readProgress(key: string): Progress {
       ? Math.max(0, Math.min(savedCity, unlockedCity)) : unlockedCity;
     const counter = (v:unknown,max=9999)=>typeof v==="number" && Number.isSafeInteger(v) && v>=0 && v<=max ? v : 0;
     return {
+      bundles:Array.isArray(saved.bundles)?saved.bundles.filter(x=>typeof x==="string"):[],
       streak:counter(saved.streak,4),hints:counter(saved.hints),glasses:counter(saved.glasses),
       loginDay:typeof saved.loginDay==="string"?saved.loginDay:"",loginIndex:counter(saved.loginIndex,7),
       dailyDay:typeof saved.dailyDay==="string"?saved.dailyDay:"",trial:counter(saved.trial,3),

@@ -5,6 +5,7 @@ export type CafeOffer = {
   title: string;
   items: string;
   formattedPrice: string;
+  bundle?: "starter" | "tehran" | "isfahan";
   coinAmount?: number;
   glassSet?: GlassSet;
   artwork?: "glass" | "bundle";

@@ -78,3 +78,17 @@ export function equipCosmetic(state: Progress, item: Cosmetic): Progress {
   return { ...state, coins, equippedTable: table[0],
     ownedTables: collection(tables, [...state.ownedTables, table[0]], state.stars) };
 }
+
+export const bundles = {
+  starter:{glass:"cut",coins:500,table:undefined,decor:undefined,fa:"۵۰۰ سکه، لیوان تراش",en:"500 coins, cut glass"},
+  tehran:{glass:"rose",coins:0,table:"mahogany",decor:"heart",fa:"لیوان رز، ماهونی، نی قلبی",en:"Rose glass, mahogany, heart straw"},
+  isfahan:{glass:"mosaic",coins:0,table:"navy",decor:"turquoise",fa:"لیوان کاشی، میز نفتی، چتر فیروزه‌ای",en:"Mosaic glass, navy table, teal parasol"},
+} as const;
+export function grantBundle(s:Progress,id:keyof typeof bundles):Progress {
+  const b=bundles[id];
+  if(s.bundles.includes(id))return s;
+  return {...s,coins:s.coins+b.coins,bundles:[...s.bundles,id],
+    ownedGlassSets:[...new Set([...s.ownedGlassSets,b.glass])],
+    ownedTables:b.table?[...new Set([...s.ownedTables,b.table])]:s.ownedTables,
+    ownedDecor:b.decor?[...new Set([...s.ownedDecor,b.decor])]:s.ownedDecor};
+}
