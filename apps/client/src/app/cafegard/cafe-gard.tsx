@@ -152,7 +152,8 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     setDialog("insufficientCoins");
   }
   useEffect(() => {
-    if (screen !== "club" && (!coinShop || screen !== "store")) return;
+    if (screen !== "lobby" && screen !== "club" && (!coinShop || screen !== "store")) return;
+    setToday(dayKey());
     const timer = window.setInterval(() => setToday(dayKey()), 15000);
     return () => window.clearInterval(timer);
   }, [coinShop, screen]);
@@ -209,7 +210,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     const initialGlass = readProgress(key).equippedGlassSet;
     const images = [
       ...["loading", "loading-plaque", "counter", "counter-phone",
-        "ticket-play", "nav-home", "nav-shop",
+        "ticket-play", "nav-home",
         "barista-win", "barista-loss", "result-retry", "result-plus", "bundle"].map(sceneArt),
       ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
       ...["frame", "close", "restart", "vibration", "sound"].map(settingsArt),
@@ -305,7 +306,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   useLayoutEffect(() => {
     if (reducedMotion) return;
     const elements = sceneLayer.current?.querySelectorAll(
-      ".game-header, .cafe-order-ticket, .cafe-lobby-shop, .result-body, .cafe-journey h1, .journey-cta, .cafe-loading-status"
+      ".game-header, .cafe-order-ticket, .lobby-shortcut, .result-body, .cafe-journey h1, .journey-cta, .cafe-loading-status"
     );
     const animations = Array.from(elements ?? [], (node, i) =>
       openPanel(node, node.matches(".game-header, .result-body") ? .35 : .8, i * 35));
@@ -735,6 +736,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   // A queued glass keeps its previous contents until its animation takes over.
   const shownTubes = tubes.map((tube, i) =>
     pours.find(p => p.source === i || p.destination === i)?.before[i] ?? tube);
+  const clubAvailable = progress.loginDay !== today || progress.dailyDay !== today;
   const visibleCity = progress.arrivedCity;
   const room = cities[visibleCity]![2];
   const playStage = Math.min(currentLevel, firstStage(visibleCity) + stagesPerCity - 1);
@@ -792,9 +794,14 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         {screen === "lobby" && (
           <div className="cafe-entry cafe-lobby">
             <LobbyInterior upgrades={progress.upgrades[room]} city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
-            <DecorButton tone="teal" icon="shop" className="icon-control cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()} />
-            <button className="club-button" onClick={()=>{setToday(dayKey());setReplay(Math.max(1,currentLevel-1));setNotice("");changeScene(()=>setScreen("club"));}}>
-              {fa?"باشگاه کافه":"Café club"}{progress.loginDay!==dayKey()?" •":""}
+            <button type="button" className="lobby-shortcut cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()}>
+              <img src="/assets/cafegard/club/store.webp" alt=""/>
+            </button>
+            <button type="button" className="lobby-shortcut club-button"
+              aria-label={(fa?"باشگاه کافه":"Café club") + (clubAvailable ? (fa?"، فعالیت روزانه در دسترس است":", daily activity available") : "")}
+              onClick={()=>{setToday(dayKey());setReplay(Math.max(1,currentLevel-1));setNotice("");changeScene(()=>setScreen("club"));}}>
+              <img src="/assets/cafegard/club/coffee.webp" alt=""/>
+              {clubAvailable && <img className="club-dot" src="/assets/cafegard/club/dot.webp" alt=""/>}
             </button>
             <section className="cafe-order-ticket"
               style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>

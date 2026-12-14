@@ -229,13 +229,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   width: min(13cqw, 3.2rem);
   font-size: min(5.1cqw, 1.25rem);
 }
-.cafe-lobby-shop.icon-control,
 .cafe-order-ticket .primary-icon {
   border: 0;
   background: var(--button-illustration) center / contain no-repeat;
   filter: drop-shadow(0 .15rem .15rem #061d26a6);
 }
-.cafe-lobby-shop .cafe-icon, .cafe-order-ticket .icon-control .cafe-icon { visibility: hidden; }
+.cafe-order-ticket .icon-control .cafe-icon { visibility: hidden; }
 .cafe-shell .primary-icon {
   width: min(16cqw, 4rem);
   color: #fff3cc;
@@ -277,13 +276,24 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   border: 0;
   background: var(--button-illustration) center / contain no-repeat;
 }
-.cafe-lobby-shop {
+.lobby-shortcut {
   position: absolute;
   z-index: 3;
   bottom: calc(3.5cqh + var(--cafe-bottom-safe));
-  right: 5cqw;
+  width: max(48px,min(16cqw,9cqh));
+  aspect-ratio: 1;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 .8cqw .65cqw #0009);
 }
-.cafe-lobby-shop { --button-illustration: url("/assets/cafegard/scenes/nav-shop.webp"); }
+.lobby-shortcut:active { scale: .94; }
+.lobby-shortcut > img { display: block; width: 100%; pointer-events: none; }
+.lobby-shortcut .club-dot { position:absolute; width:29%; top:1%; right:1%; }
+.club-button { left:5cqw; }
+.cafe-lobby-shop { right:5cqw; }
 @keyframes cafe-pin-drop {
   from { opacity: 0; transform: translateY(-2rem) scale(1.25); }
 }

@@ -32,11 +32,10 @@
 .stage-host{width:7cqw;height:7cqw;object-fit:cover;object-position:center 25%;vertical-align:middle;border-radius:50%;margin-inline-end:2cqw}
 
 .stage-tools,.stage-breakdown{position:absolute;inset:auto 2% calc(3cqh + var(--cafe-bottom-safe));display:flex;justify-content:center;align-items:center;gap:1.6cqw;z-index:3}
-.club-button,.stage-tools button,.club-list button,.club-list select,.stage-breakdown button{
+.stage-tools button,.club-list button,.club-list select,.stage-breakdown button{
  background:linear-gradient(#12534b,#002b28);border:1px solid #e8ba60;border-radius:6cqw;
  font:inherit;font-size:3.7cqw;color:#ffefc2;padding:1.6cqw 2.4cqw;box-shadow:0 2px 3px #001c1a8c;cursor:pointer
 }
-.club-button{position:absolute;left:5cqw;bottom:calc(4cqh + var(--cafe-bottom-safe));z-index:3;padding:2cqw 5cqw;font-size:4.7cqw}
 .stage-tools button:disabled,.club-list button:disabled{opacity:.48}
 .club-list{display:grid;gap:1.2cqh;text-align:center;max-height:62cqh;overflow:auto;padding:1cqw 2cqw}
 .club-list p{margin:0;font-size:4cqw}
