@@ -435,11 +435,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .win-countdown {display:grid;place-items:center;height:min(20cqw,10cqh);font-size:min(4.6cqw,2.4cqh);color:#ffe8b6}
 .result-body small[role=status] {font-size:min(4.6cqw,2.4cqh);color:#ffe8b6;text-wrap:balance}
 .result-body button.win-double {
-  display:flex;align-items:center;justify-content:center;gap:2cqw;direction:ltr;
-  width:82cqw;height:7.5cqh;background:url("/assets/cafegard/shop/controls/video.webp") center/100% 100% no-repeat;
-  font-size:min(4.9cqw,2.7cqh);
+  display:flex;align-items:center;justify-content:center;gap:4cqw;direction:ltr;
+  width:72cqw;height:7.5cqh;background:url("/assets/cafegard/shop/controls/video.webp") center/100% 100% no-repeat;
+  font-size:min(6cqw,3.2cqh);
 }
 .win-double img {width:min(9cqw,5cqh)}
+.win-double img:first-child {width:min(11cqw,5.6cqh)}
 .result-body:has(.win-double) h2 {font-size:min(9cqw,4.6cqh)}
 .result-body:has(.win-double) .result-reward img {width:min(11cqw,5.5cqh)}
 .result-body:has(.win-double) .result-reward {font-size:min(8cqw,4cqh)}

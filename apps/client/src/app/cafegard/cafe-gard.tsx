@@ -1059,10 +1059,14 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               </div>
               {screen==="win" && <>
                 {winDetails && <div className="sr-only">{winDetails}</div>}
-                {offersDouble && <button className="win-double" disabled={busy} onClick={()=>void service(async()=>{
+                {offersDouble && <button className="win-double" aria-label={fa?"جایزه دوبرابر! با تماشای ویدیو":"Double reward! Watch a video"} disabled={busy} onClick={()=>void service(async()=>{
                   if(await window.cafeHoppingServices?.rewardedCoins?.()!=="earned"){setNotice(ui.adFailed);return;}
                   setProgress(p=>({...p,coins:p.coins+reward}));setReward(reward*2);setDoubled(true);
-                },ui.adFailed)}><img alt="" src={art+"/shop/controls/play.webp"}/>{fa?"تماشای ویدیو برای جایزهٔ دوبرابر":"Watch video for double reward"}</button>}
+                },ui.adFailed)}>
+                  <img alt="" src={art+"/scenes/reward-tv.webp"}/>
+                  <bdi dir={fa?"rtl":"ltr"}>{fa?"جایزه دوبرابر!":"Double reward!"}</bdi>
+                  <img alt="" src={art+"/header/coin.webp"}/>
+                </button>}
                 {notice && <small role="status">{notice}</small>}
               </>}
               {offersDouble && secondsLeft > 0 ? (
