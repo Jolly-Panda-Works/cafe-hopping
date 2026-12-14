@@ -1,3 +1,4 @@
+import { gsap } from "gsap";
 import { useEffect, useId, useRef } from "react";
 import { cities } from "./journey";
 import "./city-scenes.css";
@@ -65,27 +66,27 @@ const tasks = {
 
 function Barista({ reduced }: { reduced: boolean }) {
   const actor = useRef<SVGGElement>(null);
+  const nextSheet = useRef<SVGGElement>(null);
   const sheet = useRef<SVGGElement>(null);
   useEffect(() => {
     const body = actor.current;
     const sprite = sheet.current;
-    if (reduced || !body?.animate || !sprite) return;
+    const overlay = nextSheet.current;
+    if (reduced || !body || !sprite || !overlay) return;
 
     let x = 2;
     let last: keyof typeof tasks | undefined;
     let returning = false;
-    let movement: Animation;
-    let poses: Animation;
+    let playback: gsap.core.Tween;
+    function draw(layer: SVGGElement, index: number, weight: number) {
+      layer.setAttribute("transform", `translate(-${index % columns * cell} -${Math.floor(index / columns) * cell})`);
+      layer.style.opacity = String(weight);
+    }
 
     function visit() {
-      const positions: Keyframe[] = [];
-      const frames: Keyframe[] = [];
+      const frames: { index: number; x: number; y: number }[] = [];
       function frame(index: number, y = 0) {
-        positions.push({ transform: `translate(${x}px,${y}px)` });
-        frames.push({
-          transform: `translate(-${index % columns * cell}px,-${Math.floor(index / columns) * cell}px)`,
-          easing: "steps(1,end)",
-        });
+        frames.push({ index, x, y });
       }
       function walk(to: number, entering: boolean) {
         const from = x;
@@ -129,27 +130,44 @@ function Barista({ reduced }: { reduced: boolean }) {
       walk(-96, false);
       for (let i = Math.round(random(64, 148)); i > 0; i--) frame(112);
 
-      const duration = (frames.length - 1) * 1000 / fps;
-      movement?.cancel();
-      poses?.cancel();
-      movement = body!.animate(positions, { duration, id: "barista-walk", fill: "both" });
-      poses = sprite!.animate(frames, { duration, id: "barista-actions", fill: "both" });
-      poses.onfinish = visit;
+      // Sample both position and pose from the same clock, including on high-refresh screens.
+      const clock = { frame: 0 };
+      const lastFrame = frames.length - 1;
+      playback = gsap.to(clock, {
+        frame: lastFrame, duration: lastFrame / fps, ease: "none",
+        onUpdate() {
+          const i = Math.floor(clock.frame);
+          const a = frames[i]!;
+          const b = frames[i + 1] ?? a;
+          const t = clock.frame - i;
+          const blend = a.index === b.index ? 0 : t;
+          body!.setAttribute("transform", `translate(${a.x + (b.x-a.x)*t} ${a.y + (b.y-a.y)*t})`);
+          draw(sprite!, a.index, 1 - blend);
+          draw(overlay!, b.index, blend);
+        },
+        onComplete: visit,
+      });
     }
     visit();
     return () => {
-      poses.onfinish = null;
-      poses.cancel();
-      movement.cancel();
+      playback.kill();
+      body.setAttribute("transform", "translate(2 0)");
+      draw(sprite, 0, 1);
+      draw(overlay, 0, 0);
     };
   }, [reduced]);
 
   return <svg x="0" y="202" width="144" height="84" overflow="hidden">
     <g ref={actor} transform="translate(2 0)">
       <svg y="5" width="88" height="82" overflow="hidden">
-        <g ref={sheet}>
-          <image href={art("barista-actions")} width="1408" height="1056" />
-          <image href={art("barista-poses")} y="1056" width="1408" height="880" />
+        {/* Add premultiplied layers so opaque pixels stay opaque halfway through a frame. */}
+        <g style={{ isolation: "isolate" }}>
+          {[sheet, nextSheet].map((ref, i) => (
+            <g key={i} ref={ref} style={{ opacity: 1 - i, mixBlendMode: "plus-lighter" }}>
+              <image href={art("barista-actions")} width="1408" height="1056" />
+              <image href={art("barista-poses")} y="1056" width="1408" height="880" />
+            </g>
+          ))}
         </g>
       </svg>
     </g>
