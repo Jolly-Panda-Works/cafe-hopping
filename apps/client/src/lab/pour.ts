@@ -10,7 +10,7 @@ const smooth = (x:number) => clamp(x)**2 * (3-2*clamp(x));
 // Paint inside the renderer’s clipped liquid band, beneath glass reflections.
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 function lightOrder(ctx:CanvasRenderingContext2D, half:number, top:number, bottom:number) {
-  const phase = still.matches ? .4 : performance.now()/2100 % 1;
+  const phase = still.matches ? .4 : performance.now()/1550 % 1;
   const pulse = .5-.5*Math.cos(phase*2*Math.PI);
   const height = bottom-top;
   ctx.save();
@@ -23,12 +23,12 @@ function lightOrder(ctx:CanvasRenderingContext2D, half:number, top:number, botto
   ctx.globalAlpha = .26+.46*pulse;
   ctx.fillStyle = light;
   ctx.fillRect(-half,top-half,half*2,height+2*half);
-  // A soft travelling reflection, with no rectangular stroke or icon layer.
+  // A narrow travelling reflection, with no rectangular stroke or icon layer.
   const x = (phase*3-1.5)*half;
-  const wave = ctx.createLinearGradient(x-half*.65,top,x+half*.65,top+height*.36);
+  const wave = ctx.createLinearGradient(x-half*.44,top,x+half*.44,top+height*.36);
   wave.addColorStop(0,"#ff970000");
   wave.addColorStop(.45,"#ffcf7e80");
-  wave.addColorStop(.56,"#fff5b8b0");
+  wave.addColorStop(.56,"#fffadcfa");
   wave.addColorStop(1,"#ff970000");
   ctx.fillStyle = wave;
   ctx.fillRect(-half,top-half,half*2,height+2*half);
@@ -111,7 +111,7 @@ export function animatePour(table:HTMLElement, before:Board, after:Board, form:G
     moving.style.transformOrigin = px+"px "+py+"px";
     jet.style.left = center-bounds.left+"px";
     jet.style.backgroundColor = glassLiquidColor(paints[src.at(-1) as Shade]);
-    const lift = 290, drain = 300+85*amount, travel = 115;
+    const lift = 240, drain = 265+80*amount, travel = 105;
     const started = performance.now();
     function draw(now:number) {
       const t = (now-started)/(preview ? 1.45 : 1)-lift;
@@ -129,7 +129,7 @@ export function animatePour(table:HTMLElement, before:Board, after:Board, form:G
       const distance = goal.top+b.surface(received)-exit;
       jet.style.top = exit-bounds.top+distance*tail**2+"px";
       jet.style.height = distance*(head**2-tail**2)+"px";
-      jet.style.width = a.g.w*.09*Math.min(1,head*3,(1-tail)*3)+"px";
+      jet.style.width = a.g.w*.107*Math.min(1,head*3,(1-tail)*3)+"px";
       jet.hidden = head<=tail;
       // The key sits midway through the original third layer until it drains.
       if (key) {
