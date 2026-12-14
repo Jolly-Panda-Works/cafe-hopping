@@ -958,15 +958,10 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
           <div className="cafe-entry cafe-journey">
             <CityScene city={destination} arrival />
             <h1 className="arrival-title">{language === "fa" ? "به " + city(destination) + " خوش اومدی!" : "Welcome to " + city(destination) + "!"}</h1>
-            <div className="city-finish">
-              <div className="arrival-range" dir={fa ? "rtl" : "ltr"}>
-                {fa ? "مراحل" : "Stages"} {n(firstStage(destination))} {fa ? "تا" : "to"} {n(firstStage(destination) + stagesPerCity - 1)}
-              </div>
-              <button type="button" className="journey-cta" onClick={() => changeScene(() => {
-                setProgress(state => ({ ...state, arrivedCity: destination }));
-                setScreen("lobby");
-              })}>{language === "fa" ? "ورود به کافه" : "Enter café"}</button>
-            </div>
+            <button type="button" className="journey-cta" onClick={() => changeScene(() => {
+              setProgress(state => ({ ...state, arrivedCity: destination }));
+              setScreen("lobby");
+            })}>{language === "fa" ? "ورود به کافه" : "Enter café"}</button>
           </div>
         )}
         {screen === "play" && (
