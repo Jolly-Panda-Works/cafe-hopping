@@ -24,6 +24,7 @@ import { Glass, PourAnimation, type Pour } from "./pour-animation";
 import { openPanel, preparePanelMotion } from "./panel-motion";
 import { SceneTransitionManager } from "./scene-transition-manager";
 import { getTestGlass, glassSets, prepareGlassTextures, type GlassSet } from "./glass-test";
+import { bazaarOffers, creditReceipt, deliverBazaar, hasBazaar } from "./bazaar";
 import type { CafeOffer } from "./services";
 import "./cafe-gard.css";
 import "./scene-transition.css";
@@ -198,7 +199,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     setSystemReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
     setReady(true);
   }, [glassTest, key, previewCity]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ready || sandbox || previewCity >= 0) return;
     try { localStorage.setItem(key, JSON.stringify(progress)); } catch {}
   }, [key, progress, ready, previewCity]);
@@ -636,13 +637,24 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     });
   }
 
+  const bazaarEnabled = fa && ready && !sandbox && previewCity < 0 && !glassTest && hasBazaar();
+  function saveReceipt(receipt: Parameters<typeof creditReceipt>[1]) {
+    flushSync(() => setProgress(state => creditReceipt(state, receipt)));
+    if (!readProgress(key).bazaarTokens.includes(receipt.token)) throw new Error("Receipt not saved");
+  }
+
   function loadPrices() {
     void service(async () => {
       const bridge = window.cafeHoppingServices;
+      if (bazaarEnabled) {
+        await deliverBazaar(saveReceipt);
+        setOffers(await bazaarOffers());
+        return;
+      }
       const list = bridge?.purchase ? await bridge.getOffers?.() : [];
       const available = (list ?? []).filter(item => item.id && (item.coinAmount || (item.bundle && Object.hasOwn(bundles,item.bundle))) && item.formattedPrice);
       setOffers(available);
-    }, "");
+    }, ui.storeUnavailable);
   }
 
   function buy() {
@@ -675,6 +687,12 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     const pack = packs.find(amount => amount === offer.coinAmount);
     if (!pack) return;
     void service(async () => {
+      if (bazaarEnabled) {
+        if (!await deliverBazaar(saveReceipt, offer)) { setNotice("خرید لغو شد."); return; }
+        setDialog(null);
+        setNotice("+" + coins(pack));
+        return;
+      }
       const result = await window.cafeHoppingServices?.purchase?.(offer.id);
       if (result !== "purchased") { setNotice(ui.purchaseFailed); return; }
       setProgress(state => ({ ...state, coins:state.coins + pack }));

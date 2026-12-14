@@ -28,6 +28,7 @@ export type Progress = {
   bundles:string[]; streak:number; hints:number; glasses:number; loginDay:string; loginIndex:number; dailyDay:string;
   trial:number; upgrades:Record<string,number>; claimedTips:number[];
   coins: number;
+  bazaarTokens: string[];
   adDay: string;
   adsClaimed: number;
   stars: Record<number, number>;
@@ -45,7 +46,7 @@ export type Progress = {
 
 export const emptyProgress: Progress = {
   bundles:[],streak:0,hints:0,glasses:0,loginDay:"",loginIndex:0,dailyDay:"",trial:0,upgrades:{},claimedTips:[],
-  coins: 150, adDay: "", adsClaimed: 0, stars: {}, muted: false,
+  bazaarTokens: [], coins: 150, adDay: "", adsClaimed: 0, stars: {}, muted: false,
   vibration: false, arrivedCity: 0, ownedGlassSets: ["classic"], equippedGlassSet: "classic",
   ownedDecor: ["fruit"], equippedDecor: "fruit", ownedTables: ["jade"], equippedTable: "jade",
 };
@@ -81,6 +82,7 @@ export function readProgress(key: string): Progress {
       dailyDay:typeof saved.dailyDay==="string"?saved.dailyDay:"",trial:counter(saved.trial,3),
       upgrades:Object.fromEntries(Object.entries(saved.upgrades??{}).map(([id,v])=>[id,counter(v,127)])),
       claimedTips:Array.isArray(saved.claimedTips)?saved.claimedTips.filter(n=>counter(n,totalStages)>0):[],
+      bazaarTokens: Array.isArray(saved.bazaarTokens) ? saved.bazaarTokens.filter(t => typeof t === "string") : [],
       coins: Number.isSafeInteger(saved.coins) && saved.coins! >= 0 ? saved.coins! : 0,
       adDay: typeof saved.adDay === "string" ? saved.adDay : "",
       adsClaimed: Number.isSafeInteger(saved.adsClaimed) ? Math.max(0, saved.adsClaimed!) : 0,
