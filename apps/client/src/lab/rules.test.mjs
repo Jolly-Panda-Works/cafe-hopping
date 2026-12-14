@@ -69,6 +69,8 @@ test("wrong first order forfeits only the tip", () => {
 test("guided examples unlock, tip and demonstrate the jug without trapping the player", () => {
   for (const [mode,{ steps }] of Object.entries(examples)) {
     const end = steps.reduce((state,[from,to])=>move(state,from,to), initial(mode));
+    if (mode === "key") assert.ok(end.key);
+    if (mode === "chain") assert.equal(end.chain,2);
     if (mode === "lid") assert.equal(lock(end,2),"");
     if (mode === "order") assert.equal(bonus(end),15);
     if (mode === "pitcher") assert.deepEqual(end.cups.slice(4),["Y","G"]);

@@ -153,5 +153,5 @@ header:after{content:"";position:absolute;left:50%;bottom:-1px;width:7px;height:
 
 .example{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 3%;background:#062322;color:#fff4d8;font-size:13px}
 .example button{flex:none;padding:6px 12px;border-radius:22px;border-color:#ffc657;color:#ffda8b}
-.link-arrow{position:absolute;left:64.65%;top:23%;transform:translate(-50%,-50%);font:32px Arial;color:#ffd46b;text-shadow:0 2px 3px #331900;pointer-events:none}
-@media(max-width:740px){.link-arrow{left:66.33%;font-size:23px}}
+
+.play:has([data-seal="درپوش"]) .cup[data-index="1"] .vessel{filter:drop-shadow(0 0 6px #ffcd5c)}

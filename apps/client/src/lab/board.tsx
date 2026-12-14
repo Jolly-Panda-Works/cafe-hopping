@@ -69,9 +69,9 @@ function mark(b: Board, i: number) {
   const seal = lock(b,i);
   if (seal) return seal;
   if (served(b,i)) return "✓ آماده";
-  if (b.mode === "key" && !i && !b.key) return "کلید";
+  if (b.mode === "key" && !i && !b.key) return "کلید آبی";
   if (b.mode === "chain" && i === [0,3][b.chain]) return "از اینجا";
-  if (b.mode === "lid" && i===1 && lock(b,2)) return "کلید ۳";
+  if (b.mode === "lid" && i===1 && lock(b,2)) return "هدف "+fa(b.cups[1]!.length ? b.cups[1]!.split("").filter(c=>c===b.cups[1]![0]).length : 0)+"/۴";
   if (i !== 4) return "";
   switch(b.mode) {
     case "fixed": return "ثابت";
@@ -104,7 +104,7 @@ function Cup({ b, i, picked, hint, click, previous }: {
       {(seal === "درپوش" || opening === "درپوش") && <span className={opening ? "lid lift-off" : "lid"} />}
       {seal === "قفل" && <span className="belt" />}
       {seal === "زنجیر" && <span className="chain" />}
-      {label === "کلید" && <span className="key" />}
+      {label === "کلید آبی" && <span className="key" />}
       {label === "ثابت" && <span className="base" />}
       {label === "فقط آبی" && <span className="ring" />}
       {served(b,i) && <RimFruit src={"/assets/cafegard/garnish/"+paints[layers[0] as Shade]+".webp"} cluster={layers[0]==="B"} />}
@@ -169,6 +169,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
       ? route.current.slice(1) : [];
     setHistory([...history,after]);
     if (!won(after) && !choices(after).length) tell("حرکتی نمانده. یک حرکت برگرد.");
+    else if (mode==="chain" && after.chain !== b.chain) tell(after.chain===1 ? "۴ باز شد. حالا از ۴ بریز تا زنجیر بشکند." : "زنجیر شکست. هر دو لیوان آزادند.");
     else if (lock(b,2) && !lock(after,2)) tell("لیوان ۳ آزاد شد!");
   }
   function help() {
@@ -203,8 +204,9 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
       <span>{demo.captions[b.moves]}</span>
       <button onClick={()=>click(step[1],step[0])}>اجرای گام {fa(b.moves+1)}</button>
     </div>}
+    {!followsExample && mode==="chain" && b.chain < 2 && <div className="example">{b.chain ? "از ۴ شربت بریز تا زنجیر بشکند." : "از ۱ شربت بریز تا ۴ باز شود."}</div>}
+    {!followsExample && mode==="lid" && lock(b,2) && <div className="example">فقط لیوان ۲ را تک‌رنگ و پر کن تا درپوش ۳ برداشته شود.</div>}
     <div className="table">
-      {mode === "lid" && lock(b,2) && <span className="link-arrow" aria-hidden="true">➜</span>}
       {b.cups.map((_,i) => <Cup key={i} b={b} previous={history.at(-2)} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
       {(done || expired) && <div className="outcome" role="status">
         <img className="portrait" alt="" src={"/assets/cafegard/scenes/barista-"+(expired?"loss":"win")+".webp"} />
