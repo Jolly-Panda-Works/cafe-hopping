@@ -34,6 +34,18 @@ public class BazaarStore extends Plugin {
     }
 
     @PluginMethod
+    public void version(PluginCall call) {
+        try {
+            JSObject result = new JSObject();
+            result.put("name", getContext().getPackageManager()
+                .getPackageInfo(getContext().getPackageName(), 0).versionName);
+            call.resolve(result);
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            call.reject("Version unavailable");
+        }
+    }
+
+    @PluginMethod
     public void status(PluginCall call) {
         run(call, () -> BazaarSignIn.getLastSignedInAccount(getActivity(), getActivity(),
             response -> account(call, response != null && response.getData() != null)));

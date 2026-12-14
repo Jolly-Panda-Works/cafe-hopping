@@ -35,6 +35,6 @@
 .bazaar-settings button:nth-child(3) i { background-position: 100% 0; }
 .bazaar-settings button:nth-child(4) i { background-position: 0 100%; }
 .bazaar-settings button:last-of-type i { background-position: 50% 0; }
-.bazaar-settings button:last-of-type, .bazaar-settings span { grid-column: 1 / -1; text-align: center; }
+.bazaar-settings button:last-of-type, .bazaar-settings small { grid-column: 1 / -1; text-align: center; }
 .bazaar-settings button:active { transform: scale(.97); }
-.bazaar-settings span { user-select: text; }
+.bazaar-settings small { font-size: 3.6cqw; line-height: 1.2; color: #f4d293; }

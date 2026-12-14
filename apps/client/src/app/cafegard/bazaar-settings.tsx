@@ -1,10 +1,12 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { useEffect, useState } from "react";
+import { version as localVersion } from "../../../package.json";
 import "./bazaar-settings.css";
 
 type Update = "NEW_VERSION_AVAILABLE" | "NEW_VERSION_DOWNLOADED" | "NO_NEW_VERSION" | "UNKNOWN";
 type Account = { signedIn: boolean };
 const store = registerPlugin<{
+  version(): Promise<{ name: string }>;
   status(): Promise<Account>;
   login(): Promise<Account>;
   checkUpdate(): Promise<{state: Update}>;
@@ -14,12 +16,14 @@ const store = registerPlugin<{
 export function BazaarSettings({ warn }: { warn: (message: string) => void }) {
   const native = Capacitor.isPluginAvailable("BazaarStore");
   const local = !Capacitor.isNativePlatform() && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const [gameVersion, setGameVersion] = useState(native ? "" : localVersion);
   const [signedIn, setSignedIn] = useState(false);
   const [version, setVersion] = useState<Update>("UNKNOWN");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!native) return;
     let current = true;
+    void store.version().then(({ name }) => { if (current) setGameVersion(name); }).catch(() => {});
     function refresh() {
       if (document.hidden) return;
       void store.status().then(result => {
@@ -68,5 +72,6 @@ export function BazaarSettings({ warn }: { warn: (message: string) => void }) {
     <button disabled={busy} onClick={() => run("review")}><i aria-hidden="true" />امتیاز و نظر</button>
     <button disabled={busy} onClick={() => run("games")}><i aria-hidden="true" />سایر بازی‌ها</button>
     <button disabled={busy} onClick={() => run("contact")}><i aria-hidden="true" />ارتباط با سازنده</button>
+    {gameVersion && <small>نسخه <bdi dir="ltr">{gameVersion}</bdi></small>}
   </section>;
 }
