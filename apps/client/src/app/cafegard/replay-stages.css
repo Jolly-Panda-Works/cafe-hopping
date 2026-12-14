@@ -1,0 +1,52 @@
+.replay-screen {
+  position:absolute; inset:calc(max(13cqw,48px) + var(--cafe-top-safe) + 2px) 0 var(--cafe-bottom-safe);
+  display:grid;grid-template-rows:min(54cqw,26cqh) minmax(0,1fr) min(24cqw,12cqh);
+  background:linear-gradient(#00211db5,#001916e6),url("/assets/cafegard/shop/jade.webp") center/cover;
+}
+.replay-window {position:relative;border-bottom:2px solid #e8ad41;min-height:0}
+.replay-window>img {width:100%;height:100%;object-fit:cover}
+.replay-window label {
+  position:absolute;top:3%;left:50%;translate:-50% 0;white-space:nowrap;line-height:1.2;
+  background:linear-gradient(#074739,#002521);border:.45cqw solid #ffca55;border-radius:4cqw;
+  color:#fff1bf;font-size:min(6cqw,3cqh);padding:.6cqw 6cqw;box-shadow:0 2px 4px #0009;
+}
+.replay-window label span {font: bold 4cqw Arial;color:#ffca55}
+.replay-window select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.replay-window label:focus-within {outline:2px solid white}
+.replay-grid {
+  display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(3,minmax(0,1fr));
+  padding:2cqh 4.5cqw .6cqh;gap:min(2.4cqw,1.3cqh) 3cqw;touch-action:pan-y;
+}
+.replay-screen button {border:none;padding:0;background:none;cursor:pointer;font:inherit;color:#032d26}
+.replay-screen button:disabled {cursor:default}
+.replay-grid button {
+  min-height:0;position:relative;display:grid;grid-template-rows:54% 46%;place-items:center;
+  font-size:min(7.7cqw,4cqh);line-height:1;isolation:isolate;border-radius:4cqw;
+}
+.replay-grid button::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url("/assets/cafegard/club/paper.webp") center/100% 100% no-repeat;
+  filter:drop-shadow(0 .6cqw .4cqw #0009);
+}
+.replay-grid button[aria-pressed=true]::before {
+  background-image:url("/assets/cafegard/club/gold.webp");filter:drop-shadow(0 0 1.25cqw #ffd339);
+}
+.replay-grid button:disabled::before {filter:brightness(.72) saturate(.56)}
+.replay-grid button>span:first-child {align-self:end}
+.replay-stars {display:flex;align-items:center;justify-content:center;gap:3%;height:100%;width:100%;padding-bottom:4%}
+.replay-stars img {width:min(6cqw,3.2cqh);filter:drop-shadow(0 .4cqw .25cqw #8c4c0a99)}
+.replay-stars img[data-earned=false] {filter:grayscale(1) brightness(.66);opacity:.73}
+.replay-lock {height:69%;padding-bottom:3%}
+.replay-screen footer {display:grid;grid-template-columns:12% 1fr 12%;align-items:center;gap:3cqw;padding:0 5cqw}
+.replay-screen footer img {width:100%;display:block}
+.replay-screen footer button:last-child img {scale:-1 1}
+.replay-screen footer button:disabled {opacity:.35}
+.replay-screen footer button:nth-child(2) {
+  height:68%;font-size:min(8cqw,4.2cqh);background:url("/assets/cafegard/shop/controls/gold.webp") center/100% 100% no-repeat;
+}
+.replay-screen button:enabled:active {scale:.96}
+
+.replay-grid:has(>button:nth-child(4):last-child) {
+  grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+  padding:6cqh 11cqw;gap:2cqh 4cqw;
+}

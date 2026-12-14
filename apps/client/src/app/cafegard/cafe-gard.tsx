@@ -1,5 +1,6 @@
 "use client";
 
+import { ReplayStages } from "./replay-stages";
 import { DailyGifts } from "./daily-gifts";
 import { ClubHome } from "./club-home";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
@@ -61,8 +62,8 @@ const audio = "/assets/home/color-sort";
 const music = `${audio}/cafe-acoustic.mp3`;
 const skins = ["gold", "bright", "pressed", "teal", "red", "gray"];
 const sounds = { transition: "glass-entry.wav", select: "glass-clink.wav", pour: "sharbat-pour.wav", land: "glass-land.wav", filled: "glass-full.wav" } as const;
-type Screen = "gifts" | "club" | "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
-type DialogName = "replay" | "upgrades" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
+type Screen = "replay" | "gifts" | "club" | "intro" | "loading" | "lobby" | "complete" | "route" | "play" | "store" | "win" | "loss";
+type DialogName = "upgrades" | "settings" | "help" | "reward" | "purchase" | "warning" | "insufficientCoins";
 type BoardMotion = "enter" | "settle" | "exit" | null;
 const multiSelectDelay = 350;
 const entryDuration = 260;
@@ -775,11 +776,11 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             </div>
           </div>
         )}
-        {(screen === "gifts" || screen === "club" || screen === "lobby" || screen === "play" || screen === "store") && (
-          <GameHeader fa={fa} back={screen==="club" || screen==="gifts"} title={screen==="gifts" ? (fa?"هدیه روزانه":"Daily gift") : screen==="club" ? (fa?"باشگاه کافه":"Café club") : screen === "play" ? ui.level(n(level)) : screen === "lobby" ? undefined : fa ? "فروشگاه" : "Shop"}
-            actionLabel={screen === "store" || screen==="club" || screen==="gifts" ? ui.back : ui.settings}
+        {(screen === "replay" || screen === "gifts" || screen === "club" || screen === "lobby" || screen === "play" || screen === "store") && (
+          <GameHeader fa={fa} back={screen==="club" || screen==="gifts" || screen==="replay"} title={screen==="replay" ? (fa?"تکرار مراحل":"Replay") : screen==="gifts" ? (fa?"هدیه روزانه":"Daily gift") : screen==="club" ? (fa?"باشگاه کافه":"Café club") : screen === "play" ? ui.level(n(level)) : screen === "lobby" ? undefined : fa ? "فروشگاه" : "Shop"}
+            actionLabel={screen === "store" || screen==="club" || screen==="gifts" || screen==="replay" ? ui.back : ui.settings}
             onAction={() => {
-              if (screen==="gifts") return changeScene(()=>setScreen("club"));
+              if (screen==="gifts" || screen==="replay") return changeScene(()=>setScreen("club"));
               if (screen==="club") return changeScene(()=>setScreen("lobby"));
               if (screen !== "store") return setDialog("settings");
               changeScene(() => { setShopTab("glasses"); setScreen(storeOrigin); });
@@ -801,7 +802,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             </button>
             <button type="button" className="lobby-shortcut club-button"
               aria-label={(fa?"باشگاه کافه":"Café club") + (clubAvailable ? (fa?"، فعالیت روزانه در دسترس است":", daily activity available") : "")}
-              onClick={()=>{setToday(dayKey());setReplay(Math.max(1,currentLevel-1));setNotice("");changeScene(()=>setScreen("club"));}}>
+              onClick={()=>{setToday(dayKey());setReplay(progress.stars[currentLevel] ? currentLevel : Math.max(1,currentLevel-1));setNotice("");changeScene(()=>setScreen("club"));}}>
               <img src="/assets/cafegard/club/coffee.webp" alt=""/>
               {clubAvailable && <img className="club-dot" src="/assets/cafegard/club/dot.webp" alt=""/>}
             </button>
@@ -1010,23 +1011,15 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         {screen==="club" && <ClubHome fa={fa} n={n} progress={progress} busy={busy} today={today}
           openGifts={()=>changeScene(()=>setScreen("gifts"))}
           daily={()=>start(dailyStage(dayKey()),true)}
-          replay={()=>setDialog("replay")} upgrades={()=>setDialog("upgrades")}
+          replay={()=>changeScene(()=>setScreen("replay"))} upgrades={()=>setDialog("upgrades")}
           trial={window.cafeHoppingServices?.rewardedCoins && !progress.ownedGlassSets.includes("vintage") ?
             ()=>void service(async()=>{
               if(await window.cafeHoppingServices?.rewardedCoins?.()==="earned")setProgress(p=>({...p,trial:3}));
               else setNotice(ui.adFailed);
             },ui.adFailed) : undefined}
           notice={notice}/>}
-        {dialog==="replay" && <Modal title={fa?"تکرار مراحل":"Replay"} tone="velvet" dismiss={canDismissHelp}>
-          <div className="club-list">
-            <select aria-label={fa?"انتخاب مرحله":"Choose stage"} value={replay} onChange={e=>setReplay(Number(e.target.value))}>
-              {Object.entries(progress.stars).filter(([id])=>Number(id)<=totalStages).map(([id,count])=>
-                <option key={id} value={id}>{ui.level(n(Number(id)))} {"★".repeat(count)}</option>)}
-            </select>
-            <button disabled={busy} onClick={()=>start(replay,false)}>{fa?"تکرار":"Replay"}</button>
-            <button disabled={busy} onClick={canDismissHelp}>{ui.back}</button>
-          </div>
-        </Modal>}
+        {screen==="replay" && <ReplayStages fa={fa} n={n} city={city} stars={progress.stars}
+          selected={replay} select={setReplay} busy={busy} play={()=>start(replay,false)} />}
         {dialog === "settings" && (
           <Modal title={ui.settings} className="cafe-settings" dismiss={() => setDialog(null)}>
             <button type="button" className="cafe-settings-close" aria-label={language === "fa" ? "بستن" : "Close"}
