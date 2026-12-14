@@ -38,3 +38,4 @@
 .bazaar-settings button:last-of-type, .bazaar-settings small { grid-column: 1 / -1; text-align: center; }
 .bazaar-settings button:active { transform: scale(.97); }
 .bazaar-settings small { font-size: 3.6cqw; line-height: 1.2; color: #f4d293; }
+.bazaar-settings small bdi { font: inherit; margin-right: .25em; }

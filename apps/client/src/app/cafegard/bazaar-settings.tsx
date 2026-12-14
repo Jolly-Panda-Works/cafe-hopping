@@ -72,6 +72,6 @@ export function BazaarSettings({ warn }: { warn: (message: string) => void }) {
     <button disabled={busy} onClick={() => run("review")}><i aria-hidden="true" />امتیاز و نظر</button>
     <button disabled={busy} onClick={() => run("games")}><i aria-hidden="true" />سایر بازی‌ها</button>
     <button disabled={busy} onClick={() => run("contact")}><i aria-hidden="true" />ارتباط با سازنده</button>
-    {gameVersion && <small>نسخه <bdi dir="ltr">{gameVersion}</bdi></small>}
+    {gameVersion && <small>نسخه <bdi dir="ltr">{gameVersion.replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹".charAt(Number(digit)))}</bdi></small>}
   </section>;
 }
