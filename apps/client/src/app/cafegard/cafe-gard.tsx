@@ -1,6 +1,7 @@
 "use client";
 
 import { ReplayStages } from "./replay-stages";
+import { TicketLabel } from "./ticket-label";
 import { DailyGifts } from "./daily-gifts";
 import { ClubHome } from "./club-home";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
@@ -808,7 +809,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             </button>
             <section className="cafe-order-ticket"
               style={{ "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
-              <div><h2>{city(visibleCity)}</h2><p>{ui.level(n(playStage))}</p></div>
+              <TicketLabel city={city(visibleCity)} stage={ui.level(n(playStage))} />
               <DecorButton icon="play" className="icon-control primary-icon" aria-label={ui.play} onClick={() => start(playStage)} />
             </section>
           </div>

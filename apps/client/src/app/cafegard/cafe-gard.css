@@ -254,24 +254,29 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   direction: ltr;
   padding: 2cqh 7cqw 2.4cqh 6cqw;
   rotate: -5deg;
-  background: var(--ticket-art) center / contain no-repeat;
+  background: var(--ticket-art) center / 100% 100% no-repeat;
   color: #093e43;
   filter: drop-shadow(.1rem .32rem .26rem #210e06a6);
   text-align: center;
 }
 .cafe-shell[dir="rtl"] .cafe-order-ticket > div { direction: rtl; }
-.cafe-order-ticket h2 { font-size: 6.3cqw; margin: 0; line-height: 1.12; overflow-wrap: anywhere; }
+.cafe-order-ticket > div {
+  position:absolute;
+  left:16%; width:39%; top:21%;
+  white-space:nowrap;
+}
+.cafe-order-ticket h2 { font-size:6.3cqw; margin:0; line-height:7cqw; }
 .cafe-order-ticket p {
-  margin: .35em 0 0;
-  padding-top: .2em;
-  border-top: 1px solid #ad772e90;
-  font-size: 4cqw;
-  white-space: nowrap;
+  margin:0;
+  border-top:1px solid #ad772e90;
+  font-size:3.85cqw;
+  line-height:5.4cqw;
 }
 .cafe-order-ticket .icon-control:has([data-icon="play"]) {
   --button-illustration: url("/assets/cafegard/scenes/ticket-play.webp");
 }
 .cafe-order-ticket .primary-icon {
+  grid-column:2;
   width: 21cqw;
   border: 0;
   background: var(--button-illustration) center / contain no-repeat;
