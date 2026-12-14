@@ -56,7 +56,8 @@ function mark(b: Board, i: number) {
   }
 }
 
-function Cup({ b, i, form, picked, hint, click, previous }: {
+function Cup({ b, i, form, picked, hint, click, previous, reward, clearReward }: {
+  reward:number; clearReward:()=>void;
   b: Board; form: GlassSet; previous?: Board; i: number; picked: boolean; hint?: Move; click: () => void;
 }) {
   const layers = b.cups[i]!, seal = lock(b,i), label = mark(b,i);
@@ -85,6 +86,11 @@ function Cup({ b, i, form, picked, hint, click, previous }: {
       {b.mode === "hidden" && Array.from(layers,(c,k) => c === c.toLowerCase() &&
         <span key={k} className="secret" style={{bottom:(9+k*21)+"%"}}>؟</span>)}
     </span>
+    {reward > 0 && <span className="tip-flight" aria-hidden="true"
+      onAnimationEnd={event=>{ if (event.target===event.currentTarget) clearReward(); }}>
+      {[0,1,2,3,4].map(n=><img key={n} src="/assets/cafegard/header/coin.webp" alt=""/>)}
+      <strong dir="ltr">+{fa(reward)}</strong>
+    </span>}
     <span className="tag">{fa(i+1)}{(guide || label) && <b>{guide || label}</b>}</span>
   </button>;
 }
@@ -97,6 +103,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
   const [history,setHistory] = useState(() => [initial(mode)]);
   const table = useRef<HTMLDivElement>(null);
   const [shown,show] = useState(0);
+  const [rewardCup,rewardAt] = useState<number>();
   const [preview,playPreview] = useState(false);
   const [version,remount] = useState(0);
   const b = history.at(-1)!;
@@ -104,7 +111,12 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
   const pending = history[shown+1];
   useLayoutEffect(()=>{
     if (!pending || !table.current) return;
-    return animatePour(table.current,visible,pending,form,()=>show(n=>n+1),preview);
+    return animatePour(table.current,visible,pending,form,()=>{
+      if (visible.tip === null && pending.tip === true) {
+        rewardAt(pending.cups.findIndex((cup,i)=>cup.length > visible.cups[i]!.length));
+      }
+      show(n=>n+1);
+    },preview);
   },[visible,pending,form,preview]);
   const [source,select] = useState<number>();
   const [message,tell] = useState("");
@@ -122,6 +134,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     return () => clearInterval(id);
   },[deadline,done,expired]);
   function reset() {
+    rewardAt(undefined);
     playPreview(false);
     route.current = [];
     show(0); remount(n=>n+1); setHistory([initial(mode)]); select(undefined); tell(""); guide(undefined); start(0); time(seconds);
@@ -147,6 +160,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     return ()=>{ cancel(); window.removeEventListener("pointerdown",cancel); };
   },[mode]);
   function undo() {
+    rewardAt(undefined);
     route.current = [];
     show(shown-1); setHistory(history.slice(0,-1)); select(undefined); tell(""); guide(undefined);
   }
@@ -226,7 +240,7 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     </label>}
     <div className="table" key={version} ref={table}>
       <span className="jet" hidden /><span className="moving-key" hidden />
-      {visible.cups.map((_,i) => <Cup key={i} b={visible} form={form} previous={history[shown-1]} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
+      {visible.cups.map((_,i) => <Cup key={i} reward={rewardCup===i ? bonus(visible) : 0} clearReward={()=>rewardAt(undefined)} b={visible} form={form} previous={history[shown-1]} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
       {!pending && (done || expired) && <div className="outcome" role="status">
         <img className="portrait" alt="" src={"/assets/cafegard/scenes/barista-"+(expired?"loss":"win")+".webp"} />
         <h2>{expired ? "زمان تموم شد!" : "نوشیدنی‌ها آماده‌ان!"}</h2>

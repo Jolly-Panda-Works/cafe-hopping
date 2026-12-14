@@ -178,3 +178,36 @@ header:after{content:"";position:absolute;left:50%;bottom:-1px;width:7px;height:
  .release{animation:release .46s ease-in both}
  @keyframes release{0%{opacity:1}30%{scale:1.2;opacity:1;filter:brightness(1.7)}100%{translate:0 40%;opacity:0;rotate:18deg}}
 }
+
+/* Tip earned when the requested drink lands first. */
+.cup:has(.tip-flight){z-index:7}
+.tip-flight{
+  position:absolute;pointer-events:none;left:50%;top:23%;
+  width:calc(var(--h)*.92);height:var(--h);translate:-50% -50%;
+  animation:tip-fade 1.65s both;
+}
+.tip-flight strong{
+  position:absolute;inset:65% 0 auto;text-align:center;z-index:2;color:#ffdf53;font:normal clamp(27px,4vh,42px)/1 Cafe;
+  text-shadow:0 2px 0 #873c00,0 0 6px #301b02,0 0 12px #ffc221;
+  animation:tip-rise 1.5s ease-out both;
+}
+.tip-flight img{
+  position:absolute;left:41%;top:56%;width:18%;filter:drop-shadow(0 1px 3px #8f4d0b);
+  animation:tip-coin 1.14s cubic-bezier(.16,.67,.26,1) both;
+}
+.tip-flight img:nth-child(1){--x:-183%;--y:-170%;animation-delay:.09s}
+.tip-flight img:nth-child(2){--x:135%;--y:-310%;animation-delay:.16s}
+.tip-flight img:nth-child(3){--x:-100%;--y:-300%;animation-delay:.23s}
+.tip-flight img:nth-child(4){--x:195%;--y:-185%;animation-delay:.3s}
+.tip-flight img:nth-child(5){--x:10%;--y:-360%;animation-delay:.36s}
+@keyframes tip-coin{
+  0%{opacity:0;transform:scale(.3)}
+  15%,65%{opacity:1}
+  100%{opacity:0;transform:translate(var(--x),var(--y)) rotateY(360deg) rotate(25deg)}
+}
+@keyframes tip-rise{from{transform:translateY(90%) scale(.6)}35%{transform:translateY(0) scale(1.16)}to{transform:translateY(-32%)}}
+@keyframes tip-fade{0%,100%{opacity:0}12%,76%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .tip-flight img{display:none}
+  .tip-flight strong{animation:none}
+}
