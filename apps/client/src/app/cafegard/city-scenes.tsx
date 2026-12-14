@@ -7,10 +7,10 @@ import "./city-scenes.css";
 const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
 const paintings = cities.map(([, , id], index) => {
   const view = index < 4 ? art("view-" + id) : "/assets/cafegard/cities/window-" + id + ".webp";
-  return { view, mirror:view, medal:art("medal-" + id) };
+  return { view, windshield:art("arrival-" + id), medal:art("medal-" + id) };
 });
 export const cityAssets = [...new Set([art("lobby"), art("tea"), art("tea-gold"), art("sugar-jar"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
-  ...paintings.slice(0,4).flatMap(p => Object.values(p))])];
+  ...paintings.slice(0,4).flatMap(p => [p.view, p.medal])])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
 const rainBands = [65, 36, 16].map((count, band) =>
@@ -238,7 +238,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
 // and dashboard remain fixed when a city painting changes.
 export function CityScene({ city, arrival }: { city: number; arrival: boolean }) {
   const id = useId().replace(/:/g, "");
-  const { view, medal, mirror } = paintings[city]!;
+  const { view, medal, windshield } = paintings[city]!;
   return <svg className="journey-art" viewBox="0 0 887 1774" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <clipPath id={id+"window"}>
@@ -259,10 +259,10 @@ export function CityScene({ city, arrival }: { city: number; arrival: boolean })
     <image href={art(arrival ? "car" : "celebration")} width="887" height="1774"/>
     {arrival ? <>
       <g clipPath={`url(#${id}glass)`}>
-        <image href={view} preserveAspectRatio="xMidYMid slice" y="160" width="887" height="887"/>
+        <image href={windshield} preserveAspectRatio="xMidYMid slice" y="160" width="887" height="887"/>
       </g>
       <g clipPath={`url(#${id}mirror)`}>
-        <image href={mirror} x="-415" y="252" width="300" height="300" transform="scale(-1 1)" opacity=".74"/>
+        <image href={windshield} x="-415" y="252" width="300" height="300" transform="scale(-1 1)" opacity=".74"/>
       </g>
     </> : <>
       <g clipPath={`url(#${id}window)`}><image href={view} x={city < 4 ? -255 : 25} y={city === 0 ? 52 : -15} width={city < 4 ? 950 : 680} height={city < 4 ? 950 : 560} preserveAspectRatio="xMidYMid slice"/>
