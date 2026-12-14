@@ -7,6 +7,34 @@ type Shade = keyof typeof paints;
 const clamp = (x:number) => Math.min(1,Math.max(0,x));
 const smooth = (x:number) => clamp(x)**2 * (3-2*clamp(x));
 
+// Paint inside the renderer’s clipped liquid band, beneath glass reflections.
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+function lightOrder(ctx:CanvasRenderingContext2D, half:number, top:number, bottom:number) {
+  const phase = still.matches ? .4 : performance.now()/2100 % 1;
+  const pulse = .5-.5*Math.cos(phase*2*Math.PI);
+  const height = bottom-top;
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const light = ctx.createLinearGradient(0,top,0,bottom);
+  light.addColorStop(0,"#ffb34e");
+  light.addColorStop(.15,"#ff3305");
+  light.addColorStop(.6,"#d50700");
+  light.addColorStop(1,"#ff962d");
+  ctx.globalAlpha = .26+.46*pulse;
+  ctx.fillStyle = light;
+  ctx.fillRect(-half,top-half,half*2,height+2*half);
+  // A soft travelling reflection, with no rectangular stroke or icon layer.
+  const x = (phase*3-1.5)*half;
+  const wave = ctx.createLinearGradient(x-half*.65,top,x+half*.65,top+height*.36);
+  wave.addColorStop(0,"#ff970000");
+  wave.addColorStop(.45,"#ffcf7e80");
+  wave.addColorStop(.56,"#fff5b8b0");
+  wave.addColorStop(1,"#ff970000");
+  ctx.fillStyle = wave;
+  ctx.fillRect(-half,top-half,half*2,height+2*half);
+  ctx.restore();
+}
+
 // Use the game's volume solver and renderer. A lab unit occupies 1/2, 1/4
 // or 1/6 of a vessel, depending on which container the tester picked.
 export function vessel(canvas: HTMLCanvasElement, size:number, form:GlassSet) {
@@ -31,31 +59,12 @@ export function vessel(canvas: HTMLCanvasElement, size:number, form:GlassSet) {
   node.style.setProperty("--key-y",surface(2.5)+"px");
   node.style.setProperty("--rim",g.top+"px");
   node.style.setProperty("--glass-width",g.w+"px");
-  const glow = node.querySelector<HTMLElement>(".order-glow");
+  const order = canvas.dataset.order === "true";
   function paint(layers:string, volume=layers.length, tilt=0) {
     const fill = Array.from(layers,(c,i)=>({
+      paintBand:order && c===orderColor ? lightOrder : undefined,
       color:paints[c as Shade] ?? "hidden", amount:clamp(volume-i)*4/size,
     })).filter(layer=>layer.amount>0);
-    // The order layout starts with a single contiguous red band per glass.
-    // Follow the same liquid planes as the renderer, even during a pour.
-    if (glow) {
-      const first = layers.indexOf(orderColor);
-      const end = Math.min(volume,layers.lastIndexOf(orderColor)+1);
-      glow.hidden = first < 0 || end <= first;
-      if (!glow.hidden) {
-        const slope = Math.tan(tilt);
-        const top = g.surface(end,slope), bottom = g.surface(first,slope);
-        const mid = (top+bottom)/2;
-        const x = clamp((mid-g.base)/Math.max(.001,Math.abs(slope)*radius))*Math.sign(slope)*radius;
-        const y = mid - x*slope;
-        const w = Math.max(0, g.wall(y)-Math.abs(x));
-        glow.style.left = (center+x)+"px";
-        glow.style.top = (g.top+y)+"px";
-        glow.style.width = w*1.82+"px";
-        glow.style.height = (bottom-top)*Math.cos(tilt)*.88+"px";
-        glow.style.rotate = -tilt+"rad";
-      }
-    }
     if (!jug) return paintTestGlass(ctx,{width,height},fill,set,tilt,g);
     ctx.clearRect(0,0,width,height);
     ctx.save();
@@ -85,6 +94,7 @@ export function animatePour(table:HTMLElement, before:Board, after:Board, form:G
   let active = true;
   function start() {
     if (!active) return;
+    source.dataset.pouring = target.dataset.pouring = "";
     moving.classList.add("flying");
     moving.style.transform = "none";
     const a = vessel(source,capacity(before,from),form);
@@ -154,6 +164,8 @@ export function animatePour(table:HTMLElement, before:Board, after:Board, form:G
   return () => {
     active=false;
     cancelAnimationFrame(frame);
+    delete source.dataset.pouring;
+    delete target.dataset.pouring;
     moving.classList.remove("flying");
     moving.style.removeProperty("transform");
     moving.style.removeProperty("transform-origin");

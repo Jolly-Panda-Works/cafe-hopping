@@ -178,23 +178,3 @@ header:after{content:"";position:absolute;left:50%;bottom:-1px;width:7px;height:
  .release{animation:release .46s ease-in both}
  @keyframes release{0%{opacity:1}30%{scale:1.2;opacity:1;filter:brightness(1.7)}100%{translate:0 40%;opacity:0;rotate:18deg}}
 }
-
-/* Customer order: pulse only the requested liquid, not the glass. */
-.vessel .order-glow{
-  translate:-50% -50%; border-radius:24%;
-  background:linear-gradient(120deg,transparent 30%,#fff5b590 50%,transparent 70%) 140% center/360% 100% no-repeat;
-  box-shadow:0 0 11px 3px #ff352dad,inset 0 0 8px #ffad4e;
-}
-.order-glow::before,.order-glow::after{
-  content:""; position:absolute; width:35%; aspect-ratio:1;
-  background:#fffbd5; clip-path:polygon(50% 0,60% 39%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 39%);
-  top:12%; right:8%;
-}
-.order-glow::after{width:24%;top:56%;right:64%}
-@media(prefers-reduced-motion:no-preference){
- .vessel .order-glow{animation:order-shine 2.4s ease-in-out infinite}
- .order-glow::before,.order-glow::after{animation:twinkle 1.65s ease-in-out infinite}
- .order-glow::after{animation-delay:-.8s}
- @keyframes order-shine{0%,100%{opacity:.68;background-position:140% center}45%,85%{opacity:1;background-position:-40% center}}
- @keyframes twinkle{0%,100%{scale:.45;opacity:.5}50%{scale:1.15;opacity:1}}
-}

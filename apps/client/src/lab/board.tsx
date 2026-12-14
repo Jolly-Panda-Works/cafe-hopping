@@ -8,21 +8,35 @@ export const fa = (n: number) => n.toLocaleString("fa-IR");
 const names = { R:"قرمز", B:"آبی", Y:"زرد", G:"سبز" };
 type Shade = keyof typeof paints;
 
-function Vessel({ layers, size, set }: { layers:string; size:number; set:GlassSet }) {
+function Vessel({ layers, size, set, order }: { order:boolean; layers:string; size:number; set:GlassSet }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(()=>{
     const canvas=ref.current!;
     const art=getTestGlass(set);
+    const animate = order && layers.includes(orderColor) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let last = 0;
+    let view: ReturnType<typeof vessel> | undefined;
+    function tick(now:number) {
+      if (now-last >= 1000/25 && !canvas.hasAttribute("data-pouring")) {
+        view?.paint(layers);
+        last = now;
+      }
+      frame = requestAnimationFrame(tick);
+    }
     const draw=()=>{
-      if (art.naturalWidth && canvas.clientWidth && canvas.clientHeight) vessel(canvas,size,set).paint(layers);
+      if (!art.naturalWidth || !canvas.clientWidth || !canvas.clientHeight) return;
+      view = vessel(canvas,size,set);
+      if (!canvas.hasAttribute("data-pouring")) view.paint(layers);
+      if (animate && !frame) frame = requestAnimationFrame(tick);
     };
     const observer=new ResizeObserver(draw);
     observer.observe(canvas);
     art.addEventListener("load",draw);
     draw();
-    return ()=>{ observer.disconnect(); art.removeEventListener("load",draw); };
-  },[layers,size,set]);
-  return <canvas ref={ref} aria-hidden="true" />;
+    return ()=>{ cancelAnimationFrame(frame); observer.disconnect(); art.removeEventListener("load",draw); };
+  },[layers,size,set,order]);
+  return <canvas ref={ref} data-order={order} aria-hidden="true" />;
 }
 
 function mark(b: Board, i: number) {
@@ -54,8 +68,7 @@ function Cup({ b, i, form, picked, hint, click, previous }: {
     data-done={served(b,i)} data-guide={!!guide} aria-pressed={picked}
     aria-label={["لیوان "+fa(i+1),label,description,b.mode==="order" && b.tip===null && layers.includes(orderColor) ? "رنگ سفارش مشتری" : "",guide].filter(Boolean).join("، ")} onClick={click}>
     <span className="vessel">
-      <Vessel layers={layers} size={size} set={size===2 ? "tea" : form}/>
-      {b.mode==="order" && b.tip===null && <span className="order-glow" aria-hidden="true" />}
+      <Vessel order={b.mode==="order" && b.tip===null} layers={layers} size={size} set={size===2 ? "tea" : form}/>
       {seal === "پارچه" && <span className="cloth" />}
       {seal === "یخ" && <span key={b.moves} className="ice" data-cracks={b.moves} />}
       {(seal === "پارچه" || seal === "یخ") && <span key={"counter"+b.moves} className="count"

@@ -5,7 +5,8 @@ import type { Color, DisplayColor, Visibility } from "../api/dto";
 import type { GlassBox, GlassEntrance, GlassExit, GlassPose, WaterSample, WaterTransfer } from "./water-motion";
 
 type LayerColor = Color | "hidden";
-interface Layer { color: LayerColor; amount: number; clarity?: number }
+type BandPaint = (ctx: CanvasRenderingContext2D, half: number, top: number, bottom: number) => void;
+interface Layer { color: LayerColor; amount: number; clarity?: number; paintBand?: BandPaint }
 interface Edge { left: number; right: number; y: number; depth: number; wave: number; phase: number; free: boolean }
 interface PaintOptions {
   selectedAt: number;
@@ -139,7 +140,7 @@ function layerPalette(color: LayerColor, clarity: number): [string, string, stri
   return [blend(light, 0), blend(body, 1), blend(dark, 2)];
 }
 
-function drawLiquidBand(context: CanvasRenderingContext2D, half: number, height: number, top: Edge, bottom: Edge | undefined, { color, clarity }: { color: LayerColor; clarity: number }) {
+function drawLiquidBand(context: CanvasRenderingContext2D, half: number, height: number, top: Edge, bottom: Edge | undefined, { color, clarity, paintBand }: { color: LayerColor; clarity: number; paintBand?: BandPaint }) {
   const [light, body, dark] = layerPalette(color, clarity);
   const base = context.createLinearGradient(-half, 0, half, 0);
   base.addColorStop(0, dark);
@@ -177,6 +178,8 @@ function drawLiquidBand(context: CanvasRenderingContext2D, half: number, height:
     context.fillStyle = depth;
     context.fillRect(-half, -height, half * 2, height * 3);
   }
+
+  paintBand?.(context, half, top.y, bottom?.y ?? height * .92);
 
   if (!top.free) {
     context.beginPath();
@@ -230,14 +233,14 @@ function drawLiquidLayers(context: CanvasRenderingContext2D, half: number, h: nu
   liquidAngle: number, wave: number, phase: number, surfaceAt: (level: number) => number,
   contactAt: (y: number) => { left: number; right: number }, view = .096,
 ) {
-  const groups: { color: LayerColor; clarity: number; level: number }[] = [];
+  const groups: { color: LayerColor; clarity: number; level: number; paintBand?: BandPaint }[] = [];
   let level = 0;
   for (const layer of layers) {
     if (layer.amount <= .001) continue;
     level += layer.amount;
     const previous = groups.at(-1);
     if (previous?.color === layer.color) previous.level = level;
-    else groups.push({ color: layer.color, clarity: layer.clarity ?? 1, level });
+    else groups.push({ color: layer.color, clarity: layer.clarity ?? 1, level, paintBand: layer.paintBand });
   }
   if (groups.length === 0) return;
 
