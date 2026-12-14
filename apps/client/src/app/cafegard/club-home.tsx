@@ -38,7 +38,7 @@ export function ClubHome({fa,n,progress,busy,today,openGifts,daily,replay,upgrad
         <span className="club-streak-label">{fa?"برد متوالی":"Win streak"}</span>
       </div>
       {rows.map(row=><button type="button" className="club-row" key={row.icon}
-        onClick={row.action} disabled={busy || (row.done && row.icon!=="gift") || row.locked}>
+        onClick={row.action} disabled={busy || row.locked}>
         <i className={"club-icon "+row.icon} aria-hidden="true"/>
         <span>{row.title}{row.detail && <small>{row.detail}</small>}</span>
         {row.done && <b aria-hidden="true">✓</b>}

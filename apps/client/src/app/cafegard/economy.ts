@@ -44,8 +44,9 @@ export function dailyStage(day:string) {
   const options=stages.flatMap((s,i)=>s.kind==="h"?[i+1]:[]);
   return options[Math.floor(Date.parse(day)/86400000)%options.length]!;
 }
+export const dailyReward = 75;
 export function winDaily(s:Progress,day:string):Progress {
-  return s.dailyDay===day?s:{...s,dailyDay:day,coins:s.coins+75,trial:Math.max(0,s.trial-1)};
+  return s.dailyDay===day?s:{...s,dailyDay:day,coins:s.coins+dailyReward,trial:Math.max(0,s.trial-1)};
 }
 
 export function equipSet(state: Progress, set: GlassSet): Progress {

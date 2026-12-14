@@ -1,0 +1,24 @@
+.daily-challenge {
+  position:absolute; inset:calc(max(13cqw,48px) + var(--cafe-top-safe) + 2px) 0 var(--cafe-bottom-safe);
+  display:grid;grid-template-rows:min(66cqw,36cqh) 1fr min(24cqw,12cqh);
+  background:linear-gradient(#00211db5,#001916ed),url("/assets/cafegard/shop/jade.webp") center/cover;
+  color:#fff1bf;text-align:center;text-shadow:0 2px 3px #0009;
+}
+.daily-challenge>img {width:100%;height:100%;object-fit:cover;object-position:center 32%;border-bottom:2px solid #ebb74e}
+.daily-challenge>div {display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;line-height:1.3}
+.daily-challenge h2 {margin:0;font-size:min(9cqw,4.6cqh)}
+.daily-challenge p {margin:0 5%;font-size:min(5.5cqw,2.9cqh);text-wrap:balance}
+.daily-challenge strong {
+  display:flex;direction:ltr;align-items:center;gap:3cqw;color:#ffda64;font-weight:inherit;
+  font-size:min(9cqw,4.5cqh);border-block:1px solid #dfb55d88;padding:1.3cqh 9cqw;
+}
+.daily-challenge strong img {width:min(14cqw,7cqh)}
+.daily-challenge small {font-size:min(5cqw,2.6cqh);color:#bfdfd4}
+.daily-challenge bdi {font-size:min(8cqw,4cqh);color:#ffdc7f}
+.daily-challenge button {
+  place-self:center;width:75%;height:70%;border:0;cursor:pointer;color:#072e28;
+  background:url("/assets/cafegard/shop/controls/gold.webp") center/100% 100% no-repeat;
+  font:inherit;font-size:min(8cqw,4.2cqh);
+}
+.daily-challenge button:disabled {filter:saturate(.35);cursor:default}
+.daily-challenge button:enabled:active {scale:.96}
