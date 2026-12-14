@@ -210,7 +210,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     return () => window.clearInterval(timer);
   }, [coinShop, screen]);
   const [offers, setOffers] = useState<CafeOffer[]>([]);
-  const [offer, setOffer] = useState<(CafeOffer & { cosmetic?: Cosmetic }) | null>(null);
+  const [offer, setOffer] = useState<(CafeOffer & { cosmetic?: Cosmetic; preview: string }) | null>(null);
 
   const completedCups = useRef<number[]>([]);
   const playArea = useRef<HTMLDivElement>(null);
@@ -1065,11 +1065,11 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             choose={(item, pack) => {
               setNotice("");
               if (pack?.bundle) {
-                setOffer({...pack,items:bundles[pack.bundle][fa?"fa":"en"]});
+                setOffer({...pack,preview:item.image,items:bundles[pack.bundle][fa?"fa":"en"]});
               } else if (item.pack) {
                 if (!pack) { setDialog("warning"); return; }
                 setOffer({ id: pack.id, coinAmount: item.pack, formattedPrice: pack.formattedPrice,
-                  title: item.name, items: item.name });
+                  preview: item.image, title: item.name, items: item.name });
               } else if (item.owned) {
                 const { glass, cosmetic } = item;
                 if (glass) {
@@ -1082,7 +1082,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                 return warnInsufficientCoins(item.price);
               } else {
                 setOffer({ id: item.id, glassSet: item.glass, cosmetic: item.cosmetic,
-                  title: item.name, items: item.name, formattedPrice: coins(item.price) });
+                  preview: item.image, title: item.name, items: item.name, formattedPrice: coins(item.price) });
               }
               setDialog("purchase");
             }} />
@@ -1235,8 +1235,10 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             } : undefined} />
         )}
         {dialog === "purchase" && offer && (
-          <Modal title={offer.title} tone="velvet" dismiss={busy ? undefined : () => setDialog(null)}>
-            {offer.bundle && <p>{offer.items}</p>}<p>{offer.formattedPrice}</p>
+          <Modal title={offer.title} className="purchase-confirm" tone="wood" dismiss={busy ? undefined : () => setDialog(null)}>
+            <img className="purchase-preview" src={offer.preview} alt=""/>
+            {offer.bundle && <p>{offer.items}</p>}
+            <bdi className="purchase-price">{offer.formattedPrice}</bdi>
             {notice && <p role="status">{notice}</p>}
             <DecorButton onClick={buy} disabled={busy}>{busy ? ui.waiting : ui.purchase}</DecorButton>
             <DecorButton tone="teal" onClick={() => setDialog(null)} disabled={busy}>{ui.back}</DecorButton>
