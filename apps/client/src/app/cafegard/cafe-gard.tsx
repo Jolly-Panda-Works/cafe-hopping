@@ -211,7 +211,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     if (showStudioIntro) return;
     const initialGlass = readProgress(key).equippedGlassSet;
     const images = [
-      ...["loading", "loading-plaque", "counter", "counter-phone",
+      ...["loading", "loading-plaque",
         "ticket-play", "nav-home",
         "barista-win", "barista-loss", "result-retry", "result-plus", "bundle"].map(sceneArt),
       ...["settings-track", "settings-thumb", "settings-title", "warning-frame", "warning-confirm"].map(sceneArt),
@@ -841,7 +841,9 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             data-motion={boardMotion ?? undefined}
             style={{ "--entry-duration": `${entryDuration}ms`, "--exit-duration": `${exitDuration}ms` } as CSSProperties}>
             <div className="cafe-counter-scene" data-table={progress.equippedTable} aria-hidden="true"
-              style={{ "--table-art": "url(" + shopArt(progress.equippedTable) + ")" } as CSSProperties} />
+              style={{ "--table-art": "url(" + shopArt(progress.equippedTable) + ")" } as CSSProperties}>
+              <img src={"/assets/cafegard/cities/cafe-"+cities[cityIndex(level)]![2]+".webp"} alt="" />
+            </div>
             {level===1 && !challenge.moves && <div className="stage-objective">{fa?"اول یک لیوان پر و بعد یک لیوان خالی را انتخاب کن.":"Tap a full glass, then an empty one."}</div>}
             {challenge && <Objective board={displayChallenge} n={n} fa={fa} left={remaining}/>}
             <div key={attempt} className="cafe-board" role="group" aria-label={copy.board}

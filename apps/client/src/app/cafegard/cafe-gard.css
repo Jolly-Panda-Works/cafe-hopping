@@ -359,7 +359,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-counter-scene {
   position: absolute;
   inset: 0;
-  background: #142e30 url("/assets/cafegard/scenes/counter.webp") center / cover no-repeat;
+  background: #142e30;
+}
+.cafe-counter-scene > img {
+  position:absolute;inset:calc(max(13cqw,48px) + var(--cafe-top-safe)) 0 auto;
+  width:100%;height:calc(36.5% - max(13cqw,48px) - var(--cafe-top-safe));
+  object-fit:cover;object-position:50% 46%;
 }
 /* Keep the playing surface independent of the city artwork. */
 .cafe-counter-scene::before {
@@ -625,7 +630,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   .cafe-shell *, .cafe-shell *::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 @media (orientation: portrait) and (max-aspect-ratio: 1/2) {
-  .cafe-counter-scene { background-image: url("/assets/cafegard/scenes/counter-phone.webp"); }
+
 }
 
 .cafe-extra-dialog {
