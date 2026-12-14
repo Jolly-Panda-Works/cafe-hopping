@@ -46,3 +46,15 @@
 @keyframes rain-fall { to { transform:translateY(360px); } }
 [data-reduced-motion="true"] .window-rain { display:none; }
 @media (prefers-reduced-motion:reduce) { .window-rain { display:none; } }
+.cafe-shell .cafe-journey h1.arrival-title {font-size:clamp(3cqw, 3.6cqw, 2cqh)}
+.cafe-shell .cafe-journey:lang(en) h1.arrival-title {font-size:2.7cqw}
+.arrival-range {
+  padding:1.2cqw 6cqw;
+  border:.45cqw solid #f6be57;
+  border-radius:9cqw;
+  background:linear-gradient(#074841,#001e1d);
+  box-shadow:0 .8cqw 2cqw #0009;
+  color:#fff0c7;
+  font-size:min(4.8cqw,2.7cqh);
+  text-shadow:0 2px 3px #00171c;
+}

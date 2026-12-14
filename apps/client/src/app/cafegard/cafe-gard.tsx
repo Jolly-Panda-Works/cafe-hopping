@@ -311,7 +311,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     ]).then(() => {
       if (active) finishTimer = window.setTimeout(() => {
         const saved = readProgress(key);
-        setScreen(sandbox ? "lobby" : previewCity >= 0 || cityIndex(unlockedStage(saved)) > saved.arrivedCity ||
+        setScreen(sandbox ? (new URLSearchParams(location.search).has("arrival-test") ? "route" : "lobby") : previewCity >= 0 || cityIndex(unlockedStage(saved)) > saved.arrivedCity ||
           (saved.stars[totalStages] && !saved.finalSeen) ? "complete" : "lobby");
       }, 200);
     })
@@ -957,11 +957,16 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         {screen === "route" && (
           <div className="cafe-entry cafe-journey">
             <CityScene city={destination} arrival />
-            <h1>{language === "fa" ? "به " + city(destination) + " خوش اومدی!" : "Welcome to " + city(destination) + "!"}</h1>
-            <button type="button" className="journey-cta" onClick={() => changeScene(() => {
-              setProgress(state => ({ ...state, arrivedCity: destination }));
-              setScreen("lobby");
-            })}>{language === "fa" ? "ورود به کافه" : "Enter café"}</button>
+            <h1 className="arrival-title">{language === "fa" ? "به " + city(destination) + " خوش اومدی!" : "Welcome to " + city(destination) + "!"}</h1>
+            <div className="city-finish">
+              <div className="arrival-range" dir={fa ? "rtl" : "ltr"}>
+                {fa ? "مراحل" : "Stages"} {n(firstStage(destination))} {fa ? "تا" : "to"} {n(firstStage(destination) + stagesPerCity - 1)}
+              </div>
+              <button type="button" className="journey-cta" onClick={() => changeScene(() => {
+                setProgress(state => ({ ...state, arrivedCity: destination }));
+                setScreen("lobby");
+              })}>{language === "fa" ? "ورود به کافه" : "Enter café"}</button>
+            </div>
           </div>
         )}
         {screen === "play" && (
