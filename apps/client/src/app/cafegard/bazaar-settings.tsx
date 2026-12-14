@@ -11,7 +11,7 @@ const store = registerPlugin<{
   open(options: {action: "contact" | "review" | "games" | "update" | "install" | "details"}): Promise<void>;
 }>("BazaarStore");
 
-export function BazaarSettings({ playing }: { playing: boolean }) {
+export function BazaarSettings() {
   const [signedIn, setSignedIn] = useState(false);
   const [version, setVersion] = useState<Update>("UNKNOWN");
   const [busy, setBusy] = useState(false);
@@ -49,7 +49,7 @@ export function BazaarSettings({ playing }: { playing: boolean }) {
       setMessage(action === "contact" ? "contact@useffarahmand.com" : "بازار را نصب یا به‌روز کنید");
     } finally { setBusy(false); }
   }
-  return <section className="bazaar-settings" data-playing={playing} aria-label="خدمات بازار">
+  return <section className="bazaar-settings" aria-label="خدمات بازار">
     <button disabled={busy || signedIn} onClick={() => run("login")}><i aria-hidden="true" />{signedIn ? "✓ متصل" : "ورود با بازار"}</button>
     <button disabled={busy} onClick={() => run("version")}>
       <i aria-hidden="true" />{version === "NEW_VERSION_DOWNLOADED" ? "نصب نسخه" :

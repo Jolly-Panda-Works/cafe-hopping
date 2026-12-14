@@ -38,14 +38,3 @@
 .bazaar-settings button:last-of-type, .bazaar-settings span { grid-column: 1 / -1; text-align: center; }
 .bazaar-settings button:active { transform: scale(.97); }
 .bazaar-settings span { user-select: text; }
-.cafe-settings .decor-panel:has([data-playing="true"].bazaar-settings) .cafe-settings-options {
-  grid-template-columns: repeat(2, 1fr);
-}
-.cafe-settings .decor-panel:has([data-playing="true"].bazaar-settings) .cafe-settings-option {
-  grid-template-columns: 1fr 16cqw;
-  font-size: 4.5cqw;
-}
-.cafe-settings .decor-panel:has([data-playing="true"].bazaar-settings) .cafe-settings-option img { display: none; }
-.bazaar-settings[data-playing="true"] { top: 42%; gap: 1cqw; }
-.bazaar-settings[data-playing="true"] button { min-height: 10.5cqw; }
-.cafe-settings .bazaar-settings + .cafe-settings-actions { top: 72%; }
