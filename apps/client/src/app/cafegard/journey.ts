@@ -6,12 +6,13 @@ import { newWaterBoard, waterLevels } from "@/modules/home/mini-games/color-sort
 import { glassSets, type GlassSet } from "./glass-test";
 
 export const stagesPerCity = 100;
-export const cities = [
+const stops = [
   ["تهران", "Tehran", "tehran"],
   ["مشهد", "Mashhad", "mashhad"],
   ["رشت", "Rasht", "rasht"],
   ["اصفهان", "Isfahan", "isfahan"],
 ] as const;
+export const cities = Array.from({length:10},(_,i)=>stops[i%stops.length]!);
 export const totalStages = cities.length * stagesPerCity;
 export const cityIndex = (level: number) => Math.min(cities.length - 1, Math.floor((level - 1) / stagesPerCity));
 export const firstStage = (city: number) => city * stagesPerCity + 1;
@@ -84,7 +85,7 @@ export function readProgress(key: string): Progress {
       adsClaimed: Number.isSafeInteger(saved.adsClaimed) ? Math.max(0, saved.adsClaimed!) : 0,
       stars,
       arrivedCity,
-      finalSeen: saved.finalSeen === true,
+      finalSeen: !!stars[totalStages] && saved.finalSeen === true,
       ownedDecor, ownedTables,
       equippedDecor: saved.equippedDecor && ownedDecor.includes(saved.equippedDecor) ? saved.equippedDecor : "fruit",
       equippedTable: saved.equippedTable && ownedTables.includes(saved.equippedTable) ? saved.equippedTable : "jade",

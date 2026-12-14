@@ -11,8 +11,8 @@ import {
 import { getTestGlass, paintTestGlass, glassGeometry, type GlassSet } from "./glass-test";
 
 export function Glass({
-  order = false, layers, added = 0, removed = 0, moving = false, extra = false, tray = false, reducedMotion = false, glassSet,
-}: { order?:boolean; layers: Color[]; added?: number; removed?: number; moving?: boolean; extra?: boolean; tray?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
+  order, layers, added = 0, removed = 0, moving = false, extra = false, tray = false, reducedMotion = false, glassSet,
+}: { order?:Color; layers: Color[]; added?: number; removed?: number; moving?: boolean; extra?: boolean; tray?: boolean; reducedMotion?: boolean; glassSet?: GlassSet }) {
   const drawing = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function Glass({
       const eased = 1 - (1 - progress) ** 2;
       const boundary = layers.length - (added || removed);
       const fill = layers.map((_, index) => ({
-        paintBand:order && layers[index]==="apple" ? lightOrder : undefined, color: visibleColor(layers, index), amount: index < boundary ? 1 : added ? eased : 1 - eased,
+        paintBand:order && layers[index]===order ? lightOrder : undefined, color: visibleColor(layers, index), amount: index < boundary ? 1 : added ? eased : 1 - eased,
       }));
       const transform = moving ? getComputedStyle(canvas!.parentElement!).transform : "none";
       const matrix = transform === "none" ? null : new DOMMatrixReadOnly(transform);
@@ -56,10 +56,10 @@ export function Glass({
 
     let last = 0;
     function tick(now: number) {
-      if (order && duration && !moving && now-last < 40) { frame=requestAnimationFrame(tick); return; }
+      if (order && layers.includes(order) && duration && !moving && now-last < 40) { frame=requestAnimationFrame(tick); return; }
       last=now;
       paint(now);
-      if ((order && duration) || moving || (changing && now - start < duration)) frame = requestAnimationFrame(tick);
+      if ((order && layers.includes(order) && duration) || moving || (changing && now - start < duration)) frame = requestAnimationFrame(tick);
     }
 
     const repaint = () => paint(performance.now());

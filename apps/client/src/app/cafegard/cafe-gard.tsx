@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
 import { ChallengeArt, Objective } from "./challenge-view";
-import { challengeFor, challengeTubes } from "./challenges";
+import { colors, challengeFor, challengeTubes } from "./challenges";
 import { blocked, bonus, choices, pour, served, won, seconds, type Board } from "../../lab/rules";
 import { completedGlass, pourVisible, visibleColor } from "./visibility";
 import { canMove, hasMoves } from "@/modules/home/mini-games/color-sort/engine/puzzle";
@@ -95,7 +95,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
   const copy = cafeMessages[language];
   const ui = interfaceCopy[language];
   const n = (value: number) => cafeNumbers[language].format(value);
-  const city = (index: number) => cities[index]![language === "fa" ? 0 : 1];
+  const city = (index: number) => cities[index]![language === "fa" ? 0 : 1] + (index>=4 ? " · "+n(1+Math.floor(index/4)) : "");
   const [glassTest, setGlassTest] = useState<boolean | null>(null);
   const [glassSet, setGlassSet] = useState<GlassSet>("classic");
   const previewCity = typeof window !== "undefined" && location.hostname === "127.0.0.1"
@@ -377,7 +377,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     return () => window.clearTimeout(timer);
   }, [attempt, boardMotion, changeScene, reducedMotion, level]);
 
-  const timed = challenge?.mode === "rush";
+  const timed = !!challenge?.timed;
   const waitingForLanding = !remaining && pours.length > 0;
   const ticking = timed && clockStarted && screen === "play" && !dialog && !busy && !boardMotion && !!challenge && !won(challenge);
   useEffect(()=>{
@@ -397,7 +397,7 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
       const special = challengeFor(next);
       setChallenge(special);
       runClock(false);
-      tickClock(seconds);
+      tickClock(Math.max(seconds,(special.par ?? 0)*3));
       setTubes(special ? challengeTubes(special) : next === 1 ? initialBoard : boardForStage(next));
       setSelected([]);
       presses.current.clear();
@@ -429,7 +429,8 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
     if (active.size) return;
     if (challenge ? won(challenge) : next.every(tube => !tube.length || completedGlass(tube))) {
       const colors = next.filter(tube => tube.length).length;
-      const stars = count <= colors + 2 ? 3 : count <= colors * 3 ? 2 : 1;
+      const par = challenge?.par ?? colors+2;
+      const stars = count <= par ? 3 : count <= par+colors ? 2 : 1;
       const extra = challenge ? bonus(challenge) : 0;
       setReward(progress.stars[level] ? 0 : stageReward(level) + extra);
       setProgress(state => winStage(state, level, stars, extra));
@@ -768,9 +769,9 @@ export function CafeGard({ initialBoard, language = "fa" }: { initialBoard: Colo
                           onClick={e => { if (!e.detail) choose(index, e.shiftKey); }}>
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
-                            <Glass order={challenge?.mode==="order" && challenge.tip===null && tube.includes("apple")} layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
+                            <Glass order={challenge?.tip===null && challenge.order ? colors[challenge.order[challenge.delivered??0]!] : undefined} layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
                             {challenge && !move && <ChallengeArt board={challenge} i={index} fa={fa}/>}
-                            {challenge?.tip && tube[0]==="apple" && filled && !progress.stars[level] && !move &&
+                            {challenge?.tip && tube[0]===colors[challenge.order!.at(-1)!] && filled && !progress.stars[level] && !move &&
                               <span className="stage-tip" dir="ltr">+{n(15)}{[0,1,2].map(k=><img alt="" key={k} src={art+"/header/coin.webp"}/>)}</span>}
                             {filled && completedGlass(tube) && !move && <Garnish color={tube[0]!} set={activeGlassSet}
                               decorSrc={progress.equippedDecor === "fruit" ? undefined : shopArt(progress.equippedDecor)} />}

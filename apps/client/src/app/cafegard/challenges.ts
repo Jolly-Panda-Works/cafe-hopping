@@ -1,22 +1,16 @@
-import { initial, type Board } from "../../lab/rules";
+import { initial, type Board, type Mode } from "../../lab/rules";
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
+import { withHiddenPrefix } from "./visibility";
+import stages from "./stages.json";
 
-// Reserve regular slots in the existing journey without renumbering saves.
-const rotation = [ "fixed", "ring", "gold", "cloth", "ice", "key", "order", "lid", "rush" ] as const;
-export type Challenge = Board & { mode: typeof rotation[number] };
-const colors: Record<string, Color> = { R:"apple", G:"lime", B:"blue", Y:"pear" };
-export function challengeFor(level: number): Challenge | undefined {
-  if (level < 5 || (level - 5) % 4) return;
-  const slot = (level - 5) / 4;
-  const mode = rotation[slot % rotation.length]!;
-  const board = initial(mode);
-  // Keep the key and lock positions, blue target and red order invariant.
-  const cycle = Math.floor(slot / rotation.length);
-  const palette = mode === "order" ? "BGY" : mode === "key" || mode === "ring" ? "RGY" : "RGBY";
-  board.cups = board.cups.map(cup => cup.replace(/[RGBY]/g, c =>
-    palette.includes(c) ? palette[(palette.indexOf(c)+cycle)%palette.length]! : c));
-  return { ...board, mode };
+export const colors: Record<string, Color> = { R:"apple", G:"lime", B:"blue", Y:"pear", P:"grapes", O:"orange" };
+export function challengeFor(level: number): Board {
+  const stage = stages[level-1]!;
+  const mode = stage.mode as Mode;
+  const cups = stage.raw.split(" ").map(s=>mode==="hidden" ? s.slice(0,3).toLowerCase()+s[3] : s);
+  return { ...initial(mode), cups:[...cups,"",""], target:cups.length, order:stage.order,
+    timed:stage.timed, par:stage.path.length/2 };
 }
 export function challengeTubes(board: Board) {
-  return board.cups.map(cup => Array.from(cup, c => colors[c]!));
+  return board.cups.map(cup => withHiddenPrefix(Array.from(cup,c=>colors[c.toUpperCase()]!),cup.match(/^[a-z]+/)?.[0].length ?? 0));
 }

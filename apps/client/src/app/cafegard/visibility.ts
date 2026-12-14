@@ -5,6 +5,11 @@ import { isSortedTube, pourLiquid } from "@/modules/home/mini-games/color-sort/e
 // their own snapshot, even after the next logical move has already revealed more.
 const hidden = new WeakMap<Color[], number>();
 
+export function withHiddenPrefix(tube:Color[],count:number) {
+  if (count>0) hidden.set(tube,count);
+  return tube;
+}
+
 export function concealBoard(board: Color[][]) {
   for (const tube of board) {
     if (tube.length > 1) hidden.set(tube, tube.length - 1);

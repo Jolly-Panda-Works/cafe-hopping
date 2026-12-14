@@ -28,3 +28,5 @@
  @keyframes stage-float{from{translate:-53% -52%}to{translate:-47% -42%}}
 }
 @media(prefers-reduced-motion:reduce){.stage-tip img{display:none}}
+
+.stage-host{width:7cqw;height:7cqw;object-fit:cover;object-position:center 25%;vertical-align:middle;border-radius:50%;margin-inline-end:2cqw}
