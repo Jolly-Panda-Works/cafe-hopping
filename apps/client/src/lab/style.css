@@ -68,8 +68,15 @@ canvas{height:100%;width:100%;display:block}
 .belt{inset:32% -12% auto;height:36%;background-image:url("./art/lock.webp")}
 .chain{inset:19% -6% 20%;background-image:url("./art/chain.webp")}
 .key{width:44%;height:25%;left:28%;bottom:49%;background-image:url("./art/key.webp");filter:drop-shadow(0 1px 2px #000)}
-.base{inset:auto -12% -3%;height:24%;background-image:url("./art/base.webp")}
-.ring{inset:-2% -7% auto;height:16%;background-image:url("./art/ring.webp")}
+.form-choice{display:flex;align-items:center;justify-content:center;gap:12px;padding:5px}
+.form-choice select{display:block;width:auto;font-size:14px;padding:4px 12px}
+.base{width:var(--socket);aspect-ratio:350/224;left:50%;bottom:-8%;translate:-50% 0;background-image:url("./art/base.webp")}
+.base.back{z-index:-1}
+.base.front{clip-path:polygon(0 0,15% 0,16% 18%,26% 27%,50% 32%,74% 27%,84% 18%,85% 0,100% 0,100% 100%,0 100%)}
+.cup[data-blue=true] canvas{filter:drop-shadow(2px 0 #4adfff) drop-shadow(-2px 0 #2eaaff) drop-shadow(0 2px #007bff) drop-shadow(0 -2px #007bff) drop-shadow(0 0 7px #007bff)}
+.cup[data-blue=true] .vessel:before{content:"";position:absolute;inset:2% 5% 1%;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:linear-gradient(90deg,#0585ff95,#0371ff26 48%,#007bffa3)}
+.cup[data-blue=true] .tag{background:#033e9c}
+.rim-fruit{max-width:var(--glass-width);margin-left:calc((100% - var(--glass-width))/2);margin-top:var(--rim)}
 .rim-fruit{position:absolute;top:0;left:0;width:100%;overflow:visible;transform:translateY(-50%);pointer-events:none}
 .cafe-fruit{filter:drop-shadow(0 2px 2px #001c1a99);animation:garnish .36s ease-out}
 @keyframes garnish{from{opacity:0;translate:0 -36px}}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { RimFruit } from "../app/cafegard/rim-fruit";
 import { paintGlassLiquid } from "@/modules/home/mini-games/color-sort/engine/water-renderer";
 import type { DisplayColor } from "@/modules/home/mini-games/color-sort/api/dto";
-import { getTestGlass, paintTestGlass } from "../app/cafegard/glass-test";
+import { getTestGlass, glassGeometry, glassSets, paintTestGlass, type GlassSet } from "../app/cafegard/glass-test";
 import { blocked, bonus, capacity, goldLimit, examples, choices, initial, lock, pour, seconds, thawMoves, served, solution, won, type Board, type Mode, type Move } from "./rules";
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
@@ -24,12 +24,11 @@ function paintPitcher(ctx: CanvasRenderingContext2D, width: number, height: numb
   ctx.restore();
 }
 
-function Vessel({ layers, size }: { layers: string; size: number }) {
+function Vessel({ layers, size, set }: { layers: string; size: number; set: GlassSet }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const previous = useRef(layers);
   useEffect(() => {
     const canvas = ref.current!;
-    const set = size === 2 ? "tea" : "classic";
     const art = getTestGlass(set);
     const ctx = canvas.getContext("2d", { willReadFrequently:true })!;
     const old = previous.current;
@@ -45,6 +44,12 @@ function Vessel({ layers, size }: { layers: string; size: number }) {
       if (canvas.width !== Math.round(width*dpr)) canvas.width = Math.round(width*dpr);
       if (canvas.height !== Math.round(height*dpr)) canvas.height = Math.round(height*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
+      const geo = glassGeometry({width,height},set);
+      const vessel = canvas.parentElement!;
+      vessel.style.setProperty("--socket", (geo.h-geo.dst[2]!) / (geo.depth+.055) / .64 + "px");
+      vessel.style.setProperty("--key-y", geo.top + geo.surface(2.5) + "px");
+      vessel.style.setProperty("--rim", geo.top + "px");
+      vessel.style.setProperty("--glass-width", geo.w + "px");
       const t = duration ? Math.min(1,(performance.now()-started)/duration) : 1;
       const volume = layers.length + (old.length-layers.length)*(1-t)**2;
       const colors = layers.length < old.length && t < 1 ? old : layers;
@@ -61,7 +66,7 @@ function Vessel({ layers, size }: { layers: string; size: number }) {
     art.addEventListener("load",draw);
     draw();
     return () => { cancelAnimationFrame(frame); observer.disconnect(); art.removeEventListener("load",draw); };
-  },[layers,size]);
+  },[layers,size,set]);
   return <canvas ref={ref} aria-hidden="true" />;
 }
 
@@ -82,19 +87,19 @@ function mark(b: Board, i: number) {
   }
 }
 
-function Cup({ b, i, picked, hint, click, previous }: {
-  b: Board; previous?: Board; i: number; picked: boolean; hint?: Move; click: () => void;
+function Cup({ b, i, form, picked, hint, click, previous }: {
+  b: Board; form: GlassSet; previous?: Board; i: number; picked: boolean; hint?: Move; click: () => void;
 }) {
   const layers = b.cups[i]!, seal = lock(b,i), label = mark(b,i);
   const opening = previous && !seal ? lock(previous,i) : "";
   const size = capacity(b,i);
   const description = seal === "پارچه" ? "" : Array.from(layers,c => names[c as Shade] ?? "پنهان").reverse().join("، ") || "خالی";
   const guide = hint?.[0] === i ? "مبدأ" : hint?.[1] === i ? "مقصد" : "";
-  return <button className="cup" data-index={i} data-size={size} data-seal={seal}
+  return <button className="cup" data-blue={b.mode==="ring" && i===4} data-index={i} data-size={size} data-seal={seal}
     data-done={served(b,i)} data-guide={!!guide} aria-pressed={picked}
     aria-label={["لیوان "+fa(i+1),label,description,guide].filter(Boolean).join("، ")} onClick={click}>
     <span className="vessel">
-      <Vessel layers={layers} size={size}/>
+      <Vessel layers={layers} size={size} set={size===2 ? "tea" : form}/>
       {seal === "پارچه" && <span className="cloth" />}
       {seal === "یخ" && <span key={b.moves} className="ice" data-cracks={b.moves} />}
       {(seal === "پارچه" || seal === "یخ") && <span key={"counter"+b.moves} className="count"
@@ -105,8 +110,8 @@ function Cup({ b, i, picked, hint, click, previous }: {
       {seal === "قفل" && <span className="belt" />}
       {seal === "زنجیر" && <span className="chain" />}
       {label === "کلید آبی" && <span className="key" />}
-      {label === "ثابت" && <span className="base" />}
-      {label === "فقط آبی" && <span className="ring" />}
+      {b.mode==="fixed" && i===4 && <><span className="base back" /><span className="base front" /></>}
+
       {served(b,i) && <RimFruit src={"/assets/cafegard/garnish/"+paints[layers[0] as Shade]+".webp"} cluster={layers[0]==="B"} />}
       {b.mode === "hidden" && Array.from(layers,(c,k) => c === c.toLowerCase() &&
         <span key={k} className="secret" style={{bottom:(9+k*21)+"%"}}>؟</span>)}
@@ -119,6 +124,7 @@ const tip = (b:Board) => b.mode === "order" && b.tip !== null
   ? b.tip ? "سفارش به‌موقع آماده شد. ۱۵ سکه انعام گرفتی!" : "انعام از دست رفت. هنوز می‌تونی مرحله رو ببری."
   : b.mode === "gold" && b.moves >= goldLimit ? "فرصت جایزه تمام شد. هنوز می‌تونی مرحله رو ببری." : "";
 export function Play({mode, next}: {mode:Mode; next:()=>void}) {
+  const [form,setForm] = useState<GlassSet>("classic");
   const [history,setHistory] = useState(() => [initial(mode)]);
   const b = history.at(-1)!;
   const [source,select] = useState<number>();
@@ -206,8 +212,13 @@ export function Play({mode, next}: {mode:Mode; next:()=>void}) {
     </div>}
     {!followsExample && mode==="chain" && b.chain < 2 && <div className="example">{b.chain ? "از ۴ شربت بریز تا زنجیر بشکند." : "از ۱ شربت بریز تا ۴ باز شود."}</div>}
     {!followsExample && mode==="lid" && lock(b,2) && <div className="example">فقط لیوان ۲ را تک‌رنگ و پر کن تا درپوش ۳ برداشته شود.</div>}
+    {mode==="fixed" && <label className="form-choice">فرم لیوان
+      <select value={form} onChange={event=>setForm(event.target.value as GlassSet)}>
+        {glassSets.map(([key,name])=><option key={key} value={key}>{name}</option>)}
+      </select>
+    </label>}
     <div className="table">
-      {b.cups.map((_,i) => <Cup key={i} b={b} previous={history.at(-2)} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
+      {b.cups.map((_,i) => <Cup key={i} b={b} form={form} previous={history.at(-2)} i={i} picked={i===source} hint={hint} click={()=>click(i)}/>)}
       {(done || expired) && <div className="outcome" role="status">
         <img className="portrait" alt="" src={"/assets/cafegard/scenes/barista-"+(expired?"loss":"win")+".webp"} />
         <h2>{expired ? "زمان تموم شد!" : "نوشیدنی‌ها آماده‌ان!"}</h2>
