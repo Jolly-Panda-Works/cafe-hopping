@@ -1,16 +1,17 @@
 import { reactToTap } from "./lobby-reactions";
 import { gsap } from "gsap";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { InteriorDetails } from "./cafe-upgrades";
 import { cities } from "./journey";
 import "./city-scenes.css";
 
+const club="/assets/cafegard/club/";
 const art = (name: string) => "/assets/cafegard/scenes/" + name + ".webp";
 const paintings = cities.map(([, , id], index) => {
   const view = index < 4 ? art("view-" + id) : "/assets/cafegard/cities/window-" + id + ".webp";
   return { view, windshield:art("arrival-" + id), medal:art("medal-" + id) };
 });
-export const cityAssets = [...new Set([art("lobby"), art("tea"), art("tea-gold"), art("sugar-jar"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([art("lobby"), art("tea-gold"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.slice(0,4).flatMap(p => [p.view, p.medal])])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
@@ -75,7 +76,7 @@ const tasks = {
   glance: () => [...clip(waveStart, waveStart + 18), ...hold(waveStart + 18, 16), ...clip(waveStart + 18, waveStart)],
 };
 
-function Barista({ reduced }: { reduced: boolean }) {
+function Barista({ reduced, action }: { reduced: boolean; action: {name:"greet"|"pour"} | null }) {
   const actor = useRef<SVGGElement>(null);
   const nextSheet = useRef<SVGGElement>(null);
   const sheet = useRef<SVGGElement>(null);
@@ -125,19 +126,19 @@ function Barista({ reduced }: { reduced: boolean }) {
       for (let j = 0; j < count; j++) {
         const available = choices.filter(name => name !== last &&
           !(last === "taste" && name === "stir") && !(last === "stir" && name === "taste"));
-        const task = !last ? "greet" : available[Math.floor(Math.random() * available.length)]!;
+        const task = !last ? action?.name ?? "greet" : available[Math.floor(Math.random() * available.length)]!;
         choices.splice(choices.indexOf(task), 1);
         last = task;
-        const action = tasks[task]();
+        const poses = tasks[task]();
         const from = x;
         const target = task === "pour" ? counterLimit : random(-4, counterLimit);
-        const pause = Math.round(random(22, 46));
+        const pause = action && j===0 && !frames.length ? 4 : Math.round(random(22, 46));
         for (let i = 1; i <= pause; i++) {
           const t = i / pause;
           x = from + (target - from) * smoothStep(t);
           frame(waveStart, Math.sin(t * Math.PI) * 1.2);
         }
-        action.forEach((pose, i) => frame(pose, Math.sin(i / (action.length - 1) * Math.PI * 2) * .75));
+        poses.forEach((pose, i) => frame(pose, Math.sin(i / (poses.length - 1) * Math.PI * 2) * .75));
       }
       // Turn through the front-facing pose before departing to the left.
       for (const pose of clip(waveStart, waveStart + 29)) frame(pose);
@@ -180,7 +181,7 @@ function Barista({ reduced }: { reduced: boolean }) {
       draw(sprite, 0, 1);
       draw(overlay, 0, 0);
     };
-  }, [reduced]);
+  }, [reduced,action]);
 
   return <svg x="0" y="202" width="144" height="84" overflow="hidden">
     <g ref={actor} transform="translate(2 0)">
@@ -202,7 +203,94 @@ function Barista({ reduced }: { reduced: boolean }) {
   </svg>;
 }
 
+function RoomLayers({mask,id,phone,interactive,muted,onAction}:{
+  mask:number;id:string;phone:boolean;interactive:boolean;muted:boolean;
+  onAction:(action:{name:"greet"|"pour"})=>void;
+}) {
+  const lastHiss=useRef(0);
+  const altStool=!!(mask&64);
+  const plate=art(phone?"lobby-phone":"lobby");
+  const runner=mask&8192?13:mask&2048?11:0;
+  const cloth=mask&16384?14:mask&4096?12:0;
+  const hit={fill:"transparent",pointerEvents:"all",cursor:"pointer"} as const;
+  const effect=(el:SVGRectElement,name:string)=>{
+    const node=el.parentElement?.querySelector("."+name);
+    if(!node||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    node.getAnimations().forEach(a=>a.cancel());
+    node.animate({opacity:[0,.9,.65,0],transform:name==="drops"?["translateY(-28px)","translateY(45px)"]:["translateY(0)","translateY(-36px)"]},1400);
+  };
+  return <g>
+    <defs>
+      <clipPath id={id+"behindTable"}><path d="M0 315H99V414L0 420Z"/></clipPath>
+      <clipPath id={id+"seat"}><path d="M7 344Q6 333 72 338V365H7Z"/></clipPath>
+      <clipPath id={id+"vine"}><path d="M68 97H137V193H111L105 186L68 151Z"/></clipPath>
+      <clipPath id={id+"top"}><path d="M0 421Q258 391 450 466V665Q360 757 0 760Z"/></clipPath>
+      <radialGradient id={id+"warm"}><stop stopColor="#ffdc72" stopOpacity=".4"/><stop offset="1" stopColor="#ffad32" stopOpacity="0"/></radialGradient>
+    </defs>
+    {!!runner && <image href={club+"upgrade-"+runner+".webp"} x="72" y="286" width="56" height="75" preserveAspectRatio="none"/>}
+    <g clipPath={"url(#"+id+"behindTable)"}>
+    <g className="react-stool" style={{transformBox:"view-box",transformOrigin:"39px 348px"}}>
+      {altStool ? <image href={club+"upgrade-6-stool.webp"} x="-5" y="331" width="91" height="125" preserveAspectRatio="none"/> :
+        <image href={plate} y={phone?-156:0} width="450" height={phone?1000:800} preserveAspectRatio="none" clipPath={"url(#"+id+"seat)"}/>}
+    </g>
+    </g>
+    <g className="react-plant" style={{transformBox:"view-box",transformOrigin:"105px 100px"}}>
+      {mask&512 ? <image href={club+"upgrade-9.webp"} x="65" y="88" width="83" height="135" preserveAspectRatio="none"/> :
+        <image href={plate} y={phone?-156:0} width="450" height={phone?1000:800} preserveAspectRatio="none" clipPath={"url(#"+id+"vine)"}/>}
+    </g>
+    <g clipPath={"url(#"+id+"top)"}>
+      {!!(mask&256) && <>
+        <image href={club+"upgrade-8.webp"} y="402" width="450" height="370" preserveAspectRatio="none"/>
+        <ellipse cx="288" cy="502" rx="66" ry="192" fill={"url(#"+id+"warm)"}/>
+      </>}
+      {!!cloth && <image href={club+"upgrade-"+cloth+".webp"} x="4" y="420" width="438" height="272" preserveAspectRatio="none"/>}
+    </g>
+    {interactive && <>
+      <g>
+        <g clipPath={"url(#"+id+")"}><g className="drops" opacity="0">
+          {Array.from({length:34},(_,i)=><path key={i} d={"M"+(292+i*31%157)+" "+(i*53%254)+"l-1 13"} stroke="#d1efff" strokeWidth="1.3" strokeLinecap="round"/>)}
+        </g></g>
+        <rect {...hit} x="288" y="95" width="159" height="181" onClick={e=>effect(e.currentTarget,"drops")}/>
+      </g>
+      <rect {...hit} x="4" y="332" width="70" height="73" onClick={e=>reactToTap(e.currentTarget.parentElement!,"stool")}/>
+      <g className="vine-butterfly" opacity="0" pointerEvents="none">
+        <g fill="#ffc34c" stroke="#572d17" strokeWidth=".85">
+          <path d="M0 0C-12 -17 -14 -3 -7 0C-12 8 -2 9 0 1C2 9 12 8 7 0C14 -3 12 -17 0 0Z"/>
+          <path d="M0 -3V5" strokeWidth="2"/>
+        </g>
+      </g>
+      <rect {...hit} x="72" y="96" width="65" height="107" onClick={e=>reactToTap(e.currentTarget.parentElement!,"plant")}/>
+      <rect {...hit} x="0" y="207" width="60" height="78" onClick={()=>onAction({name:"greet"})}/>
+      <g>
+        <g className="espresso-mist" opacity="0" fill="none" stroke="#ffeaca" strokeWidth="2">
+          <path d="M84 226q-9 -9 0 -18t0 -20M94 221q9 -8 0 -19t0 -21"/>
+        </g>
+        <rect {...hit} x="60" y="210" width="68" height="76" onClick={e=>{
+          onAction({name:"pour"});
+          effect(e.currentTarget,"espresso-mist");
+          if(!muted && performance.now()-lastHiss.current>800){lastHiss.current=performance.now();espressoHiss();}
+        }}/>
+      </g>
+    </>}
+  </g>;
+}
+
+function espressoHiss(){
+  if(!window.AudioContext)return;
+  const ctx=new AudioContext();
+  const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.8),ctx.sampleRate);
+  const data=noise.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*.11*Math.sin(Math.PI*i/data.length);
+  const source=ctx.createBufferSource();
+  const filter=ctx.createBiquadFilter();
+  filter.type="bandpass";filter.frequency.value=3500;
+  source.buffer=noise;source.connect(filter).connect(ctx.destination);
+  source.onended=()=>void ctx.close();
+  source.start();
+}
+
 export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=false }: { clearTable?:boolean; upgrades?:number; city: number; muted: boolean; reduced: boolean }) {
+  const [action,setAction]=useState<{name:"greet"|"pour"}|null>(null);
   const rainy = ["tehran", "rasht"].includes(cities[city]![2]);
   const uid = useId().replace(/:/g, "");
   return <>{rainy && <RainAudio muted={muted} />}{[false, true].map(phone => {
@@ -220,14 +308,16 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
           </clipPath></defs>
           <image href={"/assets/cafegard/cities/window-"+cities[city]![2]+".webp"} x="284" y="-33" width="170" height="313"
             preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>
+          {!!(upgrades&128) && <image href={club+"upgrade-7.webp"} x="264" y="-51" width="210" height="370" opacity=".8" preserveAspectRatio="none" clipPath={"url(#"+id+")"}/>}
           {rainy && <g clipPath={`url(#${id})`} className="window-rain">
             {rainBands.map((path, i) => <g key={i}>
               <path d={path} transform="translate(0 -420)" />
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
-        {clearTable && <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>}
-        <InteriorDetails hideVase={clearTable} mask={upgrades} id={id+"room"} />
+        <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>
+        {!!(upgrades&1024) && <image href={club+"upgrade-10.webp"} x="-5" y="139" width="106" height="87"/>}
+        <InteriorDetails interactive={clearTable} mask={upgrades} id={id+"room"} />
         {clearTable && <g>
           <clipPath id={id+"pillow"}>
             <path d="M237 412L257 335Q259 326 269 329L369 345L354 427L278 419Z"/>
@@ -242,8 +332,9 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
               cursor="pointer" onClick={e=>reactToTap(e.currentTarget.parentElement!,"cushion")}/>
           </g>
         </g>}
-        <g id={id+"staff"}><Barista reduced={reduced} /></g>
-        {!clearTable && <TeaSteam/>}
+        <g id={id+"staff"}><Barista reduced={reduced} action={action}/></g>
+        <RoomLayers mask={upgrades} id={id} phone={phone} interactive={clearTable} muted={muted} onAction={setAction}/>
+
       </g>
     </svg>;
   })}</>;
