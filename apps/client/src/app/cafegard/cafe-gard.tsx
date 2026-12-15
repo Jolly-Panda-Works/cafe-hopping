@@ -1,6 +1,7 @@
 "use client";
 
 import { ReplayStages } from "./replay-stages";
+import { TableArt, reactToTap } from "./lobby-reactions";
 import { defaults, loadLayout, pieces, placement } from "./table-layout";
 import { TicketLabel } from "./ticket-label";
 import { DailyChallenge } from "./daily-challenge";
@@ -874,19 +875,25 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               }}>
               <i className="club-icon ticket" aria-hidden="true"/>
             </button>
-            <img className="table-sugar" data-piece="sugar" alt="" style={placement(table.sugar)} src={sceneArt("sugar-jar")}/>
-            <img className="table-vase" data-piece="vase" alt="" style={placement(table.vase)}
-              src={"/assets/cafegard/club/"+(roomMask(progress,room)&2?"upgrade":"original")+"-1.webp"}/>
+            <button type="button" className="table-sugar" data-piece="sugar" style={placement(table.sugar)}
+              aria-label={fa?"قندان":"Sugar jar"} onClick={e=>reactToTap(e.currentTarget,"lid")}>
+              <TableArt kind="lid" src={sceneArt("sugar-jar")}/>
+            </button>
+            <button type="button" className="table-vase" data-piece="vase" style={placement(table.vase)}
+              aria-label={fa?"گل‌ها":"Flowers"} onClick={e=>reactToTap(e.currentTarget,"flowers")}>
+              <TableArt kind="flowers" src={"/assets/cafegard/club/"+(roomMask(progress,room)&2?"upgrade":"original")+"-1.webp"}/>
+            </button>
             {[0,1,2,3,4].map(i=><button key={i} type="button" className="streak-cup"
               data-piece={pieces[i]} data-full={i<streakCount} aria-label={streakLabel}
               style={{...placement(table[pieces[i]!]),left:(5+i*14.8)+"%"}}
               aria-describedby={streakTip?"streak-tip":undefined}
-              onClick={()=>{
+              onClick={e=>{
+                reactToTap(e.currentTarget,"cup");
                 window.clearTimeout(tipTimeout.current);
                 setStreakTip(true);
                 tipTimeout.current = window.setTimeout(()=>setStreakTip(false),4000);
               }}>
-                <span className="streak-china"><img alt="" src={sceneArt(i===4?"tea-gold":"tea")}/></span>
+                <span className="streak-china"><TableArt kind="cup" empty={i>=streakCount} src={sceneArt(i===4?"tea-gold":"tea")}/></span>
                 <span className="streak-steam" hidden={i>=streakCount} aria-hidden="true">
                   <svg viewBox="42 232 100 150"><TeaSteam/></svg>
                 </span>

@@ -816,13 +816,11 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-lobby .cafe-order-ticket > div {transform:translateZ(0)}
 .cafe-lobby .lobby-shortcut,.cafe-lobby .lobby-activities {z-index:9}
 .streak-china {display:block;position:relative;width:120%;margin-left:-10%;filter:drop-shadow(0 .8cqw .45cqw #220900bf)}
-.streak-china img {display:block;width:100%}
-.streak-china::after {
-  content:"";position:absolute;left:26%;width:49%;top:8%;height:19%;border-radius:50%;
-  background:radial-gradient(ellipse at 50% 98%,#ffedcd 20%,#ddaf77 65%,#8c5225);
-  transition:opacity .45s;
-}
-.streak-cup[data-full=true] .streak-china::after {opacity:0}
+.cafe-lobby :is(.table-vase,.table-sugar) {pointer-events:auto;background:none;padding:0;border:0;cursor:pointer}
+.table-art {display:block;width:100%;overflow:visible}
+.react-cup,.react-lid,.react-flowers,.react-lamp,.react-cushion {transform-box:fill-box;transform-origin:center bottom}
+.react-lamp {transform-origin:center top}
+.react-flowers {transform-origin:50% 53%}
 .streak-steam {position:absolute;bottom:79%;left:18%;width:66%}
 .streak-steam svg {display:block;width:100%;overflow:visible;filter:blur(.18cqw)}
 .streak-steam .room-steam {filter:none}
