@@ -294,6 +294,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
   const uid = useId().replace(/:/g, "");
   return <>{rainy && <RainAudio muted={muted} />}{[false, true].map(phone => {
     const id = uid + (phone ? "tall" : "regular");
+    const openPane = !!(upgrades & (128 | 131072));
     const height = phone ? 1000 : 800;
     const offset = phone ? 156 : 0;
     return <svg key={id} className={phone ? "lobby-interior tall" : "lobby-interior regular"}
@@ -302,9 +303,9 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
       <g transform={`translate(0 ${offset})`}>
 
           <defs><clipPath id={id}>
-            <path d={upgrades&128 ? "M278 283V128Q294 20 427 -31L451 -36V283Z" : "M288 279V130L359 99V278Z M370 94L419 72V277H370Z M430 68L450 60V276H431Z M292 117Q310 52 358 10V87Z M370 82V2Q394 -16 418 -23V61Z M430 55V-27L450 -32V46Z"}/>
+            <path d={openPane ? "M279 281V128C288 47 349 -19 451 -42V278Z" : "M288 279V130L359 99V278Z M370 94L419 72V277H370Z M430 68L450 60V276H431Z M292 117Q310 52 358 10V87Z M370 82V2Q394 -16 418 -23V61Z M430 55V-27L450 -32V46Z"}/>
           </clipPath></defs>
-          <image href={"/assets/cafegard/cities/window-"+cities[city]![2]+".webp"} x="284" y="-33" width="170" height="313"
+          <image href={"/assets/cafegard/cities/window-"+cities[city]![2]+".webp"} x={openPane?277:284} y={openPane?-44:-33} width={openPane?177:170} height={openPane?326:313}
             preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>
           {rainy && <g clipPath={`url(#${id})`} className="window-rain">
             {rainBands.map((path, i) => <g key={i}>
@@ -313,16 +314,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
             </g>)}
           </g>}
         <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>
-        {!!(upgrades&128) && <g transform="scale(.479 .478)">
-          <clipPath id={id+"orosi"}>
-            <path d="M566 600V274Q586 90 740 0H815Q649 59 595 257L596 581H939V600Z
-              M585 264L939 98V125L585 289Z
-              M746 196H772V590H746Z M872 132H897V590H872Z
-              M741 159Q729 151 758 106Q787 151 770 161L762 168V181H754V168Z
-              M868 97Q855 87 884 49Q910 88 896 99L888 109V126H880V109Z"/>
-          </clipPath>
-          <image href={club+"orosi.webp"} x="550" width="389" height="610" clipPath={"url(#"+id+"orosi)"}/>
-        </g>}
+        {!!(upgrades&128) && <image href={club+"upgrade-7.webp"} x="261" y="-56" width="309" height="345" preserveAspectRatio="none"/>}
         <image href={club+"bar-base.webp"} y="76.5" width="153.35" height="205.5" preserveAspectRatio="none"/>
         {!!(upgrades&1024) && <g>
           <clipPath id={id+"teaJars"}><path d="M55 156H101V190L55 196Z"/></clipPath>
