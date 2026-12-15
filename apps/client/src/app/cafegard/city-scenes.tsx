@@ -318,11 +318,11 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
         <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>
         {!!(upgrades&128) && <image href={club+"upgrade-7.webp"} x="261" y="-56" width="309" height="345" preserveAspectRatio="none"/>}
         <image href={club+"bar-base.webp"} y="76.5" width="153.35" height="205.5" preserveAspectRatio="none"/>
-        {!!(upgrades&1024) && <g>
-          <clipPath id={id+"teaJars"}><path d="M55 156H101V190L55 196Z"/></clipPath>
-          <image href={club+"bar-copper.webp"} x="54.14" y="154.66" width="48.19" height="43.39"
-            preserveAspectRatio="none" clipPath={"url(#"+id+"teaJars)"}/>
-        </g>}
+        <clipPath id={id+"shelves"}>
+          <path d="M0 130L125 141V201L54 205V220H0Z"/>
+        </clipPath>
+        <image href={club+(upgrades&1024?"bar-copper.webp":"bar-classic.webp")}
+          y="128.8" width="131.8" height="91.87" preserveAspectRatio="none" clipPath={"url(#"+id+"shelves)"}/>
         <InteriorDetails mask={upgrades} id={id+"room"} />
         {!!(upgrades&4) && <g>
           <clipPath id={id+"sofa"}>
