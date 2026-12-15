@@ -134,12 +134,6 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
 }
 
 // The two room paintings share a 450 x 1000 coordinate system.
-// Keep the foreground props independent of every upholstery combination.
-const surfaces = [
-
-  [2,"M124 526Q125 460 169 458L450 449V624Q328 571 132 570L138 539Z"]
-] as const;
-
 export function InteriorDetails({mask,id}:{mask:number;id:string}) {
   const prop=(i:number)=>art+((mask&(1<<i))?"upgrade-":"original-")+i+".webp";
   return <g transform="translate(0 -156)">
@@ -166,10 +160,6 @@ export function InteriorDetails({mask,id}:{mask:number;id:string}) {
       </clipPath>
       <image href={prop(3)} x="159" y="12" width="122" height="482" preserveAspectRatio="none" clipPath={"url(#"+id+"drape)"}/>
     </g>}
-    {surfaces.map(([i,path])=>!(mask&(1<<i))?null:<g key={i}>
-      <clipPath id={id+i}><path d={path}/></clipPath>
-      <image href={art+"interior.webp"} width="450" height="625" preserveAspectRatio="none" clipPath={"url(#"+id+i+")"}/>
-    </g>)}
     {/* Back bar in the original lobby's 450-unit coordinate system. */}
 
     <radialGradient id={id+"footprint"}>

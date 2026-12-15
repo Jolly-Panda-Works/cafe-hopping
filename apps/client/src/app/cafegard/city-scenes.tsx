@@ -294,6 +294,8 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
   const uid = useId().replace(/:/g, "");
   return <>{rainy && <RainAudio muted={muted} />}{[false, true].map(phone => {
     const id = uid + (phone ? "tall" : "regular");
+    const banquette = <image href={club+"banquette.webp"} x="95.85" y="282.55"
+      width="354.15" height="191.55" preserveAspectRatio="none"/>;
     const openPane = !!(upgrades & (128 | 131072));
     const height = phone ? 1000 : 800;
     const offset = phone ? 156 : 0;
@@ -322,6 +324,12 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
             preserveAspectRatio="none" clipPath={"url(#"+id+"teaJars)"}/>
         </g>}
         <InteriorDetails mask={upgrades} id={id+"room"} />
+        {!!(upgrades&4) && <g>
+          <clipPath id={id+"sofa"}>
+            <path d="M101 413C106 346 121 294 183 292L450 288V465C381 431 259 411 101 413Z"/>
+          </clipPath>
+          <g clipPath={"url(#"+id+"sofa)"}>{banquette}</g>
+        </g>}
         {clearTable && <g>
           <clipPath id={id+"pillow"}>
             <path d="M237 412L257 335Q259 326 269 329L369 345L354 427L278 419Z"/>
@@ -329,7 +337,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
           <g clipPath={"url(#"+id+"pillow)"}>
             <g className="react-cushion" style={{transformBox:"view-box",transformOrigin:"302px 417px"}}>
               {upgrades&4
-                ? <image href="/assets/cafegard/club/interior.webp" y="-156" width="450" height="625" preserveAspectRatio="none"/>
+                ? banquette
                 : <image href={art(phone?"lobby-phone":"lobby")} y={-offset} width="450" height={height} preserveAspectRatio="none"/>}
             </g>
             <rect x="235" y="325" width="140" height="105" fill="transparent" pointerEvents="all"
