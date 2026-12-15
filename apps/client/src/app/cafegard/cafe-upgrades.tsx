@@ -134,7 +134,7 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
 // The two room paintings share a 450 x 1000 coordinate system.
 // Keep the foreground props independent of every upholstery combination.
 const surfaces = [
-  [5,"M0 174L29 168Q57 185 70 241L69 282L0 277Z"],
+
   [3,"M149 456L155 303L194 78L348 18Q277 157 265 258L228 379L232 455Z"],
   [2,"M124 526Q125 460 169 458L450 449V624Q328 571 132 570L138 539Z"]
 ] as const;
@@ -142,6 +142,12 @@ const surfaces = [
 export function InteriorDetails({mask,id,interactive=false}:{mask:number;id:string;interactive?:boolean}) {
   const prop=(i:number)=>art+((mask&(1<<i))?"upgrade-":"original-")+i+".webp";
   return <g transform="translate(0 -156)">
+    {!!(mask&32) && <g>
+      <clipPath id={id+"tile"}>
+        <path d="M0 202Q15 187 33 178Q92 209 111 285L0 276Z"/>
+      </clipPath>
+      <image href={prop(5)} x="-23" y="155" width="157" height="157" clipPath={"url(#"+id+"tile)"}/>
+    </g>}
     {surfaces.map(([i,path])=>!(mask&(1<<i))?null:<g key={i}>
       <clipPath id={id+i}><path d={path}/></clipPath>
       <image href={art+"interior.webp"} width="450" height="625" preserveAspectRatio="none" clipPath={"url(#"+id+i+")"}/>
