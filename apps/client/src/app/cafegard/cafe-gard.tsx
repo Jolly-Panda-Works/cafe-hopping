@@ -831,7 +831,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         )}
         {screen === "loading" && (
           <div className="cafe-entry cafe-loading">
-            <Title>{copy.title}</Title>
+            <Title>{language === "fa" ? <img src={`${art}/scenes/title-fa.webp`} alt={copy.title} /> : copy.title}</Title>
             <div className="cafe-loading-status">
               {loadFailed ? (
                 <><p role="alert">{ui.loadingFailed}</p><DecorButton className="cafe-loading-retry" onClick={() => setLoadAttempt(value => value + 1)}>{ui.retry}</DecorButton></>

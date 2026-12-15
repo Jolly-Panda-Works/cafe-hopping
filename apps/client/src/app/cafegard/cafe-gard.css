@@ -168,18 +168,10 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 @media (prefers-reduced-motion: reduce) {
   .cafe-studio-intro img.is-ready { animation: cafe-studio-reveal 1ms linear both; }
 }
-@font-face {
-  font-family: "Khuzestan";
-  src: url("./Khuzestan.ttf") format("truetype");
-  font-display: swap;
-}
-
-.cafe-shell:lang(fa) .cafe-loading .cafe-title {
-  font-size: min(16cqw, 5.5rem);
-}
-
-.cafe-shell:lang(fa) .cafe-loading .cafe-title > span {
-  font-family: "Khuzestan", "SH Blabeloo", sans-serif;
+.cafe-loading .cafe-title img {
+  display: block;
+  width: min(65cqw, 30cqh);
+  height: auto;
 }
 
 .cafe-loading {
