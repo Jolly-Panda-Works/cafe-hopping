@@ -800,14 +800,6 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   .cafe-lobby {--tea-line:calc(50% + 27cqw)}
   .cafe-shell .cafe-lobby .cafe-order-ticket {bottom:min(17%,calc(50% - 72cqw))}
 }
-.table-sugar {
-  position:absolute;left:1%;width:15cqw;top:calc(var(--tea-line) + 1.5cqw);
-  filter:drop-shadow(0 1.1cqw 1cqw #210800bf);pointer-events:none;
-}
-.table-vase {
-  position:absolute;left:69.56%;width:31.56%;top:calc(var(--tea-line) - 30cqw);
-  filter:drop-shadow(0 1.1cqw 1cqw #210800bf);pointer-events:none;
-}
 .streak-cup {
   position:absolute;bottom:calc(100% - var(--tea-line));width:14.8%;
   padding:0;border:0;background:none;cursor:pointer;direction:ltr;
@@ -816,11 +808,12 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 .cafe-lobby .cafe-order-ticket > div {transform:translateZ(0)}
 .cafe-lobby .lobby-shortcut,.cafe-lobby .lobby-activities {z-index:9}
 .streak-china {display:block;position:relative;width:120%;margin-left:-10%;filter:drop-shadow(0 .8cqw .45cqw #220900bf)}
-.cafe-lobby :is(.table-vase,.table-sugar) {pointer-events:auto;background:none;padding:0;border:0;cursor:pointer}
 .table-art {display:block;width:100%;overflow:visible}
-.react-cup,.react-lid,.react-flowers,.react-lamp,.react-cushion {transform-box:fill-box;transform-origin:center bottom}
+.react-cup,.react-plant,.react-stool,.react-lamp,.react-cushion {transform-box:fill-box;transform-origin:center bottom}
 .react-lamp {transform-origin:center top}
-.react-flowers {transform-origin:50% 53%}
+.react-plant {transform-origin:50% 0}
+.react-tea {transform-box:fill-box;transform-origin:center}
+.sample-cup {position:absolute;width:27%;left:34.7%;top:42%;filter:drop-shadow(0 3px 4px #2c1309aa)}
 .streak-steam {position:absolute;bottom:79%;left:18%;width:66%}
 .streak-steam svg {display:block;width:100%;overflow:visible;filter:blur(.18cqw)}
 .streak-steam .room-steam {filter:none}

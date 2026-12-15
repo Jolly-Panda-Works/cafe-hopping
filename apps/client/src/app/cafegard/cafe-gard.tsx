@@ -875,25 +875,18 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               }}>
               <i className="club-icon ticket" aria-hidden="true"/>
             </button>
-            <button type="button" className="table-sugar" data-piece="sugar" style={placement(table.sugar)}
-              aria-label={fa?"قندان":"Sugar jar"} onClick={e=>reactToTap(e.currentTarget,"lid")}>
-              <TableArt kind="lid" src={sceneArt("sugar-jar")}/>
-            </button>
-            <button type="button" className="table-vase" data-piece="vase" style={placement(table.vase)}
-              aria-label={fa?"گل‌ها":"Flowers"} onClick={e=>reactToTap(e.currentTarget,"flowers")}>
-              <TableArt kind="flowers" src={"/assets/cafegard/club/"+(roomMask(progress,room)&2?"upgrade":"original")+"-1.webp"}/>
-            </button>
             {[0,1,2,3,4].map(i=><button key={i} type="button" className="streak-cup"
               data-piece={pieces[i]} data-full={i<streakCount} aria-label={streakLabel}
               style={{...placement(table[pieces[i]!]),left:(5+i*14.8)+"%"}}
               aria-describedby={streakTip?"streak-tip":undefined}
               onClick={e=>{
-                reactToTap(e.currentTarget,"cup");
+                reactToTap(e.currentTarget,i===4?"gold":i<streakCount?"tea":"cup");
+                sound(i===4?"filled":i<streakCount?"pour":"select");
                 window.clearTimeout(tipTimeout.current);
                 setStreakTip(true);
                 tipTimeout.current = window.setTimeout(()=>setStreakTip(false),4000);
               }}>
-                <span className="streak-china"><TableArt kind="cup" empty={i>=streakCount} src={sceneArt(i===4?"tea-gold":"tea")}/></span>
+                <span className="streak-china"><TableArt gold={i===4} empty={i>=streakCount} turquoise={!!(roomMask(progress,room)&2)}/></span>
                 <span className="streak-steam" hidden={i>=streakCount} aria-hidden="true">
                   <svg viewBox="42 232 100 150"><TeaSteam/></svg>
                 </span>
@@ -1159,7 +1152,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         )}
 
         {screen==="upgrades" && <UpgradeMenu fa={fa} n={n} progress={progress} id={room} busy={busy}
-          preview={mask=><LobbyInterior upgrades={mask} city={visibleCity} muted reduced={reducedMotion} />}
+          preview={mask=><><LobbyInterior upgrades={mask} city={visibleCity} muted reduced={reducedMotion} /><div className="sample-cup"><TableArt turquoise={!!(mask&2)}/></div></>}
           buy={(i,alt,cost)=>{
             if(progress.coins<cost)return warnInsufficientCoins(cost);
             setProgress(p=>equipRoom(p,room,i,alt));

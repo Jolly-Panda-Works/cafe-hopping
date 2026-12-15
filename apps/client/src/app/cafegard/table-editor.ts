@@ -9,7 +9,7 @@ let layout = drafts[0]!;
 let selected:Piece = "cup1";
 let preview = false;
 const controls = new Map<keyof Placement, HTMLInputElement[]>();
-const names = ["فنجان ۱","فنجان ۲","فنجان ۳","فنجان ۴","طلایی","گلدان","بلیط","قندون"];
+const names = ["فنجان ۱","فنجان ۲","فنجان ۳","فنجان ۴","طلایی","بلیط"];
 const item = (id:Piece) => frame.contentDocument?.querySelector<HTMLElement>('[data-piece="'+id+'"]');
 const clamp = (n:number) => Math.min(100,Math.max(-100,Math.round(n*10)/10));
 
@@ -20,6 +20,8 @@ function previewWins() {
     const el=item(id);
     if(!el)return;
     el.dataset.full=String(i<wins);
+    el.querySelector(".react-tea")?.setAttribute("opacity",i<wins?"1":"0");
+    el.querySelector(".empty-gold")?.setAttribute("opacity",i<wins?"0":"1");
     el.querySelector<HTMLElement>(".streak-steam")!.hidden=i>=wins;
   });
 }
