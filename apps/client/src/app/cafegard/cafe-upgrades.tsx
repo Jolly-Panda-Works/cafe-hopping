@@ -30,7 +30,7 @@ export function equipRoom(p:Progress,id:string,index:number,alternate:boolean):P
 // Anchor, touch area and camera magnification in the lobby's 450-unit coordinate system.
 const areas = [
   [197,94,116,94,2.4], [380,412,132,147,2.05], [253,356,220,105,1.58],
-  [205,218,87,142,2], [94,256,70,62,2.65], [49,52,98,93,2.5],
+  [205,218,87,142,2], [87,246,74,78,2.65], [49,52,98,93,2.5],
 ] as const;
 
 export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
@@ -135,13 +135,24 @@ export function InteriorDetails({mask,id,hideVase=false}:{mask:number;id:string;
     </g>
     {hideVase && <rect x="134" y="156" width="126" height="152" fill="transparent"
       pointerEvents="all" cursor="pointer" onClick={e=>reactToTap(e.currentTarget.parentElement!,"lamp")}/>}
-    {/* The counter lip aligns with the barista's baseline (286 + 156). */}
-    <clipPath id={id+"counter"}>
-      <rect x="54" y="365" width="80" height="77"/>
-    </clipPath>
-    <g clipPath={"url(#"+id+"counter)"}>
-      <image href={prop(4)} x="59" y={mask&16?381:382} width="70" height="70"/>
-    </g>
+    {/* Back bar in the original lobby's 450-unit coordinate system. */}
+    <linearGradient id={id+"barFade"}>
+      <stop stopColor="white" stopOpacity="0"/>
+      <stop offset=".13" stopColor="white"/>
+      <stop offset=".91" stopColor="white"/>
+      <stop offset="1" stopColor="white" stopOpacity="0"/>
+    </linearGradient>
+    <linearGradient id={id+"shelfFade"} x2="0" y2="1">
+      <stop stopColor="black"/>
+      <stop offset="1" stopColor="black" stopOpacity="0"/>
+    </linearGradient>
+    <mask id={id+"counter"} maskUnits="userSpaceOnUse" x="41" y="353" width="88" height="90">
+      <path d="M41 371L52 361L101 354L129 354V443H41Z" fill={"url(#"+id+"barFade)"}/>
+      <rect x="41" y="354" width="88" height="14" fill={"url(#"+id+"shelfFade)"}/>
+    </mask>
+    <image href={art+(mask&16?"espresso-1.webp":"espresso-0.webp")}
+      x="40.17" y="352.17" width="89.9" height="93.78" preserveAspectRatio="none"
+      mask={"url(#"+id+"counter)"}/>
     {!hideVase && <>
     <ellipse cx="384" cy="627" rx="49" ry="11" fill={"url(#"+id+"shade)"}/>
     <image href={prop(1)} x="313" y={mask&2?492:490} width="142" height="142"/>
