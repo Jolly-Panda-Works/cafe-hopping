@@ -234,9 +234,9 @@ function RoomLayers({mask,id,phone,interactive,muted,onAction}:{
         <image href={plate} y={phone?-156:0} width="450" height={phone?1000:800} preserveAspectRatio="none" clipPath={"url(#"+id+"seat)"}/>}
     </g>
     </g>
-    <g className="react-plant" style={{transformBox:"view-box",transformOrigin:"119px 100px"}}>
-      <image href={club+(mask&512?"upgrade-9.webp":"original-9.webp")} x="93" y="93" width="51" height="109" preserveAspectRatio="none"/>
-    </g>
+    {!(mask&32768) && <g className="react-plant" style={{transformBox:"view-box",transformOrigin:"109px 100px"}}>
+      <image href={club+(mask&512?"upgrade-9.webp":"original-9.webp")} x="75" y="93" width="68" height="109" preserveAspectRatio="xMidYMin meet"/>
+    </g>}
     <g clipPath={"url(#"+id+"top)"}>
       {!!(mask&256) && <>
         <image href={club+"upgrade-8.webp"} y="402" width="450" height="370" preserveAspectRatio="none"/>
@@ -252,13 +252,13 @@ function RoomLayers({mask,id,phone,interactive,muted,onAction}:{
         <rect {...hit} x="288" y="95" width="159" height="181" onClick={e=>effect(e.currentTarget,"drops")}/>
       </g>
       <rect {...hit} x="4" y="332" width="70" height="73" onClick={e=>reactToTap(e.currentTarget.parentElement!,"stool")}/>
-      <g className="vine-butterfly" opacity="0" pointerEvents="none">
+      {!(mask&32768) && <><g className="vine-butterfly" opacity="0" pointerEvents="none">
         <g fill="#ffc34c" stroke="#572d17" strokeWidth=".85">
           <path d="M0 0C-12 -17 -14 -3 -7 0C-12 8 -2 9 0 1C2 9 12 8 7 0C14 -3 12 -17 0 0Z"/>
           <path d="M0 -3V5" strokeWidth="2"/>
         </g>
       </g>
-      <rect {...hit} x="72" y="96" width="65" height="107" onClick={e=>reactToTap(e.currentTarget.parentElement!,"plant")}/>
+      <rect {...hit} x="75" y="93" width="68" height="109" onClick={e=>reactToTap(e.currentTarget.parentElement!,"plant")}/></>}
       <rect {...hit} x="0" y="207" width="60" height="78" onClick={()=>onAction({name:"greet"})}/>
       <g>
         <g className="espresso-mist" opacity="0" fill="none" stroke="#ffeaca" strokeWidth="2">

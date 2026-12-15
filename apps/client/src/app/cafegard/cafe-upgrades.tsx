@@ -20,9 +20,10 @@ export const improvements = [
   ["رومیزی جلو","Tablecloth","بدون رومیزی","Bare","فیروزه‌ای","Turquoise",500],
   ["رانر","Runner","بدون رومیزی","Bare","فیروزه‌ای","Turquoise",350],
   ["ترمه","Termeh","بدون رومیزی","Bare","زرشکی","Crimson",500],
+  ["گیاه","Plant","بدون گیاه","No plant","بدون گیاه","No plant",0],
 ] as const;
 
-const variants=(tab:number)=>tab===11||tab===12 ? [0,tab,tab+2] : [0,tab];
+const variants=(tab:number)=>tab===9 ? [0,9,15] : tab===11||tab===12 ? [0,tab,tab+2] : [0,tab];
 const flag=(index:number)=>1<<index;
 const selected=(mask:number,tab:number)=>variants(tab).findIndex((index,i)=>i>0 && !!(mask&flag(index)));
 function applyChoice(mask:number,tab:number,choice:number) {
@@ -70,7 +71,7 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
   const tab=focus??0;
   const options=variants(tab);
   const active=Math.max(0,selected(mask,tab));
-  const owned=(i:number)=>i===0||!!((progress.upgrades[id]??0)&flag(options[i]!));
+  const owned=(i:number)=>i===0||options[i]===15||!!((progress.upgrades[id]??0)&flag(options[i]!));
   const cost=owned(alt)?0:improvements[options[alt]!]![6];
   const move=(step:number)=>setAlt(Math.max(0,Math.min(options.length-1,alt+step)));
   const coin="/assets/cafegard/header/coin.webp";
@@ -117,7 +118,7 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
         <div style={{transform:"translateX("+( ((options.length-1)/2-alt)*(options.length===3?4:34)+shift*25)+"%)",transition:shift?"none":undefined}}>
           {options.map((key,second)=><button key={Number(second)} aria-pressed={alt===second} disabled={busy||focus===null}
             aria-label={String(improvements[second?key:tab]![(second?4:2)+(fa?0:1)])} onClick={()=>setAlt(second)}>
-            {!second && tab>=11?<span>{fa?"بدون رومیزی":"Bare"}</span>:<img draggable={false} alt="" src={thumb(tab,key,second)}/>}
+            {key===15?<span>{fa?"بدون گیاه":"No plant"}</span>:!second && tab>=11?<span>{fa?"بدون رومیزی":"Bare"}</span>:<img draggable={false} alt="" src={thumb(tab,key,second)}/>}
             {active===second?<b>✓</b>:!owned(second)?<span>{n(improvements[key]![6])}<img src={coin} alt=""/></span>:<span>{fa?"دارم":"Owned"}</span>}
           </button>)}
         </div>
