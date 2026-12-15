@@ -32,6 +32,7 @@ function applyChoice(mask:number,tab:number,choice:number) {
   return choice ? mask|flag(options[choice]!) : mask;
 }
 function thumb(tab:number,index:number,choice:number) {
+  if(tab===4)return art+"espresso-"+choice+".webp";
   const key=index||tab;
   return art+(choice?"upgrade-":"original-")+key+(key===1?"-tea":key===6?"-stool":"")+".webp";
 }
@@ -162,14 +163,13 @@ export function InteriorDetails({mask,id,interactive=false}:{mask:number;id:stri
       pointerEvents="all" cursor="pointer" onClick={e=>reactToTap(e.currentTarget.parentElement!,"lamp")}/>}
     {/* Back bar in the original lobby's 450-unit coordinate system. */}
 
-    <g transform="translate(40.17 352.17) scale(.4782)">
-      <clipPath id={id+"machine"}>
-        <path d={mask&16
-          ? "M20 120L70 119L75 106V77Q76 52 107 47V37L103 29L112 21L119 29L115 45Q143 48 146 80L143 95L149 96L151 164H165V179L158 189H53V165L77 162V134L20 135Z"
-          : "M43 91L63 89L61 65L86 59L88 39L117 36L123 31L135 45L149 48L149 88L159 90V124L153 134V160H162V189H51V161L75 160V144L41 149V138L63 133V119H43Z"}/>
-      </clipPath>
-      <image href={art+(mask&16?"espresso-1.webp":"espresso-0.webp")} width="188" height="196" clipPath={"url(#"+id+"machine)"}/>
-    </g>
+    <radialGradient id={id+"footprint"}>
+      <stop stopColor="#230900" stopOpacity=".95"/>
+      <stop offset="1" stopColor="#230900" stopOpacity="0"/>
+    </radialGradient>
+    <ellipse cx="97" cy="444" rx="39" ry="3" fill={"url(#"+id+"footprint)"}/>
+    <image href={art+(mask&16?"espresso-1.webp":"espresso-0.webp")}
+      x="62" y="365" width="68" height="80" preserveAspectRatio="xMidYMax meet"/>
 
   </g>;
 }
