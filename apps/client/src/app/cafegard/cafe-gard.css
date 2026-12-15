@@ -168,6 +168,16 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 @media (prefers-reduced-motion: reduce) {
   .cafe-studio-intro img.is-ready { animation: cafe-studio-reveal 1ms linear both; }
 }
+@font-face {
+  font-family: "SH AraHala";
+  src: url("./SH-AraHala.ttf") format("truetype");
+  font-display: swap;
+}
+
+.cafe-shell:lang(fa) .cafe-loading .cafe-title > span {
+  font-family: "SH AraHala", "SH Blabeloo", sans-serif;
+}
+
 .cafe-loading {
   animation: cafe-appear .35s ease both;
   padding-block: calc(7cqh + var(--cafe-top-safe)) calc(4.5cqh + var(--cafe-bottom-safe));
