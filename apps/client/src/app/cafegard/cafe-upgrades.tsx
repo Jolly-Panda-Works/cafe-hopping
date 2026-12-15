@@ -1,3 +1,4 @@
+import { reactToTap } from "./lobby-reactions";
 import { useRef, useState, type ReactNode } from "react";
 import type {Progress} from "./journey";
 import "./cafe-upgrades.css";
@@ -126,10 +127,14 @@ export function InteriorDetails({mask,id,hideVase=false}:{mask:number;id:string;
         <stop stopOpacity=".8"/><stop offset="1" stopOpacity="0"/>
       </radialGradient>
     </defs>
+    <g className={hideVase?"react-lamp":undefined}>
     <path d="M197 85V166" stroke="#43210e" strokeWidth="4"/>
     <path d="M197 85V166" stroke="#dd9c47" strokeWidth="2" strokeDasharray="2 4"/>
     <ellipse cx="197" cy="279" rx="98" ry="76" fill={"url(#"+id+"light)"}/>
     <image href={prop(0)} x="118" y={mask&1?153:143} width="158" height="158"/>
+    </g>
+    {hideVase && <rect x="134" y="156" width="126" height="152" fill="transparent"
+      pointerEvents="all" cursor="pointer" onClick={e=>reactToTap(e.currentTarget.parentElement!,"lamp")}/>}
     {/* The counter lip aligns with the barista's baseline (286 + 156). */}
     <clipPath id={id+"counter"}>
       <rect x="54" y="365" width="80" height="77"/>

@@ -1,3 +1,4 @@
+import { reactToTap } from "./lobby-reactions";
 import { gsap } from "gsap";
 import { useEffect, useId, useRef } from "react";
 import { InteriorDetails } from "./cafe-upgrades";
@@ -227,6 +228,20 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
           </g>}
         {clearTable && <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>}
         <InteriorDetails hideVase={clearTable} mask={upgrades} id={id+"room"} />
+        {clearTable && <g>
+          <clipPath id={id+"pillow"}>
+            <path d="M237 412L257 335Q259 326 269 329L369 345L354 427L278 419Z"/>
+          </clipPath>
+          <g clipPath={"url(#"+id+"pillow)"}>
+            <g className="react-cushion" style={{transformBox:"view-box",transformOrigin:"302px 417px"}}>
+              {upgrades&4
+                ? <image href="/assets/cafegard/club/interior.webp" y="-156" width="450" height="625" preserveAspectRatio="none"/>
+                : <image href={art(phone?"lobby-phone":"lobby")} y={-offset} width="450" height={height} preserveAspectRatio="none"/>}
+            </g>
+            <rect x="235" y="325" width="140" height="105" fill="transparent" pointerEvents="all"
+              cursor="pointer" onClick={e=>reactToTap(e.currentTarget.parentElement!,"cushion")}/>
+          </g>
+        </g>}
         <g id={id+"staff"}><Barista reduced={reduced} /></g>
         {!clearTable && <TeaSteam/>}
       </g>
