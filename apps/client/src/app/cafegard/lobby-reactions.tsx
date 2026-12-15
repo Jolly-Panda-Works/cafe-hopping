@@ -20,8 +20,9 @@ export function TableArt({gold=false,empty=false,turquoise=false}:{gold?:boolean
         <path className="react-gold" opacity="0" fill={"url(#"+id+"glint)"} d="M5 210L85 30H155L75 210Z"/>
       </g>
     </> : <>
-      <image href={club+"saucer-tea.webp"} x="22" y="115" width="351" height="144"/>
-      <ellipse cx="198" cy="185" rx="68" ry="18" fill="#502a0877"/>
+      <image href={club+(turquoise?"saucer-turquoise.webp":"saucer-tea.webp")} x="22" y="101" width="351" height="158"/>
+      <radialGradient id={id+"contact"}><stop stopColor="#2b1103" stopOpacity=".72"/><stop offset="1" stopColor="#2b1103" stopOpacity="0"/></radialGradient>
+      <ellipse cx="198" cy="191" rx="77" ry="16" fill={"url(#"+id+"contact)"}/>
       <g className="react-cup">
         <image href={club+(turquoise?"upgrade":"original")+"-1-tea.webp"} x="16" y="10" width="322" height="190"/>
         <g opacity={empty?0:1} className="react-tea">
