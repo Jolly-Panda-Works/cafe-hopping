@@ -29,7 +29,7 @@ export function equipRoom(p:Progress,id:string,index:number,alternate:boolean):P
 // Anchor, touch area and camera magnification in the lobby's 450-unit coordinate system.
 const areas = [
   [197,94,116,94,2.4], [380,412,132,147,2.05], [253,356,220,105,1.58],
-  [205,218,87,142,2], [109,257,60,65,2.65], [49,52,98,93,2.5],
+  [205,218,87,142,2], [94,256,70,62,2.65], [49,52,98,93,2.5],
 ] as const;
 
 export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
@@ -130,8 +130,13 @@ export function InteriorDetails({mask,id,hideVase=false}:{mask:number;id:string;
     <path d="M197 85V166" stroke="#dd9c47" strokeWidth="2" strokeDasharray="2 4"/>
     <ellipse cx="197" cy="279" rx="98" ry="76" fill={"url(#"+id+"light)"}/>
     <image href={prop(0)} x="118" y={mask&1?153:143} width="158" height="158"/>
-    <ellipse cx="109" cy="444" rx="33" ry="3" fill={"url(#"+id+"shade)"}/>
-    <image href={prop(4)} x="77" y={mask&16?384:385} width="64" height="64"/>
+    {/* The counter lip aligns with the barista's baseline (286 + 156). */}
+    <clipPath id={id+"counter"}>
+      <rect x="54" y="365" width="80" height="77"/>
+    </clipPath>
+    <g clipPath={"url(#"+id+"counter)"}>
+      <image href={prop(4)} x="59" y={mask&16?381:382} width="70" height="70"/>
+    </g>
     {!hideVase && <>
     <ellipse cx="384" cy="627" rx="49" ry="11" fill={"url(#"+id+"shade)"}/>
     <image href={prop(1)} x="313" y={mask&2?492:490} width="142" height="142"/>
