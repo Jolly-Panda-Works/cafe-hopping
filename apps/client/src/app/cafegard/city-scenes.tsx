@@ -223,27 +223,26 @@ function RoomLayers({mask,id,phone,interactive,muted,onAction}:{
     <defs>
       <clipPath id={id+"behindTable"}><path d="M0 315H99V414L0 420Z"/></clipPath>
       <clipPath id={id+"seat"}><path d="M7 344Q6 333 72 338V365H7Z"/></clipPath>
-      <clipPath id={id+"vine"}><path d="M68 97H137V193H111L105 186L68 151Z"/></clipPath>
+
       <clipPath id={id+"top"}><path d="M0 421Q258 391 450 466V665Q360 757 0 760Z"/></clipPath>
       <radialGradient id={id+"warm"}><stop stopColor="#ffdc72" stopOpacity=".4"/><stop offset="1" stopColor="#ffad32" stopOpacity="0"/></radialGradient>
     </defs>
-    {!!runner && <image href={club+"upgrade-"+runner+".webp"} x="72" y="286" width="56" height="75" preserveAspectRatio="none"/>}
+    {!!runner && <image href={club+"upgrade-"+runner+".webp"} x="4" y="286" width="111" height="48" preserveAspectRatio="none"/>}
     <g clipPath={"url(#"+id+"behindTable)"}>
     <g className="react-stool" style={{transformBox:"view-box",transformOrigin:"39px 348px"}}>
       {altStool ? <image href={club+"upgrade-6-stool.webp"} x="-5" y="331" width="91" height="125" preserveAspectRatio="none"/> :
         <image href={plate} y={phone?-156:0} width="450" height={phone?1000:800} preserveAspectRatio="none" clipPath={"url(#"+id+"seat)"}/>}
     </g>
     </g>
-    <g className="react-plant" style={{transformBox:"view-box",transformOrigin:"105px 100px"}}>
-      {mask&512 ? <image href={club+"upgrade-9.webp"} x="65" y="88" width="83" height="135" preserveAspectRatio="none"/> :
-        <image href={plate} y={phone?-156:0} width="450" height={phone?1000:800} preserveAspectRatio="none" clipPath={"url(#"+id+"vine)"}/>}
+    <g className="react-plant" style={{transformBox:"view-box",transformOrigin:"119px 100px"}}>
+      <image href={club+(mask&512?"upgrade-9.webp":"original-9.webp")} x="93" y="93" width="51" height="109" preserveAspectRatio="none"/>
     </g>
     <g clipPath={"url(#"+id+"top)"}>
       {!!(mask&256) && <>
         <image href={club+"upgrade-8.webp"} y="402" width="450" height="370" preserveAspectRatio="none"/>
         <ellipse cx="288" cy="502" rx="66" ry="192" fill={"url(#"+id+"warm)"}/>
       </>}
-      {!!cloth && <image href={club+"upgrade-"+cloth+".webp"} x="4" y="420" width="438" height="272" preserveAspectRatio="none"/>}
+      {!!cloth && <image href={club+"upgrade-"+cloth+".webp"} x="7" y="436" width="420" height="197" style={{filter:"drop-shadow(0px 3px 2px #260d06aa)"}} preserveAspectRatio="none"/>}
     </g>
     {interactive && <>
       <g>
@@ -303,12 +302,10 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
       <g transform={`translate(0 ${offset})`}>
 
           <defs><clipPath id={id}>
-            <path d="M288 279V130L359 99V278Z M370 94L419 72V277H370Z M430 68L450 60V276H431Z
-              M292 117Q310 52 358 10V87Z M370 82V2Q394 -16 418 -23V61Z M430 55V-27L450 -32V46Z"/>
+            <path d={upgrades&128 ? "M278 283V128Q294 20 427 -31L451 -36V283Z" : "M288 279V130L359 99V278Z M370 94L419 72V277H370Z M430 68L450 60V276H431Z M292 117Q310 52 358 10V87Z M370 82V2Q394 -16 418 -23V61Z M430 55V-27L450 -32V46Z"}/>
           </clipPath></defs>
           <image href={"/assets/cafegard/cities/window-"+cities[city]![2]+".webp"} x="284" y="-33" width="170" height="313"
             preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>
-          {!!(upgrades&128) && <image href={club+"upgrade-7.webp"} x="264" y="-51" width="210" height="370" opacity=".8" preserveAspectRatio="none" clipPath={"url(#"+id+")"}/>}
           {rainy && <g clipPath={`url(#${id})`} className="window-rain">
             {rainBands.map((path, i) => <g key={i}>
               <path d={path} transform="translate(0 -420)" />
@@ -316,7 +313,17 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
             </g>)}
           </g>}
         <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>
-        {!!(upgrades&1024) && <image href={club+"upgrade-10.webp"} x="-5" y="139" width="106" height="87"/>}
+        {!!(upgrades&128) && <g transform="scale(.479 .478)">
+          <clipPath id={id+"orosi"}>
+            <path d="M566 600V274Q586 90 740 0H815Q649 59 595 257L596 581H939V600Z
+              M585 264L939 98V125L585 289Z
+              M746 196H772V590H746Z M872 132H897V590H872Z
+              M741 159Q729 151 758 106Q787 151 770 161L762 168V181H754V168Z
+              M868 97Q855 87 884 49Q910 88 896 99L888 109V126H880V109Z"/>
+          </clipPath>
+          <image href={club+"orosi.webp"} x="550" width="389" height="610" clipPath={"url(#"+id+"orosi)"}/>
+        </g>}
+        <image href={club+(upgrades&1024?"bar-copper.webp":"bar-base.webp")} y="76.5" width="153.35" height="205.5" preserveAspectRatio="none"/>
         <InteriorDetails interactive={clearTable} mask={upgrades} id={id+"room"} />
         {clearTable && <g>
           <clipPath id={id+"pillow"}>

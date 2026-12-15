@@ -54,7 +54,7 @@ const areas = [
   [197,94,116,94,2.4], [217,470,94,76,2.1], [253,356,220,105,1.58],
   [205,218,87,142,2], [87,246,74,78,2.65], [49,52,84,76,2.5],
   [38,374,65,68,2.5],[372,161,120,150,1.8],[92,550,86,80,1.55],
-  [108,144,54,78,2.45],[32,178,58,66,2.8],[101,316,61,44,2.4],[343,541,96,88,1.45],
+  [108,144,54,78,2.45],[32,178,58,66,2.8],[81,309,61,44,2.4],[300,541,96,88,1.12],
 ] as const;
 
 export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
@@ -132,7 +132,7 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
 // The two room paintings share a 450 x 1000 coordinate system.
 // Keep the foreground props independent of every upholstery combination.
 const surfaces = [
-  [5,"M0 174L29 168Q76 187 107 252L69 262L68 288L0 279Z"],
+  [5,"M0 174L29 168Q57 185 70 241L69 282L0 277Z"],
   [3,"M149 456L155 303L194 78L348 18Q277 157 265 258L228 379L232 455Z"],
   [2,"M124 526Q125 460 169 458L450 449V624Q328 571 132 570L138 539Z"]
 ] as const;
@@ -160,23 +160,15 @@ export function InteriorDetails({mask,id,interactive=false}:{mask:number;id:stri
     {interactive && <rect x="134" y="156" width="126" height="152" fill="transparent"
       pointerEvents="all" cursor="pointer" onClick={e=>reactToTap(e.currentTarget.parentElement!,"lamp")}/>}
     {/* Back bar in the original lobby's 450-unit coordinate system. */}
-    <linearGradient id={id+"barFade"}>
-      <stop stopColor="white" stopOpacity="0"/>
-      <stop offset=".13" stopColor="white"/>
-      <stop offset=".91" stopColor="white"/>
-      <stop offset="1" stopColor="white" stopOpacity="0"/>
-    </linearGradient>
-    <linearGradient id={id+"shelfFade"} x2="0" y2="1">
-      <stop stopColor="black"/>
-      <stop offset="1" stopColor="black" stopOpacity="0"/>
-    </linearGradient>
-    <mask id={id+"counter"} maskUnits="userSpaceOnUse" x="41" y="353" width="88" height="90">
-      <path d="M41 371L52 361L101 354L129 354V443H41Z" fill={"url(#"+id+"barFade)"}/>
-      <rect x="41" y="354" width="88" height="14" fill={"url(#"+id+"shelfFade)"}/>
-    </mask>
-    <image href={art+(mask&16?"espresso-1.webp":"espresso-0.webp")}
-      x="40.17" y="352.17" width="89.9" height="93.78" preserveAspectRatio="none"
-      mask={"url(#"+id+"counter)"}/>
+
+    <g transform="translate(40.17 352.17) scale(.4782)">
+      <clipPath id={id+"machine"}>
+        <path d={mask&16
+          ? "M20 120L70 119L75 106V77Q76 52 107 47V37L103 29L112 21L119 29L115 45Q143 48 146 80L143 95L149 96L151 164H165V179L158 189H53V165L77 162V134L20 135Z"
+          : "M43 91L63 89L61 65L86 59L88 39L117 36L123 31L135 45L149 48L149 88L159 90V124L153 134V160H162V189H51V161L75 160V144L41 149V138L63 133V119H43Z"}/>
+      </clipPath>
+      <image href={art+(mask&16?"espresso-1.webp":"espresso-0.webp")} width="188" height="196" clipPath={"url(#"+id+"machine)"}/>
+    </g>
 
   </g>;
 }
