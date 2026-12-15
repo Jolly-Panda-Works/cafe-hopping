@@ -15,7 +15,7 @@ export const improvements = [
   ["پنجره","Window","ساده","Plain","ارسی","Lattice",900],
   ["میز","Table","چوب گردو","Walnut","مرمر سبز","Jade",1200],
   ["گیاه آویز","Vine","پتوس","Pothos","گل کاغذی","Bougainvillea",400],
-  ["دکور آشپزخانه","Kitchen","شیشه‌ها","Jars","مس و فیروزه","Copper",900],
+  ["دکور آشپزخانه","Kitchen","شیشه و برنج","Glass and brass","مس و فیروزه","Copper and turquoise",900],
   ["رومیزی پیشخوان","Counter runner","بدون رومیزی","Bare","زرشکی","Crimson",350],
   ["رومیزی جلو","Tablecloth","بدون رومیزی","Bare","فیروزه‌ای","Turquoise",500],
   ["رانر","Runner","بدون رومیزی","Bare","فیروزه‌ای","Turquoise",350],
@@ -121,7 +121,7 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
         <div style={{transform:"translateX("+( ((options.length-1)/2-alt)*(options.length===3?4:34)+shift*25)+"%)",transition:shift?"none":undefined}}>
           {options.map((key,second)=><button key={Number(second)} aria-pressed={alt===second} disabled={busy||focus===null}
             aria-label={String(improvements[second?key:tab]![(second?4:2)+(fa?0:1)])} onClick={()=>setAlt(second)}>
-            {key===17?<span>{fa?"فقط شیشه":"Clear glass"}</span>:key===16?<span>{fa?"بدون پرده":"No curtain"}</span>:key===15?<span>{fa?"بدون گیاه":"No plant"}</span>:!second && tab>=11?<span>{fa?"بدون رومیزی":"Bare"}</span>:<img draggable={false} alt="" style={tab===3?{objectFit:"cover",objectPosition:"50% 84%"}:undefined} src={thumb(tab,key,second)}/>}
+            {key===17?<span>{fa?"فقط شیشه":"Clear glass"}</span>:key===16?<span>{fa?"بدون پرده":"No curtain"}</span>:key===15?<span>{fa?"بدون گیاه":"No plant"}</span>:!second && tab>=11?<span>{fa?"بدون رومیزی":"Bare"}</span>:<img draggable={false} alt="" style={tab===10?{borderRadius:"10%",height:"auto"}:tab===3?{objectFit:"cover",objectPosition:"50% 84%"}:undefined} src={thumb(tab,key,second)}/>}
             {active===second?<b>✓</b>:!owned(second)?<span>{n(improvements[key]![6])}<img src={coin} alt=""/></span>:<span>{fa?"دارم":"Owned"}</span>}
           </button>)}
         </div>
