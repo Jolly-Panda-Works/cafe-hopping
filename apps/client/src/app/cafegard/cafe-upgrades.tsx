@@ -139,7 +139,7 @@ const surfaces = [
   [2,"M124 526Q125 460 169 458L450 449V624Q328 571 132 570L138 539Z"]
 ] as const;
 
-export function InteriorDetails({mask,id,interactive=false}:{mask:number;id:string;interactive?:boolean}) {
+export function InteriorDetails({mask,id}:{mask:number;id:string}) {
   const prop=(i:number)=>art+((mask&(1<<i))?"upgrade-":"original-")+i+".webp";
   return <g transform="translate(0 -156)">
     {!!(mask&32) && <g>
@@ -152,6 +152,21 @@ export function InteriorDetails({mask,id,interactive=false}:{mask:number;id:stri
       <clipPath id={id+i}><path d={path}/></clipPath>
       <image href={art+"interior.webp"} width="450" height="625" preserveAspectRatio="none" clipPath={"url(#"+id+i+")"}/>
     </g>)}
+    {/* Back bar in the original lobby's 450-unit coordinate system. */}
+
+    <radialGradient id={id+"footprint"}>
+      <stop stopColor="#230900" stopOpacity=".95"/>
+      <stop offset="1" stopColor="#230900" stopOpacity="0"/>
+    </radialGradient>
+    <ellipse cx="97" cy="444" rx="39" ry="3" fill={"url(#"+id+"footprint)"}/>
+    <image href={art+(mask&16?"espresso-1.webp":"espresso-0.webp")}
+      x="62" y="365" width="68" height="80" preserveAspectRatio="xMidYMax meet"/>
+
+  </g>;
+}
+
+export function ForegroundLamp({mask,id,interactive}:{mask:number;id:string;interactive:boolean}) {
+  return <g transform="translate(0 -156)" pointerEvents="none">
     <defs>
       <radialGradient id={id+"light"}>
         <stop stopColor="#ffba44" stopOpacity=".4"/><stop offset="1" stopColor="#ffa22c" stopOpacity="0"/>
@@ -163,19 +178,9 @@ export function InteriorDetails({mask,id,interactive=false}:{mask:number;id:stri
     <path d="M197 85V166" stroke="#dd9c47" strokeWidth="2" strokeDasharray="2 4"/>
     <ellipse className="lamp-bloom" opacity="0" cx="197" cy="335" rx="204" ry="195" fill={"url(#"+id+"light)"}/>
     <ellipse cx="197" cy="279" rx="98" ry="76" fill={"url(#"+id+"light)"}/>
-    <image href={prop(0)} x="118" y={mask&1?153:143} width="158" height="158"/>
+    <image href={art+(mask&1?"upgrade-0.webp":"original-0.webp")} x="118" y={mask&1?153:143} width="158" height="158"/>
     </g>
     {interactive && <rect x="134" y="156" width="126" height="152" fill="transparent"
       pointerEvents="all" cursor="pointer" onClick={e=>reactToTap(e.currentTarget.parentElement!,"lamp")}/>}
-    {/* Back bar in the original lobby's 450-unit coordinate system. */}
-
-    <radialGradient id={id+"footprint"}>
-      <stop stopColor="#230900" stopOpacity=".95"/>
-      <stop offset="1" stopColor="#230900" stopOpacity="0"/>
-    </radialGradient>
-    <ellipse cx="97" cy="444" rx="39" ry="3" fill={"url(#"+id+"footprint)"}/>
-    <image href={art+(mask&16?"espresso-1.webp":"espresso-0.webp")}
-      x="62" y="365" width="68" height="80" preserveAspectRatio="xMidYMax meet"/>
-
   </g>;
 }

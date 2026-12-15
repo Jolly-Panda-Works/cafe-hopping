@@ -1,7 +1,7 @@
 import { reactToTap } from "./lobby-reactions";
 import { gsap } from "gsap";
 import { useEffect, useId, useRef, useState } from "react";
-import { InteriorDetails } from "./cafe-upgrades";
+import { ForegroundLamp, InteriorDetails } from "./cafe-upgrades";
 import { cities } from "./journey";
 import "./city-scenes.css";
 
@@ -329,7 +329,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
           <image href={club+"bar-copper.webp"} x="54.14" y="154.66" width="48.19" height="43.39"
             preserveAspectRatio="none" clipPath={"url(#"+id+"teaJars)"}/>
         </g>}
-        <InteriorDetails interactive={clearTable} mask={upgrades} id={id+"room"} />
+        <InteriorDetails mask={upgrades} id={id+"room"} />
         {clearTable && <g>
           <clipPath id={id+"pillow"}>
             <path d="M237 412L257 335Q259 326 269 329L369 345L354 427L278 419Z"/>
@@ -346,6 +346,7 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
         </g>}
         <g id={id+"staff"}><Barista reduced={reduced} action={action}/></g>
         <RoomLayers mask={upgrades} id={id} phone={phone} interactive={clearTable} muted={muted} onAction={setAction}/>
+        <ForegroundLamp interactive={clearTable} mask={upgrades} id={id+"room"}/>
 
       </g>
     </svg>;
