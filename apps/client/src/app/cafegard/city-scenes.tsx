@@ -323,7 +323,12 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
           </clipPath>
           <image href={club+"orosi.webp"} x="550" width="389" height="610" clipPath={"url(#"+id+"orosi)"}/>
         </g>}
-        <image href={club+(upgrades&1024?"bar-copper.webp":"bar-base.webp")} y="76.5" width="153.35" height="205.5" preserveAspectRatio="none"/>
+        <image href={club+"bar-base.webp"} y="76.5" width="153.35" height="205.5" preserveAspectRatio="none"/>
+        {!!(upgrades&1024) && <g>
+          <clipPath id={id+"teaJars"}><path d="M55 156H101V190L55 196Z"/></clipPath>
+          <image href={club+"bar-copper.webp"} x="54.14" y="154.66" width="48.19" height="43.39"
+            preserveAspectRatio="none" clipPath={"url(#"+id+"teaJars)"}/>
+        </g>}
         <InteriorDetails interactive={clearTable} mask={upgrades} id={id+"room"} />
         {clearTable && <g>
           <clipPath id={id+"pillow"}>
