@@ -32,7 +32,11 @@
   position:absolute;top:-4cqw;right:5cqw;width:9cqw;aspect-ratio:1;z-index:1;
   font-size:0;background:url("/assets/cafegard/header/plus.webp") center/contain no-repeat;transform:rotate(45deg);
 }
-.room-strip {touch-action:pan-y;cursor:grab}
+.room-strip {
+  min-width:0;touch-action:pan-y;cursor:grab;
+  /* Keep the moving track inside the gilded rim without clipping vertical shadows. */
+  clip-path:inset(-1.5cqh 1% -1.5cqh);
+}
 .room-strip>div {display:flex;justify-content:center;gap:4%;height:100%;transition:transform .32s ease;pointer-events:none}
 .room-strip button {
   position:relative;flex:0 0 30%;display:grid;grid-template-rows:75% 25%;place-items:center;pointer-events:auto;
