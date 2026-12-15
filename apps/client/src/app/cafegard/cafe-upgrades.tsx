@@ -8,7 +8,7 @@ export const improvements = [
   ["لوستر","Lamp","لوستر کهربایی","Amber lamp","لوستر فیروزه‌ای","Turquoise lamp",700],
   ["فنجان","Tea cup","چینی گل‌دار","Ivory","فیروزه‌ای","Turquoise",300],
   ["مبل","Sofa","مبل سبز","Teal sofa","مبل زرشکی","Burgundy sofa",1200],
-  ["پرده","Drapes","پردهٔ سبز","Teal curtains","پردهٔ یاقوتی","Ruby curtains",900],
+  ["پرده","Drapes","پردهٔ آبی","Blue curtains","پردهٔ قرمز","Ruby curtains",900],
   ["قهوه‌ساز","Espresso","قهوه‌ساز کلاسیک","Classic espresso machine","قهوه‌ساز برنجی","Brass espresso machine",1800],
   ["کاشی","Tiles","کاشی لاجوردی","Blue tiles","کاشی یشمی","Jade tiles",600],
   ["صندلی پیشخوان","Bar stool","چوبی","Oak","مخمل","Velvet",600],
@@ -21,9 +21,10 @@ export const improvements = [
   ["رانر","Runner","بدون رومیزی","Bare","فیروزه‌ای","Turquoise",350],
   ["ترمه","Termeh","بدون رومیزی","Bare","زرشکی","Crimson",500],
   ["گیاه","Plant","بدون گیاه","No plant","بدون گیاه","No plant",0],
+  ["پرده","Drapes","بدون پرده","No curtain","بدون پرده","No curtain",0],
 ] as const;
 
-const variants=(tab:number)=>tab===9 ? [0,9,15] : tab===11||tab===12 ? [0,tab,tab+2] : [0,tab];
+const variants=(tab:number)=>tab===3 ? [0,3,16] : tab===9 ? [0,9,15] : tab===11||tab===12 ? [0,tab,tab+2] : [0,tab];
 const flag=(index:number)=>1<<index;
 const selected=(mask:number,tab:number)=>variants(tab).findIndex((index,i)=>i>0 && !!(mask&flag(index)));
 function applyChoice(mask:number,tab:number,choice:number) {
@@ -72,7 +73,7 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
   const tab=focus??0;
   const options=variants(tab);
   const active=Math.max(0,selected(mask,tab));
-  const owned=(i:number)=>i===0||options[i]===15||!!((progress.upgrades[id]??0)&flag(options[i]!));
+  const owned=(i:number)=>i===0||(options[i]===15||options[i]===16)||!!((progress.upgrades[id]??0)&flag(options[i]!));
   const cost=owned(alt)?0:improvements[options[alt]!]![6];
   const move=(step:number)=>setAlt(Math.max(0,Math.min(options.length-1,alt+step)));
   const coin="/assets/cafegard/header/coin.webp";
@@ -119,7 +120,7 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
         <div style={{transform:"translateX("+( ((options.length-1)/2-alt)*(options.length===3?4:34)+shift*25)+"%)",transition:shift?"none":undefined}}>
           {options.map((key,second)=><button key={Number(second)} aria-pressed={alt===second} disabled={busy||focus===null}
             aria-label={String(improvements[second?key:tab]![(second?4:2)+(fa?0:1)])} onClick={()=>setAlt(second)}>
-            {key===15?<span>{fa?"بدون گیاه":"No plant"}</span>:!second && tab>=11?<span>{fa?"بدون رومیزی":"Bare"}</span>:<img draggable={false} alt="" src={thumb(tab,key,second)}/>}
+            {key===16?<span>{fa?"بدون پرده":"No curtain"}</span>:key===15?<span>{fa?"بدون گیاه":"No plant"}</span>:!second && tab>=11?<span>{fa?"بدون رومیزی":"Bare"}</span>:<img draggable={false} alt="" style={tab===3?{objectFit:"cover",objectPosition:"50% 84%"}:undefined} src={thumb(tab,key,second)}/>}
             {active===second?<b>✓</b>:!owned(second)?<span>{n(improvements[key]![6])}<img src={coin} alt=""/></span>:<span>{fa?"دارم":"Owned"}</span>}
           </button>)}
         </div>
@@ -135,7 +136,6 @@ export function UpgradeMenu({fa,progress,id,n,buy,busy,preview}:{
 // Keep the foreground props independent of every upholstery combination.
 const surfaces = [
 
-  [3,"M149 456L155 303L194 78L348 18Q277 157 265 258L228 379L232 455Z"],
   [2,"M124 526Q125 460 169 458L450 449V624Q328 571 132 570L138 539Z"]
 ] as const;
 
@@ -147,6 +147,23 @@ export function InteriorDetails({mask,id}:{mask:number;id:string}) {
         <path d="M0 202Q15 187 33 178Q92 209 111 285L0 276Z"/>
       </clipPath>
       <image href={prop(5)} x="-23" y="155" width="157" height="157" clipPath={"url(#"+id+"tile)"}/>
+    </g>}
+    <clipPath id={id+"wall"}>
+      <path d="M170 8H359L334 113Q275 178 259 265L253 436L217 458H157L159 261Z"/>
+    </clipPath>
+    <image href={art+"wall.webp"} x="150" width="214.29" height="470.34" preserveAspectRatio="none" clipPath={"url(#"+id+"wall)"}/>
+    <linearGradient id={id+"corner"}>
+      <stop stopColor="#001011" stopOpacity="0"/>
+      <stop offset=".5" stopColor="#00090a" stopOpacity=".63"/>
+      <stop offset=".501" stopColor="#073230" stopOpacity=".28"/>
+      <stop offset="1" stopColor="#073230" stopOpacity="0"/>
+    </linearGradient>
+    <path d="M157 79L196 92L235 70V443L216 453L157 458Z" fill={"url(#"+id+"corner)"}/>
+    {!(mask&65536) && <g>
+      <clipPath id={id+"drape"}>
+        <path d="M154 70L196 91Q259 48 303 51L335 26V441L216 453L154 458Z"/>
+      </clipPath>
+      <image href={prop(3)} x="159" y="12" width="122" height="482" preserveAspectRatio="none" clipPath={"url(#"+id+"drape)"}/>
     </g>}
     {surfaces.map(([i,path])=>!(mask&(1<<i))?null:<g key={i}>
       <clipPath id={id+i}><path d={path}/></clipPath>
