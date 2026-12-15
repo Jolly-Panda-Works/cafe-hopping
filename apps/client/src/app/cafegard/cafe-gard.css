@@ -169,8 +169,8 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
   .cafe-studio-intro img.is-ready { animation: cafe-studio-reveal 1ms linear both; }
 }
 @font-face {
-  font-family: "SH AraHala";
-  src: url("./SH-AraHala.ttf") format("truetype");
+  font-family: "Khuzestan";
+  src: url("./Khuzestan.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -179,7 +179,7 @@ html:has(.cafe-shell), body:has(.cafe-shell) {
 }
 
 .cafe-shell:lang(fa) .cafe-loading .cafe-title > span {
-  font-family: "SH AraHala", "SH Blabeloo", sans-serif;
+  font-family: "Khuzestan", "SH Blabeloo", sans-serif;
 }
 
 .cafe-loading {
