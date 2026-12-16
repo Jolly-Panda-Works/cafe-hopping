@@ -12,6 +12,7 @@ import { flushSync } from "react-dom";
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
 import { roomMask, equipRoom, UpgradeMenu } from "./cafe-upgrades";
+import { GlassSeal } from "./glass-seal";
 import { ChallengeArt, Objective } from "./challenge-view";
 import stages from "./stages.json";
 import { colors, challengeFor, challengeTubes } from "./challenges";
@@ -1007,8 +1008,8 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                           {invalid?.index === index && <span key={invalid.count} className="cafe-invalid" aria-hidden="true" />}
                           <span className="cafe-drink">
                             <Glass order={challenge?.tip===null && challenge.order ? colors[challenge.order[challenge.delivered??0]!] : undefined} layers={tube} reducedMotion={reducedMotion} glassSet={activeGlassSet} />
-                            {challenge && !move && <ChallengeArt board={index===2 ? displayChallenge : challenge} i={index} fa={fa}/>}
-                            {index===2 && released && <span className="stage-seal stage-unseal" data-seal={released} aria-hidden="true"/>}
+                            {challenge && !move && <ChallengeArt set={activeGlassSet} board={index===2 ? displayChallenge : challenge} i={index} fa={fa}/>}
+                            {index===2 && released && <GlassSeal set={activeGlassSet} seal={released} releasing/>}
                             {challenge?.tip && tube[0]===colors[challenge.order!.at(-1)!] && filled && !progress.claimedTips.includes(level) && !daily && !move &&
                               <span className="stage-tip" dir="ltr">+{n(15)}{[0,1,2].map(k=><img alt="" key={k} src={art+"/header/coin.webp"}/>)}</span>}
                             {filled && completedGlass(tube) && !move && <Garnish color={tube[0]!} set={activeGlassSet}

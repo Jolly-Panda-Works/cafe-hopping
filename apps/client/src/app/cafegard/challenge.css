@@ -11,10 +11,7 @@
 .stage-blue{inset:2% 5%;border:2px solid #62edff;box-shadow:0 0 9px 3px #008cff,inset 0 0 9px #00aaff;border-radius:12% 12% 20% 20% / 5%}
 .stage-base{inset:82% -13% -5%;background-image:url("../../lab/art/base.webp")}
 .stage-key{width:42%;aspect-ratio:303/350;left:50%;top:40%;translate:-50% -50%;transform:rotate(53deg);background-image:url("../../lab/art/key.webp");filter:drop-shadow(0 1px 2px #002)}
-.stage-seal[data-seal="پارچه"]{inset:-4% -24% -2%;background-image:url("../../lab/art/cloth.webp")}
-.stage-seal[data-seal="یخ"]{inset:-3% -5% -2%;background-image:url("../../lab/art/ice.webp")}
-.stage-seal[data-seal="یخ"][data-turn="1"]{background-image:url("../../lab/art/ice-crack.webp")}
-.stage-seal[data-seal="یخ"][data-turn="2"]{background-image:url("../../lab/art/ice-break.webp")}
+canvas.stage-seal{inset:-5% -20%;width:140%;height:110%}
 .stage-seal[data-seal="درپوش"]{inset:-16% -4% auto;height:27%;background-image:url("../../lab/art/lid.webp")}
 .stage-seal[data-seal="قفل"]{inset:32% -12% auto;height:36%;background-image:url("../../lab/art/lock.webp")}
 .stage-tip{left:50%;top:34%;translate:-50% 0;font-size:6cqw;color:#ffdf53;text-shadow:0 2px 2px #451900;animation:stage-tip 1.4s both}

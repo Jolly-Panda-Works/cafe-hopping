@@ -1,3 +1,5 @@
+import { GlassSeal } from "./glass-seal";
+import type { GlassSet } from "./glass-test";
 import { lock, type Board } from "../../lab/rules";
 import "./challenge.css";
 
@@ -28,7 +30,7 @@ export function Objective({board:b,fa,n,left}:{board:Board;fa:boolean;n:(v:numbe
   </div>;
 }
 
-export function ChallengeArt({board:b,i,fa}:{board:Board;i:number;fa:boolean}) {
+export function ChallengeArt({board:b,i,fa,set}:{board:Board;i:number;fa:boolean;set:GlassSet}) {
   const seal = lock(b,i);
   const target = b.mode==="ring" && i===b.target;
   const marked = b.mode==="lid" && i===1 && lock(b,2);
@@ -37,6 +39,6 @@ export function ChallengeArt({board:b,i,fa}:{board:Board;i:number;fa:boolean}) {
     {marked && <span className="stage-mark">{fa?"هدف":"Target"}</span>}
     {b.mode==="fixed" && i===b.target && <span className="stage-base"/>}
     {b.mode==="key" && !i && !b.key && <span className="stage-key"/>}
-    {seal && <span className="stage-seal" data-seal={seal} data-turn={b.moves}/>}
+    {seal && <GlassSeal set={set} seal={seal} turn={b.moves}/>}
   </>;
 }
