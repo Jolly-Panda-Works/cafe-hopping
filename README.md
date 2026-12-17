@@ -2,6 +2,19 @@
 
 A portrait color-sort game with eight Iranian cities, a level picker, 800 playable levels, and local progress saved separately for each language. The first 500 levels use the original layouts. The remaining 300 use deterministic color variants of those layouts.
 
+## محل اسست‌های تبلیغاتی و بازی
+
+مسیر اصلی فایل‌های تبلیغاتی و آرشیو سایر اسست‌ها روی سیستم استودیو
+
+`F:\Jolly Panda Studio\- Documents\Cafe hopping`
+
+- `Store/Screenshots` شامل هشت تصویر فارسی استور با ابعاد ۱۰۸۰×۱۹۲۰ است.
+- `Store` آیکن PNG و پوسترهای عمودی و افقی را هم دارد. حجم هر فایل تصویری این پوشه کمتر از ۱٬۰۰۰٬۰۰۰ بایت است.
+- `CafeGard-Store.zip` بستهٔ خروجی استور است. برای بارگذاری، تصاویر داخل آن را استفاده کنید.
+- `Marketing/Masters` نسخه‌های اصلی PNG و `Marketing/Art` لوگو، کاراکترها و تصاویر تبلیغاتی را نگه می‌دارند.
+- `Marketing/Archive` طرح‌های قدیمی و `Sources` رندرها و ویدئوهای مرجع را نگه می‌دارند.
+- `Game` کپی اسست‌های بازی در زمان انتقال است. فایل‌های زمان اجرا و بیلد در مخزن باقی می‌مانند. این آرشیو محلی به‌صورت خودکار همگام نمی‌شود.
+
 ## Project layout
 
 - `apps/client` — React game. Next.js serves the web project, including the existing Color Sort API and stage editor. Vite builds the playable Café Hopping client for Android without a server.
