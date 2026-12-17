@@ -1,0 +1,17 @@
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at center,#16484a,#04161d);color:#fff1cd;font:14px/1.8 Tahoma,sans-serif}
+main{direction:ltr;display:flex;align-items:center;justify-content:center;gap:26px;min-height:100dvh;padding:14px}
+.stage{position:relative;width:min(45vw,43dvh);aspect-ratio:450/1000;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px #ca9557,0 16px 50px #0007;touch-action:none;user-select:none}
+.stage .regular{display:none}.stage .tall{display:block}
+.cup{position:absolute;width:27%;filter:drop-shadow(0 3px 4px #2c1309aa)}.cup svg{display:block;width:100%}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#fff4 1px,transparent 1px),linear-gradient(90deg,#fff4 1px,transparent 1px);background-size:11.111% 5%}
+.handle{position:absolute;cursor:grab}.handle:hover{outline:1px dashed white}.handle.active{outline:2px solid #ffc852;z-index:2;box-shadow:0 0 0 1px #0009 inset}.handle:active{cursor:grabbing}
+aside{direction:rtl;border:1px solid #886d41;background:#05292bf2;border-radius:20px;padding:20px;width:min(47vw,445px);max-height:96dvh;overflow:auto}
+h1,h2,p{margin:0 0 10px}h1,h2{color:#ffd686}h2{font-size:17px;margin-top:12px}p{color:#c3d7cc;font-size:13px}
+nav,section,footer{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button,input{font:inherit;color:inherit;background:#103b3b;border:1px solid #38605b;border-radius:9px;padding:5px}
+button{cursor:pointer;font-size:13px}button:hover,.chosen{color:#ffdc91;border-color:#ffc555;background:#594426}.off{color:#92adaa}
+fieldset{margin:10px 0 0;border:none;padding:0;display:contents}fieldset:disabled{opacity:.5}
+label{display:grid;align-items:center;grid-template-columns:66px 1fr 70px;gap:8px;margin:12px 0}input{width:100%;min-width:0;accent-color:#ffc357}
+footer{grid-template-columns:1fr 1fr;margin:18px 0 8px}footer button{padding:10px}.gold{background:#ffcb64;color:#12383a;font-weight:bold}
+@media(max-width:720px){main{flex-direction:column;gap:10px;padding:8px}.stage{width:24dvh;position:sticky;top:4px;z-index:3}aside{width:100%;max-height:42dvh;padding:10px}}
