@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>چیدمان کافه</title>
+<style>
+body{margin:0;background:#061b20;display:grid;place-items:center;height:100dvh}
+main{position:relative;width:min(100vw,44.872dvh)}
+img{display:block;width:100%}
+#seat{position:absolute;left:1%;top:49%;width:16%}
+#seat[hidden]{display:none}
+nav{position:fixed;bottom:2%;display:flex;gap:6px}
+button{background:#053532;color:#ffebbf;border:1px solid #deb568;border-radius:20px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#ffd479;color:#05272a}
+</style>
+<main><svg style="display:block;width:100%" viewBox="0 -156 450 1000" aria-label="اتاق خالی">
+<clipPath id="shell"><path clip-rule="evenodd"/></clipPath>
+<image id="view" x="264" y="-46" width="190" height="331" preserveAspectRatio="xMidYMid slice"/>
+<image href="/assets/cafegard/club/empty-room.webp" y="-156" width="450" height="1000" preserveAspectRatio="none" clip-path="url(#shell)"/>
+</svg><img hidden id="seat" alt="صندلی پیشخوان"></main>
+<nav><button aria-pressed="true">اتاق خالی</button><button data-model="original">چوبی</button><button data-model="upgrade">مخمل</button></nav>
+<script type="module">
+import {shell} from "./src/app/cafegard/room-geometry.ts"
+document.querySelector("#shell path").setAttribute("d",shell)
+const city=new URLSearchParams(location.search).get("city")
+if(city && /^[a-z-]+$/.test(city)) document.querySelector("#view").setAttribute("href","/assets/cafegard/cities/window-"+city+".webp")
+const seat=document.querySelector('#seat'), buttons=document.querySelectorAll('button')
+for(const button of buttons)button.onclick=()=>{
+  const model=button.dataset.model
+  seat.hidden=!model
+  if(model)seat.src='/assets/cafegard/club/'+model+'-6-stool.webp'
+  for(const item of buttons)item.setAttribute('aria-pressed',String(item===button))
+}
+</script>
+</html>

@@ -1,7 +1,9 @@
+import {decorTransform} from "./decor-layout"
+import { pane, shell } from "./room-geometry";
 import { reactToTap } from "./lobby-reactions";
 import { gsap } from "gsap";
 import { useEffect, useId, useRef, useState } from "react";
-import { ForegroundLamp, InteriorDetails } from "./cafe-upgrades";
+import { ForegroundLamp, InteriorDetails, furnished } from "./cafe-upgrades";
 import { cities } from "./journey";
 import "./city-scenes.css";
 
@@ -11,7 +13,7 @@ const paintings = cities.map(([, , id], index) => {
   const view = index < 4 ? art("view-" + id) : "/assets/cafegard/cities/window-" + id + ".webp";
   return { view, windshield:art("arrival-" + id), medal:art("medal-" + id) };
 });
-export const cityAssets = [...new Set([art("lobby"), art("tea-gold"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
+export const cityAssets = [...new Set([club+"empty-room.webp", art("lobby"), art("tea-gold"), art("clear-table"), art("lobby-phone"), art("barista-poses"), art("barista-stir"), art("barista-wave"), art("barista-walk"), art("barista-actions"), art("journey-header"), art("car"), art("celebration"),
   ...paintings.slice(0,4).flatMap(p => [p.view, p.medal])])];
 
 // Each band repeats exactly one pane height, so the loop never jumps.
@@ -203,13 +205,13 @@ function Barista({ reduced, action }: { reduced: boolean; action: {name:"greet"|
   </svg>;
 }
 
-function RoomLayers({mask,id,phone,interactive,muted,onAction}:{
-  mask:number;id:string;phone:boolean;interactive:boolean;muted:boolean;
+function RoomLayers({mask,id,interactive,muted,onAction}:{
+  mask:number;id:string;interactive:boolean;muted:boolean;
   onAction:(action:{name:"greet"|"pour"})=>void;
 }) {
   const lastHiss=useRef(0);
   const altStool=!!(mask&64);
-  const plate=art(phone?"lobby-phone":"lobby");
+
   const runner=mask&8192?13:mask&2048?11:0;
   const cloth=mask&16384?14:mask&4096?12:0;
   const hit={fill:"transparent",pointerEvents:"all",cursor:"pointer"} as const;
@@ -221,28 +223,29 @@ function RoomLayers({mask,id,phone,interactive,muted,onAction}:{
   };
   return <g>
     <defs>
-      <clipPath id={id+"behindTable"}><path d="M0 315H99V414L0 420Z"/></clipPath>
-      <clipPath id={id+"seat"}><path d="M7 344Q6 333 72 338V365H7Z"/></clipPath>
+      <clipPath id={id+"behindTable"}><path d="M0 315H96V414L0 420Z"/></clipPath>
+
 
       <clipPath id={id+"top"}><path d="M0 421Q258 391 450 466V665Q360 757 0 760Z"/></clipPath>
       <radialGradient id={id+"warm"}><stop stopColor="#ffdc72" stopOpacity=".4"/><stop offset="1" stopColor="#ffad32" stopOpacity="0"/></radialGradient>
     </defs>
-    {!!runner && <image href={club+"upgrade-"+runner+".webp"} x="4" y="286" width="111" height="48" preserveAspectRatio="none"/>}
-    <g clipPath={"url(#"+id+"behindTable)"}>
-    <g className="react-stool" style={{transformBox:"view-box",transformOrigin:"39px 348px"}}>
-      {altStool ? <image href={club+"upgrade-6-stool.webp"} x="-5" y="331" width="91" height="125" preserveAspectRatio="none"/> :
-        <image href={plate} y={phone?-156:0} width="450" height={phone?1000:800} preserveAspectRatio="none" clipPath={"url(#"+id+"seat)"}/>}
-    </g>
-    </g>
-    {!(mask&32768) && <g className="react-plant" style={{transformBox:"view-box",transformOrigin:"109px 100px"}}>
-      <image href={club+(mask&512?"upgrade-9.webp":"original-9.webp")} x="75" y="93" width="68" height="109" preserveAspectRatio="xMidYMin meet"/>
+    {!!runner && <image data-piece-id="11" href={club+"upgrade-"+runner+".webp"} x="4" y="286" width="111" height="48" preserveAspectRatio="none"/>}
+    {furnished(mask,6) && <g data-piece-id="6" transform={decorTransform(6)} clipPath={"url(#"+id+"behindTable)"}>
+
+      <g className="react-stool" style={{transformBox:"view-box",transformOrigin:"39px 348px"}}>
+        <image href={club+(altStool?"upgrade-6-stool.webp":"original-6-stool.webp")}
+          x="4" y="333" width="72" height="150" preserveAspectRatio={altStool?"none":"xMidYMin meet"}/>
+      </g>
+    </g>}
+    {furnished(mask,9) && <g data-piece-id="9" transform={decorTransform(9)}><g className="react-plant" style={{transformBox:"view-box",transformOrigin:"109px 100px"}}>
+      <image href={club+(mask&512?"upgrade-9.webp":"original-9.webp")} x="75" y="93" width="68" height="109" preserveAspectRatio="xMidYMin meet"/></g>
     </g>}
     <g clipPath={"url(#"+id+"top)"}>
       {!!(mask&256) && <>
         <image href={club+"upgrade-8.webp"} y="402" width="450" height="370" preserveAspectRatio="none"/>
         <ellipse cx="288" cy="502" rx="66" ry="192" fill={"url(#"+id+"warm)"}/>
       </>}
-      {!!cloth && <image href={club+"upgrade-"+cloth+".webp"} x="7" y="436" width="420" height="197" style={{filter:"drop-shadow(0px 3px 2px #260d06aa)"}} preserveAspectRatio="none"/>}
+      {!!cloth && <image data-piece-id="12" transform={decorTransform(12)} href={club+"upgrade-"+cloth+".webp"} x="49" y="452" width="352" height="166" style={{filter:"drop-shadow(0px 3px 2px #260d06aa)"}} preserveAspectRatio="none"/>}
     </g>
     {interactive && <>
       <g>
@@ -251,25 +254,25 @@ function RoomLayers({mask,id,phone,interactive,muted,onAction}:{
         </g></g>
         <rect {...hit} x="288" y="95" width="159" height="181" onClick={e=>effect(e.currentTarget,"drops")}/>
       </g>
-      <rect {...hit} x="4" y="332" width="70" height="73" onClick={e=>reactToTap(e.currentTarget.parentElement!,"stool")}/>
-      {!(mask&32768) && <><g className="vine-butterfly" opacity="0" pointerEvents="none">
+      {furnished(mask,6) && <rect {...hit} transform={decorTransform(6)} x="4" y="332" width="70" height="73" onClick={e=>reactToTap(e.currentTarget.parentElement!,"stool")}/>}
+      {furnished(mask,9) && <><g className="vine-butterfly" opacity="0" pointerEvents="none">
         <g fill="#ffc34c" stroke="#572d17" strokeWidth=".85">
           <path d="M0 0C-12 -17 -14 -3 -7 0C-12 8 -2 9 0 1C2 9 12 8 7 0C14 -3 12 -17 0 0Z"/>
           <path d="M0 -3V5" strokeWidth="2"/>
         </g>
       </g>
-      <rect {...hit} x="75" y="93" width="68" height="109" onClick={e=>reactToTap(e.currentTarget.parentElement!,"plant")}/></>}
-      <rect {...hit} x="0" y="207" width="60" height="78" onClick={()=>onAction({name:"greet"})}/>
+      <rect {...hit} transform={decorTransform(9)} x="75" y="93" width="68" height="109" onClick={e=>reactToTap(e.currentTarget.parentElement!,"plant")}/></>}
+      {furnished(mask,4) && <><rect {...hit} x="0" y="207" width="60" height="78" onClick={()=>onAction({name:"greet"})}/>
       <g>
-        <g className="espresso-mist" opacity="0" fill="none" stroke="#ffeaca" strokeWidth="2">
+        <g transform={decorTransform(4)} className="espresso-mist" opacity="0" fill="none" stroke="#ffeaca" strokeWidth="2">
           <path d="M84 226q-9 -9 0 -18t0 -20M94 221q9 -8 0 -19t0 -21"/>
         </g>
-        <rect {...hit} x="60" y="210" width="68" height="76" onClick={e=>{
+        <rect {...hit} transform={decorTransform(4)} x="60" y="210" width="68" height="76" onClick={e=>{
           onAction({name:"pour"});
           effect(e.currentTarget,"espresso-mist");
           if(!muted && performance.now()-lastHiss.current>800){lastHiss.current=performance.now();espressoHiss();}
         }}/>
-      </g>
+      </g></>}
     </>}
   </g>;
 }
@@ -288,12 +291,23 @@ function espressoHiss(){
   source.start();
 }
 
+// Use the glass outline and the same rising transom as the plain window.
+const transom = "M265 139L452 54";
+function Orsi({id}:{id:string}) {
+  return <g clipPath={"url(#"+id+")"} pointerEvents="none">
+    <image href={club+"orsi-persian.webp"} width="941" height="1672"
+      transform="matrix(.211 -.029 0 .205 257 -34)"
+      style={{filter:"brightness(.88) drop-shadow(1px 2px 1.4px #180b04a8)"}}/>
+  </g>;
+}
+
 export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=false }: { clearTable?:boolean; upgrades?:number; city: number; muted: boolean; reduced: boolean }) {
   const [action,setAction]=useState<{name:"greet"|"pour"}|null>(null);
   const rainy = ["tehran", "rasht"].includes(cities[city]![2]);
   const uid = useId().replace(/:/g, "");
   return <>{rainy && <RainAudio muted={muted} />}{[false, true].map(phone => {
     const id = uid + (phone ? "tall" : "regular");
+    const tealSeat = <image data-piece-id="2" href={club+"seat-teal.webp"} x="111" y="294" width="348" height="176" preserveAspectRatio="none"/>;
     const banquette = <image href={club+"banquette.webp"} x="95.85" y="282.55"
       width="354.15" height="191.55" preserveAspectRatio="none"/>;
     const openPane = !!(upgrades & (128 | 131072));
@@ -301,36 +315,65 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
     const offset = phone ? 156 : 0;
     return <svg key={id} className={phone ? "lobby-interior tall" : "lobby-interior regular"}
       viewBox={`0 0 450 ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <image href={art(phone ? "lobby-phone" : "lobby")} width="450" height={height} preserveAspectRatio="none"/>
       <g transform={`translate(0 ${offset})`}>
-
-          <defs><clipPath id={id}>
-            <path d={openPane ? "M279 281V128C288 47 349 -19 451 -42V278Z" : "M288 279V130L359 99V278Z M370 94L419 72V277H370Z M430 68L450 60V276H431Z M292 117Q310 52 358 10V87Z M370 82V2Q394 -16 418 -23V61Z M430 55V-27L450 -32V46Z"}/>
-          </clipPath></defs>
-          <image href={"/assets/cafegard/cities/window-"+cities[city]![2]+".webp"} x={openPane?277:284} y={openPane?-44:-33} width={openPane?177:170} height={openPane?326:313}
-            preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>
+        <image href={"/assets/cafegard/cities/window-"+cities[city]![2]+".webp"} x="264" y="-46" width="190" height="331" preserveAspectRatio="xMidYMid slice"/>
+        <defs>
+          <clipPath id={id}>
+            <path d={pane}/>
+          </clipPath>
+          <clipPath id={id+"shell"}>
+            <path clipRule="evenodd" d={shell}/>
+          </clipPath>
+          <clipPath id={id+"furniture"}>
+            <path d="M0 423Q260 393 450 466V719C363 777 204 805 0 798Z"/>
+          </clipPath>
+        </defs>
+        <image href={club+"empty-room.webp"} y="-156" width="450" height="1000" preserveAspectRatio="none" clipPath={"url(#"+id+"shell)"}/>
+        <g clipPath={`url(#${id})`}>
+          {furnished(upgrades,7) && !openPane && <path data-piece-id="7" d={transom+"M345 -38V284M413 -45V284"} stroke="#1b110c" strokeWidth="9"/>}
+        </g>
           {rainy && <g clipPath={`url(#${id})`} className="window-rain">
             {rainBands.map((path, i) => <g key={i}>
               <path d={path} transform="translate(0 -420)" />
               <path d={path} transform="translate(0 -60)" />
             </g>)}
           </g>}
-        <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>
-        {!!(upgrades&128) && <image href={club+"upgrade-7.webp"} x="261" y="-56" width="309" height="345" preserveAspectRatio="none"/>}
-        <image href={club+"bar-base.webp"} y="76.5" width="153.35" height="205.5" preserveAspectRatio="none"/>
-        <clipPath id={id+"shelves"}>
-          <path d="M0 130L125 141V201L54 205V220H0Z"/>
-        </clipPath>
-        <image href={club+(upgrades&1024?"bar-copper.webp":"bar-classic.webp")}
-          y="128.8" width="131.8" height="91.87" preserveAspectRatio="none" clipPath={"url(#"+id+"shelves)"}/>
+        {!!(upgrades&128) && <g data-piece-id="7"><Orsi id={id}/></g>}
+
+        {furnished(upgrades,10) && <g data-piece-id="10">
+          <defs>
+            <clipPath id={id+"shelves"}>
+              <path d="M0 130L124 141L126 197L54 204L51 214.5L0 213Z"/>
+            </clipPath>
+            <radialGradient id={id+"shelfGlow"}>
+              <stop stopColor="#ffba45" stopOpacity=".24"/>
+              <stop offset="1" stopColor="#ff7200" stopOpacity="0"/>
+            </radialGradient>
+            <linearGradient id={id+"sideShade"}>
+              <stop stopColor="#310f02" stopOpacity="0"/>
+              <stop offset="1" stopColor="#180700" stopOpacity=".56"/>
+            </linearGradient>
+          </defs>
+          <g style={{filter:"drop-shadow(0 3px 2px #1a0801bf) drop-shadow(1px 5px 6px #260b0299)"}}>
+            <g clipPath={"url(#"+id+"shelves)"}>
+              <image href={club+(upgrades&1024?"bar-copper.webp":"bar-classic.webp")}
+                y="128.8" width="131.8" height="91.87" preserveAspectRatio="none"
+                style={{filter:"saturate(1.13) brightness(.93) blur(.21px)"}}/>
+              <rect x="106" y="135" width="21" height="70" fill={"url(#"+id+"sideShade)"}/>
+            </g>
+          </g>
+          <ellipse cx="38" cy="164" rx="38" ry="36" fill={"url(#"+id+"shelfGlow)"}/>
+          <ellipse cx="23" cy="207" rx="49" ry="33" fill={"url(#"+id+"shelfGlow)"}/>
+        </g>}
         <InteriorDetails mask={upgrades} id={id+"room"} />
-        {!!(upgrades&4) && <g>
+        {furnished(upgrades,2) && !(upgrades&4) && tealSeat}
+        {!!(upgrades&4) && <g data-piece-id="2">
           <clipPath id={id+"sofa"}>
             <path d="M101 413C106 346 121 294 183 292L450 288V465C381 431 259 411 101 413Z"/>
           </clipPath>
           <g clipPath={"url(#"+id+"sofa)"}>{banquette}</g>
         </g>}
-        {clearTable && <g>
+        {clearTable && furnished(upgrades,2) && <g>
           <clipPath id={id+"pillow"}>
             <path d="M237 412L257 335Q259 326 269 329L369 345L354 427L278 419Z"/>
           </clipPath>
@@ -338,16 +381,31 @@ export function LobbyInterior({ city, muted, reduced, upgrades=0, clearTable=fal
             <g className="react-cushion" style={{transformBox:"view-box",transformOrigin:"302px 417px"}}>
               {upgrades&4
                 ? banquette
-                : <image href={art(phone?"lobby-phone":"lobby")} y={-offset} width="450" height={height} preserveAspectRatio="none"/>}
+                : tealSeat}
             </g>
             <rect x="235" y="325" width="140" height="105" fill="transparent" pointerEvents="all"
               cursor="pointer" onClick={e=>reactToTap(e.currentTarget.parentElement!,"cushion")}/>
           </g>
         </g>}
-        <g id={id+"staff"}><Barista reduced={reduced} action={action}/></g>
-        <RoomLayers mask={upgrades} id={id} phone={phone} interactive={clearTable} muted={muted} onAction={setAction}/>
-        <ForegroundLamp interactive={clearTable} mask={upgrades} id={id+"room"}/>
-
+        {furnished(upgrades,4) && <g id={id+"staff"}><Barista reduced={reduced} action={action}/></g>}
+        <g clipPath={"url(#"+id+"furniture)"}>
+          <image href={art(phone?"lobby-phone":"lobby")} y={-offset} width="450" height={height} preserveAspectRatio="none"/>
+          <image href={art("clear-table")} x="0" y="342" width="203.57" height="283.23" preserveAspectRatio="none"/>
+          <linearGradient id={id+"woodFade"} x2="0" y2="1">
+            <stop stopColor="white" stopOpacity="0"/>
+            <stop offset="1" stopColor="white"/>
+          </linearGradient>
+          <mask id={id+"woodEdge"}>
+            <rect y="620" width="100" height="28" fill={"url(#"+id+"woodFade)"}/>
+            <rect y="647" width="100" height="162" fill="white"/>
+          </mask>
+          <g mask={"url(#"+id+"woodEdge)"}>
+            <image href={art(phone?"lobby-phone":"lobby")} y={-offset} width="450" height={height}
+              preserveAspectRatio="none" transform="matrix(-1 0.065 0 1 200 -6.5)"/>
+          </g>
+        </g>
+        <RoomLayers mask={upgrades} id={id} interactive={clearTable} muted={muted} onAction={setAction}/>
+        {furnished(upgrades,0) && <ForegroundLamp interactive={clearTable} mask={upgrades} id={id+"room"}/>}
       </g>
     </svg>;
   })}</>;

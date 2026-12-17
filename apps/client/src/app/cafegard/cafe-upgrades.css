@@ -60,3 +60,16 @@
 @media (prefers-reduced-motion:reduce) {.upgrade-screen * {transition:none}}
 
 .room-target[data-item="4"] i {translate:55% -90%}
+.room-target:disabled {opacity:.35;filter:grayscale(1)}
+.room-markers[data-guided=true] {
+  height:min(122.22cqw, calc(67cqh - var(--room-top) - var(--cafe-top-safe)));
+  bottom:auto;
+}
+.room-markers[data-guided=true] .room-target:enabled i {animation:decor-pulse 1.65s ease-in-out infinite}
+.room-markers[data-guided=true] .room-target:nth-child(even) i {animation-delay:-.4s}
+@keyframes decor-pulse {
+  50% {transform:scale(1.13);filter:drop-shadow(0 0 1.2cqw #ffbc37) brightness(1.18)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .room-markers[data-guided=true] .room-target:enabled i {animation:none}
+}
