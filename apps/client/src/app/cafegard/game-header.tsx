@@ -20,7 +20,7 @@ type Props = {
   back?: boolean;
   tab?: ShopTab;
   onAction: () => void;
-  onCoins: () => void;
+  onCoins?: () => void;
   onTab: (tab: ShopTab) => void;
 };
 
@@ -33,10 +33,10 @@ export function GameHeader({ back, fa, title, balance, actionLabel, walletLabel,
         </button>
         {title && <strong dir={fa ? "rtl" : "ltr"}>{title}</strong>}
         <button type="button" className="game-balance" aria-label={walletLabel}
-          disabled={disabled || tab === "coins"} onClick={onCoins}>
+          disabled={!onCoins || disabled || tab === "coins"} onClick={onCoins}>
           <img src={art + "/coin.webp"} alt="" />
           <bdi style={{ fontSize: Math.min(4.5, 23 / balance.length) + "cqw" }}>{balance}</bdi>
-          <img src={art + "/plus.webp"} alt="" />
+          {onCoins && <img src={art + "/plus.webp"} alt="" />}
         </button>
       </div>
       {tab && <nav aria-label={title}>

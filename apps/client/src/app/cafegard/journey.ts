@@ -52,6 +52,10 @@ export type Progress = {
   citySpan: number;
   arrivedCity: number;
   finalSeen?: boolean;
+  cafeLesson?: number;
+  guidedStage?: number;
+  freeDecorUsed?: boolean;
+  espressoGift?: boolean;
   ownedDecor: Decor[];
   ownedTables: Table[];
   equippedDecor: Decor;
@@ -96,7 +100,7 @@ export function readProgress(key: string): Progress {
       streak:counter(saved.streak,4),hints:counter(saved.hints),glasses:counter(saved.glasses),
       loginDay:typeof saved.loginDay==="string"?saved.loginDay:"",loginIndex:counter(saved.loginIndex,7),
       dailyDay:typeof saved.dailyDay==="string"?saved.dailyDay:"",trial:counter(saved.trial,3),
-      equippedRoom:Object.fromEntries(Object.entries(saved.equippedRoom??{}).map(([id,v])=>[id,counter(v,262143)])),
+      equippedRoom:Object.fromEntries(Object.entries(saved.equippedRoom??{}).map(([id,v])=>[id,counter(v,0x1fffffff)])),
       upgrades:Object.fromEntries(Object.entries(saved.upgrades??{}).map(([id,v])=>[id,counter(v,262143)])),
       claimedTips:Array.isArray(saved.claimedTips)?saved.claimedTips.filter(n=>counter(n,totalStages)>0):[],
       bazaarTokens: Array.isArray(saved.bazaarTokens) ? saved.bazaarTokens.filter(t => typeof t === "string") : [],
@@ -105,6 +109,9 @@ export function readProgress(key: string): Progress {
       adsClaimed: Number.isSafeInteger(saved.adsClaimed) ? Math.max(0, saved.adsClaimed!) : 0,
       stars,
       citySpan: stagesPerCity, arrivedCity,
+      guidedStage: counter(saved.guidedStage ?? (stars[12] ? 12 : saved.cafeLesson ? 1 : 0),12),
+      freeDecorUsed: saved.freeDecorUsed===true,
+      espressoGift: saved.espressoGift===true,
       finalSeen: !!stars[totalStages] && saved.finalSeen === true,
       ownedDecor, ownedTables,
       equippedDecor: saved.equippedDecor && ownedDecor.includes(saved.equippedDecor) ? saved.equippedDecor : "fruit",

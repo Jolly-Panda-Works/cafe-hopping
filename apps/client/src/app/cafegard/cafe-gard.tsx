@@ -1,5 +1,7 @@
+import {samplePosition} from "./decor-layout"
 "use client";
 
+import { Story, CafeLesson } from "./story";
 import { ReplayStages } from "./replay-stages";
 import { TableArt, reactToTap } from "./lobby-reactions";
 import { defaults, loadLayout, pieces, placement } from "./table-layout";
@@ -11,7 +13,7 @@ import { flushSync } from "react-dom";
 
 import type { Color } from "@/modules/home/mini-games/color-sort/api/dto";
 import { capacity } from "@/modules/home/mini-games/color-sort/constants/capacity";
-import { roomMask, equipRoom, UpgradeMenu } from "./cafe-upgrades";
+import { improvements, freeUpgrade, roomMask, equipRoom, UpgradeMenu } from "./cafe-upgrades";
 import { GlassSeal } from "./glass-seal";
 import { ChallengeArt, Objective } from "./challenge-view";
 import stages from "./stages.json";
@@ -112,6 +114,8 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const sandbox = Number.isInteger(testLevel) && testLevel > 0 && testLevel <= totalStages;
   const key = `cafe-hopping-progress-${language}${glassTest ? "-glass-test" : ""}`;
 
+  const tutorialKey = key+"-tutorial-v1";
+  const [story,setStory]=useState<[number,number] | null>(null);
   const [screen, setScreen] = useState<Screen>("intro");
   const [studioLogoReady, setStudioLogoReady] = useState(false);
   const [loaded, setLoaded] = useState(0);
@@ -225,6 +229,17 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const audioUrls = useRef(new Map<string, string>());
   const servicePending = useRef(false);
   const currentLevel = unlockedStage(progress);
+  const previewItem = import.meta.env.DEV && sandbox ? new URLSearchParams(location.search).get("decor-test") : null;
+  const previewFocus = previewItem==="6" ? 6 : previewItem==="3" ? 3 : null;
+  const taught = sandbox || glassTest || previewCity>=0 ? 12 : progress.guidedStage ?? 0;
+  const lesson = [1,3,5,10,12].find(stage=>stage>taught && progress.stars[stage]) ?? 0;
+  const storeReady = taught>=3;
+  const [coach,setCoach]=useState<"short"|"gift"|"paid"|"praise"|"shop"|"daily"|null>(null);
+  const espressoPrice=improvements[4][6];
+  const missing=Math.max(0,espressoPrice-progress.coins);
+  function finishLesson() {
+    setProgress(p=>({...p,guidedStage:Math.max(p.guidedStage??0,lesson)}));
+  }
   const destination = cityIndex(currentLevel);
   const travelPending = destination > progress.arrivedCity;
   const homeScreen = travelPending || (progress.stars[totalStages] && !progress.finalSeen) ? "complete" : "lobby";
@@ -248,6 +263,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   useEffect(() => {
     if (glassTest === null) return;
     setProgress(sandbox ? { ...emptyProgress, coins:150, arrivedCity:cityIndex(testLevel),
+      ...(previewFocus===3 ? {upgrades:{tehran:128}} : {}),
       stars:Object.fromEntries(Array.from({length:testLevel-1},(_,i)=>[i+1,3])) } : previewCity < 0 ? readProgress(key) : {
       ...emptyProgress, arrivedCity: previewCity,
       stars: Object.fromEntries(Array.from({ length: firstStage(previewCity + 1) - 1 }, (_, i) => [i + 1, 3])),
@@ -314,7 +330,35 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     ]).then(() => {
       if (active) finishTimer = window.setTimeout(() => {
         const saved = readProgress(key);
-        setScreen(sandbox ? (new URLSearchParams(location.search).has("arrival-test") ? "route" : "lobby") : previewCity >= 0 || cityIndex(unlockedStage(saved)) > saved.arrivedCity ||
+        if (import.meta.env.DEV && new URLSearchParams(location.search).has("story-test")) setStory([0,7]);
+        else if (!sandbox && previewCity<0 && !glassTest && !saved.stars[1]) {
+          try {
+            const raw=localStorage.getItem(tutorialKey);
+            if (raw) {
+              const snapshot=JSON.parse(raw);
+              const initial=challengeFor(1);
+              const valid=(b:Board)=>b.mode===initial.mode && Number.isSafeInteger(b.moves) && b.moves>=0 &&
+                [initial.cups.length,initial.cups.length+1].includes(b.cups.length) &&
+                b.cups.every(c=>typeof c==="string" && c.length<=4) &&
+                b.cups.join("").split("").sort().join("")===initial.cups.join("").split("").sort().join("");
+              const board:Board=snapshot.board;
+              if (valid(board) && !won(board) && snapshot.history.every(valid)) {
+                const restored=challengeTubes(board);
+                history.current=snapshot.history;
+                batch.current={active:new Set(),board:restored,count:board.moves};
+                setAddedGlass(board.cups.length>initial.cups.length);
+                setChallenge(board);
+                setTubes(restored);
+                setSelected(snapshot.selected.filter((i:number)=>Number.isInteger(i) && board.cups[i]?.length));
+                setScreen("play");
+                return;
+              }
+            }
+            if (!localStorage.getItem(key+"-intro")) setStory([0,3]);
+          }
+          catch { setStory([0,3]); }
+        }
+        setScreen(previewFocus!==null ? "upgrades" : sandbox ? (new URLSearchParams(location.search).has("arrival-test") ? "route" : "lobby") : previewCity >= 0 || cityIndex(unlockedStage(saved)) > saved.arrivedCity ||
           (saved.stars[totalStages] && !saved.finalSeen) ? "complete" : "lobby");
       }, 200);
     })
@@ -428,6 +472,11 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     if (boardMotion === "exit") {
       changeScene(() => {
         setBoardMotion(null);
+        if (!daily && !replaying && !sandbox && !glassTest && previewCity<0) {
+          if (level===1 || level===3) { setScreen("lobby"); return; }
+          if (level===stagesPerCity) setStory([6,6]);
+          if (level===totalStages) setStory([7,7]);
+        }
         setScreen(!daily && level % stagesPerCity === 0 && (travelPending || (level===totalStages && !replaying)) ? "complete" : "win");
       });
       return;
@@ -443,7 +492,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
   const offersDouble = screen === "win" && reward > 0 && !doubled && !!window.cafeHoppingServices?.rewardedCoins;
   const [secondsLeft, setSecondsLeft] = useState(5);
   useEffect(() => {
-    if (!offersDouble) return;
+    if (!offersDouble || story) return;
     const end = Date.now() + 5000;
     let timer: number;
     function tick() {
@@ -454,7 +503,17 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     }
     tick();
     return () => window.clearTimeout(timer);
-  }, [offersDouble]);
+  }, [offersDouble,story]);
+  useLayoutEffect(()=>{
+    if (!ready || sandbox || previewCity>=0 || glassTest) return;
+    try {
+      if (progress.stars[1]) localStorage.removeItem(tutorialKey);
+      else if (screen==="play" && level===1 && !daily && !won(challenge)) {
+        // Keep the last playable state until the winning pour credits the reward.
+        localStorage.setItem(tutorialKey,JSON.stringify({board:challenge,selected,history:history.current}));
+      }
+    } catch { /* Storage can be unavailable in private browsing. */ }
+  },[ready,sandbox,previewCity,glassTest,progress.stars,screen,level,daily,challenge,selected,tutorialKey]);
   const [winDetails,setWinDetails] = useState("");
   const timed = !!challenge?.timed;
   const waitingForLanding = !remaining && pours.length > 0;
@@ -517,14 +576,20 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       const day=dayKey();
       const tip=challenge.tip ? 15 : 0;
       const after=daily ? winDaily(progress,day) : winStage(progress,level,stars,tip);
+      if (!daily && level===1 && !progress.stars[1] && after.upgrades.tehran===undefined) {
+        // Begin with bare glass, no drapes and no plant. All three are free options.
+        const bare=(1<<15)|(1<<16)|(1<<17);
+        after.upgrades={...after.upgrades,tehran:bare};
+        after.equippedRoom={...after.equippedRoom,tehran:bare};
+      }
       setStarsWon(stars);
-      if (!daily && !progress.stars[level] && progress.streak === 4 && after.streak === 0) setStreakBalance(after.coins);
+      if (!daily && !progress.stars[level] && progress.stars[10] && progress.streak === 4 && after.streak === 0) setStreakBalance(after.coins);
       setReward(after.coins-progress.coins);
       setWinDetails(daily ? (fa?"چالش روزانه":"Daily challenge") : [
         challenge.mode==="gold" && count>par ? (fa?"خارج از سقف حرکت":"Over par"):"",
         tip && !progress.claimedTips.includes(level) ? (fa?"انعام \u2066+۱۵\u2069":"Tip +15"):"",
         stars===3 && (progress.stars[level]??0)<3 ? (fa?"سه ستاره ":"Stars ")+"\u2066+"+n(starBonus(level))+"\u2069":"",
-        !progress.stars[level] && !after.streak ? (fa?"پنج برد \u2066+۵۰\u2069":"Streak +50"):""
+        progress.stars[10] && !progress.stars[level] && !after.streak ? (fa?"پنج برد \u2066+۵۰\u2069":"Streak +50"):""
       ].filter(Boolean).join(" · "));
       setProgress(after);
       setMessage(copy.victory);
@@ -820,6 +885,16 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       <section className={`cafe-shell cafe-screen-${screen}`} lang={language} dir={language === "fa" ? "rtl" : "ltr"}
         aria-label={copy.title} data-screen={screen} data-reduced-motion={reducedMotion}>
         <audio ref={musicPlayer} src={audioUrls.current.get(music)} loop preload="none" />
+        {story && <Story from={story[0]} to={story[1]} fa={fa} finish={skip=>{
+          // Release the story lock before the transition snapshots scene.inert.
+          flushSync(() => setStory(null));
+          if (story[1]===3) {
+            try {localStorage.setItem(key+"-intro","1");} catch {}
+            if (!skip) start(1,false);
+          }
+        }}/>}
+        {/* The transition manager owns inert on its own layer. */}
+        <div inert={!!story || !!coach}>
         <div ref={sceneLayer} className="cafe-scene-layer">
 
         {showStudioIntro && (
@@ -853,7 +928,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               changeScene(() => { setShopTab("glasses"); setScreen(storeOrigin); });
             }}
             balance={n(shownBalance)} walletLabel={coins(shownBalance) + (fa ? "، خرید سکه" : ", buy coins")}
-            disabled={lockedControls || !!dialog} onCoins={() => openStore(true)}
+            disabled={lockedControls || !!dialog} onCoins={storeReady ? () => openStore(true) : undefined}
             tab={screen === "store" ? shopTab : undefined}
             onTab={tab => {
               if (tab === "coins") return openStore(true);
@@ -862,13 +937,13 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
             }} />
         )}
         {screen === "lobby" && (
-          <div className="cafe-entry cafe-lobby">
+          <div className="cafe-entry cafe-lobby" data-invite={lesson===1 && !dialog}>
             <LobbyInterior clearTable upgrades={roomMask(progress,room)} city={visibleCity} muted={progress.muted} reduced={reducedMotion} />
-            <button type="button" className="lobby-shortcut cafe-lobby-shop" aria-label={ui.store} onClick={() => openStore()}>
+            <button type="button" className="lobby-shortcut cafe-lobby-shop" hidden={!storeReady} aria-label={ui.store} onClick={() => openStore()}>
               <img src="/assets/cafegard/club/store.webp" alt=""/>
             </button>
             <button type="button" className="lobby-shortcut replay-button"
-              aria-label={fa?"تکرار مراحل":"Replay stages"} disabled={lockedControls || !!dialog}
+              aria-label={fa?"تکرار مراحل":"Replay stages"} hidden={taught<12} disabled={lockedControls || !!dialog}
               onClick={()=>{
                 setReplay(progress.stars[currentLevel] ? currentLevel : Math.max(1,currentLevel-1));
                 setNotice("");
@@ -876,7 +951,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               }}>
               <i className="club-icon ticket" aria-hidden="true"/>
             </button>
-            {[0,1,2,3,4].map(i=><button key={i} type="button" className="streak-cup"
+            {taught>=10 && [0,1,2,3,4].map(i=><button key={i} type="button" className="streak-cup"
               data-piece={pieces[i]} data-full={i<streakCount} aria-label={streakLabel}
               style={{...placement(table[pieces[i]!]),left:(5+i*14.8)+"%"}}
               aria-describedby={streakTip?"streak-tip":undefined}
@@ -905,17 +980,17 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                 ["daily",fa?"چالش روزانه":"Daily challenge",progress.dailyDay!==today],
                 ["upgrades",fa?"ارتقای کافه":"Upgrade café",false],
               ] as const).map(([target,label,available])=>
-                <button key={target} type="button" className="lobby-shortcut" aria-label={label} title={label}
-                  disabled={lockedControls || !!dialog}
+                <button key={target} data-target={target} type="button" className="lobby-shortcut" aria-label={label} title={label}
+                  hidden={target==="upgrades" ? !progress.stars[1] : taught<5} disabled={lockedControls || !!dialog}
                   onClick={()=>{
                     setToday(dayKey());
                     setNotice("");
                     changeScene(()=>setScreen(target));
                   }}>
                   <img src={"/assets/cafegard/club/nav-"+target+".webp"} alt=""/>
-                  {available && <img className="club-dot" src="/assets/cafegard/club/dot.webp" alt=""/>}
+                  {available && taught>=5 && <img className="club-dot" src="/assets/cafegard/club/dot.webp" alt=""/>}
                 </button>)}
-              {window.cafeHoppingServices?.rewardedCoins && !progress.ownedGlassSets.includes("vintage") && (
+              {storeReady && window.cafeHoppingServices?.rewardedCoins && !progress.ownedGlassSets.includes("vintage") && (
                 <button className="lobby-trial"
                   aria-label={progress.trial
                     ? (fa ? "لیوان ویژه، "+n(progress.trial)+" مرحله باقی مانده" : "Special glass, "+progress.trial+" levels left")
@@ -928,7 +1003,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                   <span>{n(progress.trial || 3)} {fa?"مرحله":"levels"}</span>
                 </button>)}
             </nav>
-            <section className="cafe-order-ticket" data-piece="ticket"
+            <section inert={!!lesson} className="cafe-order-ticket" data-piece="ticket"
               style={{ ...placement(table.ticket), "--ticket-art": `url("${ticketArt(visibleCity)}")` } as CSSProperties}>
               <TicketLabel city={city(visibleCity)} stage={ui.level(n(playStage))} />
               <DecorButton icon="play" className="icon-control primary-icon" aria-label={ui.play} onClick={() => start(playStage)} />
@@ -974,7 +1049,20 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
               style={{ "--table-art": "url(" + shopArt(progress.equippedTable) + ")" } as CSSProperties}>
               <img src={"/assets/cafegard/cities/cafe-"+cities[cityIndex(level)]![2]+".webp"} alt="" />
             </div>
-            {level===1 && !challenge.moves && <div className="stage-objective">{fa?"اول یک لیوان پر و بعد یک لیوان خالی را انتخاب کن.":"Tap a full glass, then an empty one."}</div>}
+            {level===1 && !daily && !won(challenge) && (
+              <div className="toranj-coach">
+                <img src={art+"/story/guide.webp"} alt={fa?"ترنج":"Toranj"}/>
+                <div role="status">
+                  {selected.length>0
+                    ? !challenge.moves
+                      ? (fa?"حالا یکی از لیوان‌های خالی رو بزن تا شربت بالایی رو بریزم توش.":"Tap an empty glass so I can pour the top layer.")
+                      : (fa?"یه لیوان خالی یا یه لیوان با همین رنگ روی شربت پیدا کن.":"Find an empty glass or one with the same color on top.")
+                    : !challenge.moves
+                      ? (fa?"کمکم می‌کنی؟ اول یکی از شربت‌های ردیف بالا رو بزن.":"Can you help me? Tap a drink in the top row.")
+                      : (fa?"آفرین! بیا شربت‌های هم‌رنگ رو توی یه لیوان جمع کنیم.":"Nice! Let’s bring each color together in one glass.")}
+                </div>
+              </div>
+            )}
             {challenge && <Objective board={displayChallenge} n={n} fa={fa} left={remaining}/>}
             <div key={attempt} className="cafe-board" role="group" aria-label={copy.board}
               style={{ "--columns": columns } as CSSProperties}>
@@ -1140,8 +1228,8 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
                         <path d="M5 13a11 11 0 1 1 1 9M5 5v8h8"/>
                       </svg>
                     </button>
-                  : <button type="button" className="result-next" disabled={busy} onClick={() => daily || replaying ? leaveGame() : level < totalStages && !travelPending ? start(level + 1,false) : leaveGame()}>
-                      <bdi>{daily || replaying ? ui.home : travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
+                  : <button type="button" className="result-next" disabled={busy} onClick={() => daily || replaying || lesson ? leaveGame() : level < totalStages && !travelPending ? start(level + 1,false) : leaveGame()}>
+                      <bdi>{daily || replaying || lesson ? ui.home : travelPending ? ui.route : level < totalStages ? ui.nextStage : ui.done}</bdi>
                       <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor"
                         strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M5 16h21M17 6l10 10-10 10" />
@@ -1152,11 +1240,20 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
           </section>
         )}
 
-        {screen==="upgrades" && <UpgradeMenu fa={fa} n={n} progress={progress} id={room} busy={busy}
-          preview={mask=><><LobbyInterior upgrades={mask} city={visibleCity} muted reduced={reducedMotion} /><div className="sample-cup"><TableArt turquoise={!!(mask&2)}/></div></>}
+        {screen==="upgrades" && <UpgradeMenu initialFocus={previewFocus} cupsReady={taught>=10} onPick={lesson===1 ? finishLesson : undefined} espresso={lesson===3} fa={fa} n={n} progress={progress} id={room} busy={busy}
+          preview={mask=><><LobbyInterior upgrades={mask} city={visibleCity} muted reduced={reducedMotion} />{taught>=10 && <div className="sample-cup" style={samplePosition}><TableArt turquoise={!!(mask&2)}/></div>}</>}
           buy={(i,alt,cost)=>{
-            if(progress.coins<cost)return warnInsufficientCoins(cost);
+            const free=cost>0 && freeUpgrade(progress,i);
+            if (!free && progress.coins<cost) {
+              if (lesson===3 && i===4 && !progress.espressoGift) return setCoach("short");
+              return warnInsufficientCoins(cost);
+            }
             setProgress(p=>equipRoom(p,room,i,alt));
+            if(free) setCoach("praise");
+            if(lesson===3 && i===4 && alt===1) {
+              finishLesson();
+              setCoach("shop");
+            }
           }}/>}
         {screen==="daily" && <DailyChallenge fa={fa} n={n} claimedDay={progress.dailyDay} busy={busy} play={id=>start(id,true)} />}
         {screen==="gifts" && <DailyGifts fa={fa} n={n} progress={progress} busy={busy} today={today}
@@ -1231,7 +1328,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
         {(dialog === "warning" || dialog === "settingsWarning" || dialog === "insufficientCoins") && (
           <WarningPopup message={notice || ui.storeUnavailable} language={language}
             dismiss={() => { setNotice(""); setDialog(dialog === "settingsWarning" ? "settings" : null); }}
-            action={dialog === "insufficientCoins" ? {
+            action={dialog === "insufficientCoins" && storeReady ? {
               label: fa ? "دریافت سکه" : "Get coins",
               onClick: () => { setDialog(null); openStore(true); },
             } : undefined} />
@@ -1247,12 +1344,36 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
           </Modal>
         )}
         </div>
+        </div>
         {(screen === "route" || screen === "complete") && (
           <button type="button" className="wallet" disabled={lockedControls || !!dialog}
             aria-label={coins(progress.coins) + (fa ? "، خرید سکه" : ", buy coins")} onClick={() => openStore(true)}>
             <bdi dir="ltr" style={{ fontSize: Math.min(5, 29 / n(progress.coins).length) + "cqw" }}>{n(progress.coins)}</bdi>
           </button>
         )}
+        {!dialog && (coach || (lesson && (screen==="lobby" || (lesson===1 && screen==="upgrades")))) ?
+          <CafeLesson fa={fa} amount={n(missing)}
+            step={coach ?? (lesson===1 ? (screen==="upgrades"?"edit":"invite") :
+              lesson===3 ? ((progress.upgrades[room]??0)&16 ? "shop" : "espresso") :
+              lesson===5 ? "giftDay" : lesson===10 ? "streak" : "replay")}
+            next={step=>{
+              if(step==="invite" || step==="espresso") return changeScene(()=>setScreen("upgrades"));
+              if(step==="short") return changeScene(()=>{
+                setShopTab("coins"); setStoreOrigin("upgrades");setScreen("store");setCoach("gift");
+              });
+              if(step==="giftDay") return setCoach("daily");
+              if(step==="gift") {
+                setProgress(p=>p.espressoGift?p:{...p,espressoGift:true,coins:Math.max(p.coins,espressoPrice)});
+                setCoach("paid");
+                return;
+              }
+              if(step==="paid") return changeScene(()=>{
+                setShopTab("glasses");setScreen("upgrades");setCoach(null);
+              });
+              setCoach(null);
+              if(step!=="praise" && lesson) finishLesson();
+              if(step==="shop") openStore();
+            }}/> : null}
         <div ref={sceneOverlay} className="cafe-transition-overlay" aria-hidden="true" />
       </section>
     </div>
