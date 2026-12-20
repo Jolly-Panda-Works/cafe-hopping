@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { readFile, readdir, writeFile } from "node:fs/promises";
-import { cpSync } from "node:fs";
+import { cpSync, readdirSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -41,6 +41,11 @@ async function optimizeImages(dir: string) {
 }
 
 export default defineConfig({
+  define: {
+    __CAFE_IMAGES__: JSON.stringify(readdirSync(publicDir, { recursive: true, encoding: "utf8" })
+      .filter(file => /\.(webp|png)$/.test(file) && includeAndroidAsset(resolve(publicDir, file)))
+      .map(file => "/" + file.split(sep).join("/"))),
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
@@ -49,10 +54,6 @@ export default defineConfig({
   plugins: [{
     name: "cafe-android-assets",
     apply: "build",
-    // Android supplies its own launcher icons.
-    transformIndexHtml(html) {
-      return html.replace(/<link rel="icon" href="\/assets\/cafegard\/icon.png">/, "");
-    },
     async writeBundle(options) {
       if (!options.dir) throw new Error("Missing Android web output directory");
       cpSync(publicDir, resolve(options.dir), { recursive: true, filter: includeAndroidAsset });

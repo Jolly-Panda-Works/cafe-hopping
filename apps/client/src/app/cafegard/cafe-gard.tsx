@@ -77,6 +77,18 @@ const multiSelectDelay = 350;
 const entryDuration = 260;
 const exitDuration = 140;
 
+declare const __CAFE_IMAGES__: string[];
+
+function startupImages(city: number) {
+  if (typeof __CAFE_IMAGES__ === "undefined") return [];
+  const ids = new Set(cities.slice(city, city + 2).map(row => row[2] as string));
+  return __CAFE_IMAGES__.filter(path => {
+    const name = path.split("/").pop()!.split(".")[0]!;
+    const cityId = name.replace(/^(arrival|medal|ticket|cafe|window|view)-/, "");
+    return !cities.some(row => row[2] === cityId) || ids.has(cityId);
+  });
+}
+
 function preload(path: string) {
   const img = new Image();
   img.src = path;
@@ -278,7 +290,9 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
 
   useEffect(() => {
     if (showStudioIntro) return;
-    const initialGlass = readProgress(key).equippedGlassSet;
+    const savedProgress = readProgress(key);
+    const initialGlass = savedProgress.equippedGlassSet;
+    const startCity = previewCity >= 0 ? previewCity : sandbox ? cityIndex(testLevel) : savedProgress.arrivedCity;
     const images = [
       ...["loading", "loading-plaque",
         "ticket-play", "nav-home",
@@ -287,7 +301,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       ...["frame", "close", "restart", "vibration", "sound"].map(settingsArt),
       ...["frame", "video", "coin"].map(name => art + "/scenes/extra-glass-" + name + ".png"),
       ...skins.map(name => `${art}/ui/${name}.webp`),
-      ticketArt(previewCity >= 0 ? previewCity : readProgress(key).arrivedCity),
+      ticketArt(startCity),
       ...headerImages, sceneArt("wallet"), shopArt("cafe"), ...cityAssets,
     ];
     let active = true;
@@ -296,15 +310,15 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     const downloads = new AbortController();
     const urls = audioUrls.current;
     const clips = effects.current;
-    const deadline = window.setTimeout(() => {
+    const timeout = () => {
       if (!active) return;
       active = false;
       downloads.abort();
       setLoadFailed(true);
-    }, 30000);
+    };
+    let deadline = window.setTimeout(timeout, 45000);
+    const queue = [...new Set([...images, ...garnishColors.map(garnish), ...startupImages(startCity)])];
     const jobs = [
-      ...images.map(preload),
-      ...garnishColors.map(color => preload(garnish(color))),
       getTubeArt().decode(),
       ...glassSets.map(async ([set]) => {
         await getTestGlass(set).decode();
@@ -312,19 +326,34 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       }),
       document.fonts.load('400 24px "SH Blabeloo"', "کافه‌گردی"),
       document.fonts.load('400 24px "Mikhak"', "Cafe 0123456789 ۰۱۲۳۴۵۶۷۸۹"),
-      ...[music, ...Object.values(sounds).map(file => `${audio}/${file}`)]
+      ...Object.values(sounds).map(file => `${audio}/${file}`)
         .map(async path => {
           const blob = await preloadAudio(path, downloads.signal);
           if (active) urls.set(path, URL.createObjectURL(blob));
         }),
     ];
+    const total = queue.length + jobs.length;
     let count = 0;
+    function advance() {
+      if (!active) return;
+      window.clearTimeout(deadline);
+      deadline = window.setTimeout(timeout, 45000);
+      setLoaded(Math.floor(++count / total * 100));
+    }
+    async function loadImages() {
+      while (active && queue.length) {
+        const path = queue.shift()!;
+        await preload(path);
+        advance();
+      }
+    }
     const min = new Promise(resolve => window.setTimeout(resolve, 950));
     let finishTimer: number | undefined;
     void Promise.all([
+      ...Array.from({ length: 8 }, loadImages),
       Promise.all(jobs.map(async job => {
         await job;
-        if (active) setLoaded(Math.round(++count / jobs.length * 100));
+        advance();
       })),
       min,
     ]).then(() => {
@@ -379,7 +408,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
       for (const url of urls.values()) URL.revokeObjectURL(url);
       urls.clear();
     };
-  }, [glassTest, key, loadAttempt, showStudioIntro, previewCity]);
+  }, [glassTest, key, loadAttempt, showStudioIntro, previewCity, sandbox, testLevel]);
 
   useEffect(() => {
     if (screen === "store") prepareGlassTextures(activeGlassSet);
@@ -425,7 +454,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     if (!clip) return;
     const sync = () => {
       clip.volume = screen === "play" ? .18 : .23;
-      if (screen === "loading" || screen === "intro" || progress.muted || document.hidden || !clip.src) {
+      if (!ready || progress.muted || document.hidden || !clip.src) {
         clip.pause();
       } else if (clip.paused) {
         void clip.play().catch(() => undefined);
@@ -433,13 +462,15 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     };
     sync();
     // Mobile browsers may block playback until the first user gesture.
+    document.addEventListener("keydown", sync);
     document.addEventListener("pointerup", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      document.removeEventListener("keydown", sync);
       document.removeEventListener("pointerup", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [screen, progress.muted]);
+  }, [ready, screen, progress.muted]);
 
   // Only fresh pour completions animate, even when several pours land in one frame.
   useLayoutEffect(() => {
@@ -884,7 +915,7 @@ export function CafeGard({ language = "fa" }: { language?: CafeLanguage }) {
     <div className="cafe-surround">
       <section className={`cafe-shell cafe-screen-${screen}`} lang={language} dir={language === "fa" ? "rtl" : "ltr"}
         aria-label={copy.title} data-screen={screen} data-reduced-motion={reducedMotion}>
-        <audio ref={musicPlayer} src={audioUrls.current.get(music)} loop preload="none" />
+        <audio ref={musicPlayer} src={music} loop preload="auto" />
         {story && <Story from={story[0]} to={story[1]} fa={fa} finish={skip=>{
           // Release the story lock before the transition snapshots scene.inert.
           flushSync(() => setStory(null));
